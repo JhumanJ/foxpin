@@ -9,6 +9,7 @@ extension Studio {
     var readyHint: String {
         if !hud.pointing { return localizedText("Pointage suspendu · vos clics restent actifs") }
         if pointer.isArmed { return localizedText("Glissez pour délimiter une zone") }
+        if pendingOrigin != nil { return "Chrome · " + localizedText("Accès au site") }
         if mode == .target && hud.count == 0 {
             return localizedText("Visez l’élément avec %@ + clic", preferences.modifiers)
         }
@@ -336,6 +337,7 @@ extension Studio {
         transient?.cancel()
         once.removeAll()
         pendingOrigin = nil
+        deferredOrigins.removeAll()
         for observer in appObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
         appObservers.removeAll()
         navigation = NavigationWatch()

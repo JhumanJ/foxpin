@@ -83,6 +83,8 @@ struct NavigationSampleTests {
         func probe(_ tab: TabIdentity) -> NavigationSample? {
             Self.sample(policy: p, events: Events(tab), read: { _ in reads += 1 })
         }
+        p.allSites = true
+        #expect(p.permits("https://sub.demo.invalid"))
         #expect(p.permits(local))
         #expect(probe(Self.tab(local + "/funds")) == nil)
         #expect(probe(Self.tab("https://sub.demo.invalid/funds")) == nil)
@@ -110,6 +112,7 @@ struct NavigationSampleTests {
         #expect(Self.sample(policy: p, events: events) == nil)
         p = Self.allowed
         p.origins.removeAll()
+        p.allSites = true
         #expect(Self.sample(policy: p, events: events) == nil)
         p = Self.allowed
         p.excludedApps = ["fixture"]

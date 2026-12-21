@@ -167,6 +167,7 @@ package struct Policy: Sendable {
     package let pages = PageGroups()
     package var chrome = false
     package var localSites = true
+    package var allSites = false
     package var strict = false
     package var origins: Set<String> = []
     package var excludedDomains: Set<String> = []
@@ -178,10 +179,12 @@ package struct Policy: Sendable {
         let h = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
         return excludedDomains.contains { h == $0 || h.hasSuffix("." + $0) }
     }
+    /// Only a deliberate marker or an explicit diagnostic can use a broad grant.
     package func permits(_ origin: String) -> Bool {
-        guard chrome, Privacy.origin(origin) == origin, let host = URL(string: origin)?.host,
+        guard chrome, !excludedApps.contains("com.google.chrome"), !excludedApps.contains("google chrome"),
+            Privacy.origin(origin) == origin, let host = URL(string: origin)?.host,
             !excludes(host)
         else { return false }
-        return (localSites && Privacy.isLocal(origin)) || origins.contains(origin)
+        return allSites || (localSites && Privacy.isLocal(origin)) || origins.contains(origin)
     }
 }

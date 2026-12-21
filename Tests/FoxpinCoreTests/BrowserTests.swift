@@ -420,6 +420,12 @@ struct TransportTests {
         denied.localSites = false
         let disallowed = FakeBrowser()
         #expect(run(disallowed, denied).reason == .originDenied && disallowed.calls == 0)
+        denied.allSites = true
+        #expect(run(disallowed, denied).result?.web.dom?.label == "Publier" && disallowed.calls == 1)
+        #expect(run(incognito, denied).suppressContent && incognito.calls == 0)
+        denied.excludedDomains = ["localhost"]
+        let excluded = FakeBrowser()
+        #expect(run(excluded, denied).suppressContent && excluded.calls == 0)
         let disabled = FakeBrowser()
         disabled.blocked = .jsDisabled
         #expect(run(disabled).reason == .jsDisabled)
@@ -544,5 +550,54 @@ struct TransportTests {
         let bytes = rectangle.withUnsafeBytes { Data($0) }
         let desc = try #require(NSAppleEventDescriptor(descriptorType: ChromeEvents.code("qdrt"), data: bytes))
         #expect(try ChromeEvents.bounds(desc) == Box(-100, -10, 400, 300))
+    }
+}
+
+extension TransportTests {
+    @Test func allSitesDefaultsOnOnlyWithChromeAndRespectsExclusionsAcrossReloads() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let otherPort = "https://studio.example:8454"
+        var settings = try Preferences.load(root: home)
+        #expect(settings.allSites && !settings.chrome)
+        #expect(!settings.policy(once: []).permits(otherPort))
+        settings.chrome = true
+        #expect(settings.policy(once: []).permits(otherPort))
+        settings.localSites = false
+        settings.origins = ["https://studio.example:8452"]
+        settings.excludedDomains = "private.example"
+        try settings.save(root: home)
+        var loaded = try Preferences.load(root: home)
+        // An installation predating this switch has no allowAllSites key.
+        #expect(loaded.allSites && loaded.policy(once: []).permits(otherPort))
+        loaded.allSites = false
+        try loaded.save(root: home)
+        loaded = try Preferences.load(root: home)
+        #expect(!loaded.allSites && !loaded.policy(once: []).permits(otherPort))
+        #expect(loaded.policy(once: []).permits("https://studio.example:8452"))
+        loaded.allSites = true
+        try loaded.save(root: home)
+        loaded = try Preferences.load(root: home)
+        let policy = loaded.policy(once: [])
+        #expect(policy.permits(otherPort) && policy.permits("http://localhost:8500"))
+        #expect(policy.origins == Set(settings.origins))
+        for denied in [
+            "https://private.example", "https://a.private.example:8454", "file:///test",
+            "chrome://settings", "https://user:pass@studio.example", "https://invalid.example:0",
+            "https://studio.example/?secret=1", "about:blank",
+        ] {
+            #expect(!policy.permits(denied))
+        }
+        loaded.excludedApps = "com.google.Chrome"
+        #expect(!loaded.policy(once: []).permits(otherPort))
+        loaded.excludedApps = ""
+        loaded.chrome = false
+        #expect(!loaded.policy(once: []).permits(otherPort))
+        loaded.chrome = true
+        loaded.allSites = false
+        try loaded.save(root: home)
+        let restored = try Preferences.load(root: home).policy(once: [])
+        #expect(!restored.permits(otherPort) && !restored.permits("http://localhost:8500"))
+        #expect(restored.permits("https://studio.example:8452"))
     }
 }

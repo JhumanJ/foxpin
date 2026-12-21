@@ -16,6 +16,7 @@ import FoxpinCore
     package var holdingRecord = false
     package var recordModifiers: ShortcutModifiers = [.control, .option]
     package var excludedFrame: CGRect?
+    package var trackingSiteMenu = false
     private var gate = GestureGate()
     private var pointing: ShortcutModifiers = .option
     private var navigation = false
@@ -143,7 +144,7 @@ import FoxpinCore
         switch type {
         case .leftMouseDown:
             guard active else { return false }
-            if excludedFrame?.contains(event.location) == true { return false }
+            if trackingSiteMenu || excludedFrame?.contains(event.location) == true { return false }
             let flags = event.flags
             var modifiers: ShortcutModifiers = []
             if flags.contains(.maskAlternate) { modifiers.insert(.option) }
@@ -159,7 +160,7 @@ import FoxpinCore
             result = gate.release(at: point)
             if !active { DispatchQueue.main.async { [weak self] in if self?.active == false { self?.detach() } } }
         case .scrollWheel:
-            if active && navigation && event.timestamp > lastScroll + 90_000_000 {
+            if active && navigation && !trackingSiteMenu && event.timestamp > lastScroll + 90_000_000 {
                 lastScroll = event.timestamp
                 receive?(.scroll(event.timestamp))
             }

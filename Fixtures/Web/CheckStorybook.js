@@ -90,6 +90,13 @@
     pass(!story(direct),"Pas de story sur un canevas sans URL d’aperçu");
     preview(window);
     pass(story(direct)?.id===id && story(direct).context==="preview","Canevas seul et sans gestionnaire");
+    const previous=story(direct);
+    for(const key of ["atelier-cartes--lecture","atelier-cartes--details","atelier-cartes--lecture"]) {
+      history.replaceState(null,"","/iframe.html?id="+key+"&viewMode=story"+args);
+      const current=story(direct);
+      pass(current?.id===key && current.context==="preview" && previous.id===id,
+        "Aperçu direct · chaque geste garde la sélection courante · "+key);
+    }
     const invalid=["tableaux", "test--abc123456", "test--secret", "auth--login", "user--sk-test",
       "tableaux--test--test", "example--a%2Fb", "test--abcdef123", "test--name%40host",
       "test--%0Acontrol", "a".repeat(32)+"--b", "test--name%3Fargs%3Dhide"];

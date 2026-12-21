@@ -18,6 +18,7 @@ import SwiftUI
     }
     @Published var state = State.preparing
     @Published var action = Action.none
+    @Published var siteOffer: SiteOffer?
     @Published var title = ""
     @Published var caption = ""
     @Published var voice = true
@@ -45,6 +46,7 @@ struct Pill: View {
     let stop: () -> Void
     let undo: () -> Void
     let action: (HUDState.Action) -> Void
+    var siteMenu: (SiteOffer) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     private var warn: Bool { hud.state == .failure || (hud.state == .live && !hud.pointing) }
     private var icon: String {
@@ -81,13 +83,29 @@ struct Pill: View {
                     } else {
                         Text(hud.title).fontWeight(.semibold).lineLimit(1)
                     }
-                }.font(.system(size: 13))
+                }.font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.82)
                 Text(hud.caption).font(.system(size: 11.5)).foregroundStyle(
                     warn ? Color.apricot : Color.paper.opacity(0.86)
                 )
                 .lineLimit(1).truncationMode(.tail).help(hud.caption)
             }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
             if hud.state == .live {
+                if let offer = hud.siteOffer {
+                    Button {
+                        siteMenu(offer)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "globe")
+                            Text(localizedText("Autoriser"))
+                        }
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.apricot)
+                        .padding(.horizontal, 9).frame(height: 28)
+                        .background(Color.apricot.opacity(0.13), in: Capsule())
+                    }
+                    .fixedSize().help(localizedText("Autoriser le site dans le menu"))
+                    .accessibilityLabel(localizedText("Accès au site"))
+                    .accessibilityValue(Text(verbatim: offer.origin))
+                }
                 Button(action: undo) {
                     Image(systemName: "arrow.uturn.backward").frame(width: 24, height: 28).contentShape(Rectangle())
                 }.disabled(hud.count == 0).opacity(hud.count == 0 ? 0.35 : 1)
@@ -131,7 +149,11 @@ struct Pill: View {
             let host = NSHostingView(
                 rootView: Pill(
                     hud: studio.hud, stop: { [weak studio] in studio?.stop() },
-                    undo: { [weak studio] in studio?.undo() }, action: { [weak studio] a in studio?.hudAction(a) }))
+                    undo: { [weak studio] in studio?.undo() }, action: { [weak studio] a in studio?.hudAction(a) },
+                    siteMenu: { [weak self] offer in
+                        guard let frame = self?.panel?.frame else { return }
+                        offer.show(above: frame)
+                    }))
             let p = FloatingPanel(frame: frame, interactive: true)
             p.contentView = host
             panel = p

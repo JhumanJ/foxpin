@@ -152,12 +152,10 @@ extension Studio {
         guard let timeline, timeline.publish(ticket, result.marker, images: allowedImage, finished: final),
             phase.live
         else { return }
-        if let site = result.offeredOrigin {
-            pendingOrigin = site
-            statusChanged?()
-        }
-        guard hud.pointing, timeline.session.markers.last?.id == ticket.marker, !pointer.isDragging else { return }
+        guard timeline.session.markers.last?.id == ticket.marker else { return }
         let m = result.marker
+        if final { updateSiteOffer(result.offeredOrigin, marker: m) }
+        guard hud.pointing, !pointer.isDragging else { return }
         var hint = "#\(ticket.number) · \(m.shortLabel)"
         if let page = m.web, let title = page.componentTitle {
             let file =
@@ -168,8 +166,8 @@ extension Studio {
             hint += " · " + annotation.label
         } else if m.web != nil {
             hint += " · DOM"
-        } else if result.offeredOrigin != nil {
-            hint = "#\(ticket.number) · " + localizedText("Autoriser le site dans le menu")
+        } else if let origin = result.offeredOrigin, pendingOrigin == origin {
+            hint = "#\(ticket.number) · " + Reason.originDenied.message
         } else if m.ax != nil {
             hint +=
                 m.warnings.contains(.jsDisabled) || m.warnings.contains(.permissionDenied)
@@ -237,7 +235,7 @@ extension Studio {
     /// stationary pointer, at most five times per second plus click verification.
     func sampleNavigation() {
         guard let timeline, phase.live, activePolicy.navigation, pointer.enabled, navigation.task == nil,
-            current == nil, !pointer.selectingRegion, !pointer.isArmed
+            current == nil, !pointer.selectingRegion, !pointer.isArmed, !pointer.trackingSiteMenu
         else { return }
         let stamp = now
         let click = navigation.click

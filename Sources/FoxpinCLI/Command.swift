@@ -7,8 +7,8 @@ enum Command {
             "show": "show UUID [--json]    " + localizedText("Export original à l’identique, ou archive structurée"),
             "timeline": "timeline UUID [--json]    "
                 + localizedText("Temps exacts, placement, clics et navigation locale"),
-            "inspect": "inspect UUID {numeroRepere} [--components] [--dom] [--css] [--ax] [--json]    "
-                + localizedText("Un repère et son temps"),
+            "inspect": "inspect UUID {numeroRepere}… [--components] [--dom] [--css] [--ax] [--json]    "
+                + localizedText("inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."),
             "screenshot": "screenshot UUID {numeroRepere} [--full] [--json]    📷 "
                 + localizedText("Chemin d’un seul PNG local"),
             "doctor": "doctor [--json]    " + localizedText("État de cette installation, sans requête réseau"),
@@ -38,13 +38,15 @@ enum Command {
             case "inspect":
                 text +=
                     "\n\n"
-                    + localizedText("Combinez les filtres pour ce geste. Le temps et le placement restent visibles.")
+                    + localizedText(
+                        "Combinez les filtres. Avec --json, plusieurs numéros ou --all renvoient un tableau.")
                 text +=
                     "\n  --components    " + localizedText("Définition, usage observé, sources et styles Vue éventuels")
                 text += "\n  --dom           " + localizedText("Contexte local, sélecteur, ligne, colonne et géométrie")
                 text += "\n  --css           " + localizedText("Styles calculés, disposition et indices de troncature")
                 text += "\n  --ax            " + localizedText("Accessibilité macOS")
-                text += "\n\n  foxpin inspect \(exampleID) 2 --components --dom --json\n"
+                text += "\n\n  foxpin inspect \(exampleID) 2 4 --components --dom --json\n"
+                text += "  foxpin inspect \(exampleID) --all --css --ax\n"
                 text += localizedText(
                     "Croisez la route, les identifiants des parents et le contexte avec le dépôt. Un identifiant unique dans le DOM peut correspondre à plusieurs appels."
                 )
@@ -155,29 +157,74 @@ enum Command {
                 : TimelineEntry.entries(reader.session, human: true)
             return structured ? try json(events) : events.map(\.line).joined(separator: "\n") + "\n"
         }
-        let screenshot = cmd == "screenshot"
+        if cmd == "inspect" { return try inspect(id, args: a.dropFirst(), structured: structured) }
+        guard cmd == "screenshot" else { throw ArchiveError.usage }
         let full = a.contains("--full")
-        guard a.count >= 2, let n = Int(a[1]), n > 0, String(n) == a[1] else {
+        guard a.count >= 2, let n = markerNumber(a[1]) else {
             // Keep the original argument error if the session cannot be read safely.
             guard let reader = try? ArchiveReader(id: id) else { throw ArchiveError.usage }
-            throw MarkerSelectionError(.usage, reader, screenshot: screenshot, full: full)
+            throw MarkerSelectionError(.usage, reader, screenshot: true, full: full)
         }
-        let flags = Array(a.dropFirst(2))
-        let sections = Set(flags.compactMap { $0.hasPrefix("--") ? Section(rawValue: String($0.dropFirst(2))) : nil })
-        guard screenshot ? (flags.isEmpty || flags == ["--full"]) : (cmd == "inspect" && flags.count == sections.count)
-        else { throw ArchiveError.usage }
+        guard a.count == 2 || (a.count == 3 && a[2] == "--full") else { throw ArchiveError.usage }
         let reader = try ArchiveReader(id: id)
         do {
-            if screenshot {
-                let result = try reader.screenshot(n, full: full)
-                return structured ? try json(result) : result.path + "\n"
-            }
-            let marker = try reader.marker(n)
-            let detail = Detail(marker, sections: sections)
-            return structured ? try json(detail) : detail.human(marker, sections: sections) + "\n"
+            let result = try reader.screenshot(n, full: full)
+            return structured ? try json(result) : result.path + "\n"
         } catch ArchiveError.marker {
-            throw MarkerSelectionError(.marker, reader, screenshot: screenshot, full: full)
+            throw MarkerSelectionError(.marker, reader, screenshot: true, full: full)
         }
+    }
+
+    private static func markerNumber(_ value: String) -> Int? {
+        guard let n = Int(value), n > 0, String(n) == value else { return nil }
+        return n
+    }
+
+    private static func inspect(_ id: String, args: ArraySlice<String>, structured: Bool) throws -> String {
+        let flags = args.filter { $0.hasPrefix("--") }
+        let all = flags.contains("--all")
+        let sections = Set(flags.compactMap { Section(rawValue: String($0.dropFirst(2))) })
+        guard flags.count == sections.count + (all ? 1 : 0) else { throw ArchiveError.usage }
+        let selectors = args.filter { !$0.hasPrefix("--") }
+        guard !all || selectors.isEmpty else { throw ArchiveError.usage }
+        let numbers = selectors.compactMap(markerNumber)
+        guard all || (!numbers.isEmpty && numbers.count == selectors.count) else {
+            guard let reader = try? ArchiveReader(id: id) else { throw ArchiveError.usage }
+            throw MarkerSelectionError(.usage, reader)
+        }
+
+        // Validate every requested number before producing any output. An explicit
+        // batch stays an array even when duplicates collapse to a single result.
+        let reader = try ArchiveReader(id: id)
+        let markers = reader.session.markers
+        let indices: [Int]
+        if all {
+            indices = Array(markers.indices)
+        } else if numbers.count == 1, let number = numbers.first {
+            guard let index = markers.firstIndex(where: { $0.number == number }) else {
+                throw MarkerSelectionError(.marker, reader)
+            }
+            indices = [index]
+        } else {
+            let lookup = Dictionary(uniqueKeysWithValues: markers.indices.lazy.map { (markers[$0].number, $0) })
+            var seen = Set<Int>()
+            indices = try numbers.compactMap { number in
+                guard seen.insert(number).inserted else { return nil }
+                guard let index = lookup[number] else {
+                    throw MarkerSelectionError(.marker, reader, missing: number)
+                }
+                return index
+            }
+        }
+        if structured {
+            let details = indices.map { Detail(markers[$0], sections: sections) }
+            if numbers.count == 1, let detail = details.first { return try json(detail) }
+            return try json(details)
+        }
+        if indices.isEmpty { return localizedText("Cette prise ne contient aucun repère.") + "\n" }
+        return indices.map {
+            Detail(markers[$0], sections: sections).human(markers[$0], sections: sections)
+        }.joined(separator: "\n\n") + "\n"
     }
 }
 
@@ -186,13 +233,16 @@ struct MarkerSelectionError: Error {
     let issue: ArchiveError
     let message: String
 
-    init(_ issue: ArchiveError, _ reader: ArchiveReader, screenshot: Bool, full: Bool) {
+    init(
+        _ issue: ArchiveError, _ reader: ArchiveReader, screenshot: Bool = false, full: Bool = false,
+        missing: Int? = nil
+    ) {
         self.issue = issue
         let session = reader.session
         let reason =
             issue == .usage
             ? localizedText("Numéro de repère manquant ou invalide. Saisissez un entier positif.")
-            : issue.localizedDescription
+            : issue.localizedDescription + (missing.map { " [#\($0)]" } ?? "")
         guard let first = session.markers.first else {
             message = reason + "\n" + localizedText("Cette prise ne contient aucun repère.")
             return

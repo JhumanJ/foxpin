@@ -3,14 +3,28 @@ import FoxpinCore
 import FoxpinMac
 import SwiftUI
 
-struct LocalSitesRow: View {
-    @Binding var enabled: Bool
+struct ChromeSiteOptions: View {
+    @Binding var allSites: Bool
+    @Binding var localSites: Bool
+
     var body: some View {
+        let all = localizedText("Autoriser tous les sites")
         Row(
-            "desktopcomputer", localizedText("Sites de développement locaux"),
-            localizedText("localhost, 127.0.0.1 et [::1], sur tous les ports HTTP et HTTPS.")
+            "network", all,
+            localizedText(
+                "Uniquement pour vos repères et le diagnostic de l’onglet actif. Les exclusions restent prioritaires.")
         ) {
-            Toggle(localizedText("Sites locaux"), isOn: $enabled).toggleStyle(.switch).labelsHidden()
+            Toggle(all, isOn: $allSites).toggleStyle(.switch).labelsHidden().accessibilityLabel(all)
+        }
+        if !allSites {
+            Rule()
+            Row(
+                "desktopcomputer", localizedText("Sites de développement locaux"),
+                localizedText("localhost, 127.0.0.1 et [::1], sur tous les ports HTTP et HTTPS.")
+            ) {
+                Toggle(localizedText("Sites locaux"), isOn: $localSites).toggleStyle(.switch).labelsHidden()
+                    .accessibilityLabel(localizedText("Sites locaux"))
+            }
         }
     }
 }
@@ -32,14 +46,12 @@ struct ChromeView: View {
                 Row(
                     "globe", localizedText("Enrichir les repères Chrome"),
                     localizedText(
-                        "Lecture ponctuelle du DOM, du style et des composants exposés sur les origines autorisées.")
+                        "À chaque repère, Foxpin lit le DOM, les styles et les composants disponibles sur les sites autorisés."
+                    )
                 ) {
                     Toggle(localizedText("Activer Chrome"), isOn: $studio.preferences.chrome).labelsHidden()
                         .toggleStyle(
                             .switch
-                        )
-                        .disabled(
-                            studio.phase.busy
                         )
                         .onChange(of: studio.preferences.chrome) { _, enabled in
                             if !enabled {
@@ -51,9 +63,10 @@ struct ChromeView: View {
                 }
                 if studio.preferences.chrome {
                     Rule()
-                    LocalSitesRow(enabled: $studio.preferences.localSites).disabled(studio.phase.busy)
+                    ChromeSiteOptions(
+                        allSites: $studio.preferences.allSites, localSites: $studio.preferences.localSites)
                 }
-            }
+            }.disabled(studio.phase.busy || studio.diagnosing)
         }
         if studio.preferences.chrome {
             HStack(spacing: 12) {
@@ -84,6 +97,12 @@ struct ChromeView: View {
         }
         if !guided {
             if studio.preferences.chrome && (!studio.preferences.origins.isEmpty || !studio.once.isEmpty) {
+                if studio.preferences.allSites {
+                    Hint(
+                        localizedText(
+                            "Retirer un site désactive sa navigation détaillée et son icône. Les repères et le diagnostic restent autorisés sur tous les sites non exclus."
+                        ))
+                }
                 SitePermissions(studio: studio, icons: studio.siteIcons)
             }
             Hint(
@@ -110,8 +129,8 @@ struct ChromeView: View {
         if !guided && report.javaScript == false {
             ChromeMenuGuide().padding(.horizontal, 16).padding(.bottom, 14)
         }
-        if let origin = studio.pendingOrigin ?? (report.allowed == false ? report.origin : nil),
-            !studio.preferences.policy(once: studio.once).permits(origin)
+        if let origin = studio.pendingOrigin ?? (!studio.phase.busy && report.allowed == false ? report.origin : nil),
+            studio.canOfferSite(origin)
         {
             VStack(alignment: .leading, spacing: 10) {
                 Text(origin).font(.system(.body, design: .monospaced)).textSelection(.enabled).lineLimit(2)
@@ -193,6 +212,7 @@ struct ChromeView: View {
     }
 
     private func allow(_ origin: String, always: Bool) {
+        guard !studio.phase.busy || studio.pendingOrigin == origin, studio.canOfferSite(origin) else { return }
         let resume = report.allowed == false && report.origin == origin && !studio.phase.busy
         studio.authorize(origin, always: always)
         if resume { studio.diagnose(consent: false, expectedOrigin: origin) }

@@ -102,7 +102,9 @@ extension ChromeReport {
             case .originDenied:
                 return (
                     localizedText("Autorisez ce site pour continuer"),
-                    localizedText("Le navigateur est connecté. Choisissez la durée d’accès pour vérifier la page.")
+                    localizedText(
+                        "Chrome est connecté. Dans Foxpin, autorisez l’adresse affichée, port compris, pour une prise ou en permanence."
+                    )
                 )
             case .jsDisabled:
                 return (

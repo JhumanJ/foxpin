@@ -116,6 +116,37 @@ enum Acceptance {
     #expect(cards.count <= 4 * 300)
 }
 
+@Test func longCaptureListsKeepRealNumbersAndPreserveIndividualImages() throws {
+    let home = try makeTemp()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let store = ArchiveStore(root: home)
+    var session = Session(engine: .none)
+    session.durationMs = 360_000
+    let chrome = Application("Google Chrome", "com.google.Chrome")
+    let png = Acceptance.png()
+    var images = [Int: ImagePair]()
+    for n in 1...31 {
+        var marker = Marker(number: n, offsetMs: n * 10_000, point: Point(90, 29))
+        marker.app = chrome
+        marker.ax = AXTarget("AXButton", label: "Google Chrome")
+        session.markers.append(marker)
+        images[n] = ImagePair(crop: png, window: [4, 8, 19, 26, 29].contains(n) ? png : nil)
+    }
+    let saved = try store.save(Snapshot(session, images: images))
+    let lines = saved.prompt.components(separatedBy: "\n")
+    let cards = lines.filter { $0.hasPrefix("- [#") }
+    #expect(cards == (1...31).map { "- [#\($0)] · Chrome · AXButton « Google Chrome »" })
+    #expect(saved.prompt.filter { $0 == "📷" }.count == 1)
+    #expect(lines.last?.hasSuffix("📷 [#1], [#2], …, [#31] · `--full` pour [#4], [#8], …, [#29]") == true)
+    let reader = try store.reader(session.id)
+    #expect(try reader.marker(19).app == chrome)
+    #expect(try reader.screenshot(19).number == 19)
+    #expect(try reader.screenshot(19, full: true).number == 19)
+    var sparse = saved.session
+    sparse.markers.removeAll { ![4, 11, 18, 19, 23].contains($0.number) }
+    #expect(Composer.render(sparse).hasSuffix("📷 [#4], [#11], …, [#23] · `--full` pour [#4], [#19]"))
+}
+
 @Test func generatedMarkerReferencesAreClosedAtThePasteCursor() throws {
     var session = Acceptance.sample()
     session.markers.remove(at: 2)
@@ -163,12 +194,12 @@ func localHelpUsesRecordedAssetsAndActions(captures: Bool, navigation: Bool) thr
     let body = Composer.render(saved.session, localHelp: false)
     #expect(body.hasPrefix("Ce bouton-là [#1]"))
     #expect(!body.contains(id) && !body.contains("Foxpin CLI") && !body.contains("{numeroRepere}"))
-    #expect(body.contains("📷") == captures)
+    #expect(!body.contains("📷"))
     var footer = """
         **Foxpin CLI · Contexte supplémentaire facultatif**
         `foxpin inspect \(id) {numeroRepere}`
         Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
-        Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).
+        Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2). inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous.
         """
     if captures { footer += "\n`foxpin screenshot \(id) {numeroRepere}` · 📷 [#2], [#4] · `--full` pour [#4]" }
     if navigation { footer += "\n`foxpin timeline \(id)` · Parcours utilisateur, clics et navigation pendant la prise" }

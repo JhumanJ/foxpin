@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.12"
+    package static let version = "1.0.13"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -56,7 +56,7 @@ package enum Reason: String, Codable, Error, Sendable, CaseIterable {
         case .noElement: localizedText("Élément non identifié")
         case .noWebArea: localizedText("Surface web non identifiée")
         case .unknownPrivacy: localizedText("Confidentialité non vérifiée")
-        case .originDenied: localizedText("Origine non autorisée")
+        case .originDenied: localizedText("Site non autorisé dans Foxpin")
         case .uncertainGeometry: localizedText("Position incertaine")
         case .invalidResponse: localizedText("Format de réponse non reconnu")
         case .emptyResponse: localizedText("Le service de transcription n’a renvoyé aucune réponse")

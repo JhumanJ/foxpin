@@ -314,6 +314,46 @@ extension RecordingBackupTests {
         #expect(!fm.fileExists(atPath: dir.path))
     }
 
+    @Test(arguments: [false, true])
+    func recoveryRecomputesOldPlacementsButStillValidatesTheTranscript(corruptText: Bool) throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let store = ArchiveStore(root: home)
+        var take = Session(engine: .local)
+        take.markers = [captured(1, at: 450)]
+        let image = ImagePair(crop: Acceptance.png(), window: Acceptance.png(640, 480))
+        let span = SpeechSpan(
+            0, 1000, text: "Déplace ça.", words: [TimedWord("Déplace", 50, 400), TimedWord(" ça", 500, 930)])
+        do {
+            let writer = try RecordingBackup(root: home, session: take)
+            try writer.append([Float](repeating: 0.1, count: 16_000)[...])
+            try writer.update(Snapshot(take, images: [1: image]))
+            try writer.progress([span])
+        }
+        let json = context(home, take).appendingPathComponent("session.json")
+        var old = try Coding.decoder.decode(Session.self, from: Data(contentsOf: json))
+        old.markers[0].placement = .segment
+        if corruptText { old.transcript = "Texte différent." }
+        try ArchiveStore.writePrivate(Coding.encoder.encode(old), to: json)
+
+        let restored = try RecordingBackup.recover(in: store, keepAudio: false) { _ in Data([0xC0]) }
+        let entry = try #require(restored.first)
+        let reader = try store.reader(take.id)
+        if corruptText {
+            #expect(entry.session.status == .failed && entry.session.transcript.isEmpty)
+            #expect(entry.session.markers.isEmpty && entry.session.speech.isEmpty)
+            #expect(try reader.audioData() == Data([0xC0]))
+        } else {
+            #expect(entry.session.status == .complete && entry.session.speech == [span])
+            #expect(entry.session.transcript == span.text)
+            let marker = try reader.marker(1)
+            #expect(marker.placement == .word && marker.offsetMs == 450)
+            #expect(try reader.prompt().hasPrefix("Déplace [#1] ça.\n"))
+            #expect(try reader.cropData(1) == image.crop)
+            #expect(try reader.snapshot().images[1]?.window == image.window)
+        }
+    }
+
     @Test func aCorruptContextCannotDiscardTheAudio() throws {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }

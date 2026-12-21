@@ -25,6 +25,7 @@
                 try await checkMicrophones(folder: folder)
                 try await checkLanguages(folder: folder)
                 try await checkSiteIcons(folder: folder)
+                try await checkSiteOffers(folder: folder)
                 try await checkShortcuts(folder: folder)
                 guard studio.needsInstallation else { throw ArchiveError.invalid }
                 studio.preferences.chrome = true
@@ -51,11 +52,15 @@
                 studio.report = ChromeReport(reason: .noWindow)
                 studio.report.automation = .authorized
                 try await render(host, to: folder.appendingPathComponent("chrome-window.png"))
+                studio.preferences.allSites = false
+                studio.report.automation = .authorized
                 studio.report.reason = .originDenied
                 studio.report.origin = "https://example.org"
                 studio.report.allowed = false
                 try await render(host, to: folder.appendingPathComponent("chrome-origin.png"))
-                studio.report.reason = nil
+                studio.preferences.allSites = true
+                studio.report.automation = .authorized
+                studio.report.origin = "https://example.org"
                 studio.report.allowed = true
                 studio.report.javaScript = true
                 studio.report.javaScriptCheckedAt = Date(timeIntervalSince1970: 1_798_041_900)
@@ -527,6 +532,16 @@
                 SiteIcon(origin: missing, root: root)?.cached() == data
             else { throw ArchiveError.invalid }
 
+            // A broad grant permits explicit markers, without visiting their sites for icons.
+            guard reopened.preferences.allSites else { throw ArchiveError.invalid }
+            reopened.authorize(added, always: true)
+            icons.synchronize(studio: reopened)
+            try await waitForIcons()
+            guard requests.sorted() == [missing, unavailable].sorted(),
+                reopened.preferences.origins == settings.origins,
+                reopened.preferences.policy(once: []).permits(added)
+            else { throw ArchiveError.invalid }
+            reopened.preferences.allSites = false
             reopened.authorize(added, always: true)
             reopened.authorize(temporary, always: false)
             try await waitForIcons()
@@ -568,6 +583,99 @@
             try await waitForIcons()
             guard requests.count == 5, Set(icons.images.keys) == [missing, added] else { throw ArchiveError.invalid }
             print("Sites · cache, chargement automatique, repli, exclusions et retrait vérifiés hors ligne")
+        }
+
+        /// A live take with synthetic denials only. No menu tracking, Chrome, microphone or network.
+        private static func checkSiteOffers(folder: URL) async throws {
+            let root = Product.home.appendingPathComponent("site-offers-\(UUID().uuidString)", isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let known = "https://studio.example:8452"
+            let story = "https://studio.example:8454"
+            let other = "https://another.example"
+            var settings = Preferences()
+            settings.chrome = true
+            settings.allSites = false
+            settings.origins = [known]
+            settings.excludedDomains = "private.example"
+            let studio = Studio(settings: settings, root: root)
+            let timeline = Timeline(engine: .none)
+            studio.timeline = timeline
+            studio.phase = .recording
+            studio.activePolicy = settings.policy(once: [])
+            let hud = studio.hud
+            hud.state = .live
+            hud.pointing = true
+            hud.elapsed = 360
+            func denied(_ origin: String) throws -> Marker {
+                guard let ticket = timeline.reserve(point: Point(100, 100), offset: 200),
+                    var marker = timeline.marker(for: ticket)
+                else { throw ArchiveError.invalid }
+                marker.warnings = [.originDenied]
+                guard timeline.publish(ticket, marker, finished: true) else { throw ArchiveError.invalid }
+                studio.updateSiteOffer(origin, marker: marker)
+                return marker
+            }
+            guard !studio.canOfferSite(known), !studio.canOfferSite("https://a.private.example"),
+                !studio.canOfferSite(story + "/iframe.html?id=example--story"),
+                !studio.canOfferSite("http://127.0.0.1:8454"), studio.canOfferSite(story)
+            else { throw ArchiveError.invalid }
+            let first = try denied(story)
+            guard let stale = hud.siteOffer else { throw ArchiveError.invalid }
+            _ = try denied(other)
+            studio.updateSiteOffer(story, marker: first)
+            stale.allowAlways()
+            guard let next = hud.siteOffer, next.origin == other, studio.preferences.origins == [known]
+            else { throw ArchiveError.invalid }
+            next.deferSite()
+            _ = try denied(other)
+            guard hud.siteOffer == nil, !studio.activePolicy.permits(other) else { throw ArchiveError.invalid }
+            for _ in 4...31 { _ = try denied(story) }
+            guard let offer = hud.siteOffer else { throw ArchiveError.invalid }
+            hud.count = timeline.session.markers.count
+            hud.caption = studio.readyHint
+            let pill = Pill(hud: hud, stop: {}, undo: {}, action: { _ in })
+            _ = try await renderSettings(pill, to: folder.appendingPathComponent("pill-site.png"))
+            let menu = NSMenu()
+            offer.addChoices(to: menu)
+            guard menu.items.count == 4, menu.items[0].title == story,
+                let once = menu.items[1].action, NSApp.sendAction(once, to: menu.items[1].target, from: menu.items[1]),
+                studio.once == [story], studio.preferences.origins == [known], studio.activePolicy.permits(story),
+                studio.hud.siteOffer == nil, studio.phase.live, timeline.session.markers.count == 31,
+                hud.caption == localizedText("Site autorisé. Pointez à nouveau la cible.")
+            else { throw ArchiveError.invalid }
+            studio.shutdownInput()
+            studio.timeline = Timeline(engine: .none)
+            studio.activePolicy = settings.policy(once: [])
+            guard !studio.activePolicy.permits(story), studio.once.isEmpty, studio.canOfferSite(other)
+            else { throw ArchiveError.invalid }
+            studio.pendingOrigin = story
+            offer.allowAlways()
+            guard studio.preferences.origins == [known], let renewed = hud.siteOffer else { throw ArchiveError.invalid }
+            renewed.allowAlways()
+            studio.shutdownInput()
+            studio.flush()
+            guard try Preferences.load(root: root).origins == [known, story] else { throw ArchiveError.invalid }
+            print("Accès pendant la prise · site exact, 31 repères, menu périmé, report, choix temporaire et durable")
+
+            studio.phase = .idle
+            studio.preferences.localSites = false
+            studio.pendingOrigin = other
+            studio.report = ChromeReport(reason: .originDenied)
+            studio.preferences.allSites = true
+            guard !studio.report.hasResult, studio.pendingOrigin == nil, !studio.canOfferSite(other),
+                studio.preferences.origins == [known, story], !studio.preferences.localSites
+            else { throw ArchiveError.invalid }
+            let settingsPage = VStack(alignment: .leading, spacing: 15) { ChromeView(studio: studio) }
+            _ = try await renderSettings(settingsPage, to: folder.appendingPathComponent("chrome-all-sites.png"))
+            studio.siteIcons.revoke(story, studio: studio)
+            guard studio.preferences.policy(once: []).permits(story), studio.preferences.origins == [known] else {
+                throw ArchiveError.invalid
+            }
+            studio.preferences.allSites = false
+            guard !studio.preferences.localSites, studio.canOfferSite(story), !studio.canOfferSite(known) else {
+                throw ArchiveError.invalid
+            }
+            print("Tous les sites · diagnostic effacé, réglage local conservé, retrait d’une autorisation individuelle")
         }
 
         /// No live names, recording, permission request or change to the Mac input.
@@ -698,7 +806,7 @@
             var found: [String: AnyObject] = [:]
             let role = node.accessibilityRole?()
             let label = node.accessibilityLabel?() ?? node.accessibilityTitle?() ?? ""
-            if role == .button, !label.isEmpty { found[label] = node }
+            if role == .button || role == .checkBox, !label.isEmpty { found[label] = node }
             for child in node.accessibilityChildren?() ?? [] {
                 found.merge(buttons(child as AnyObject, depth: depth + 1)) { current, _ in current }
             }
@@ -876,11 +984,23 @@
             try await action("Plus tard")
             try await render(host, to: folder.appendingPathComponent("setup-chrome.png"))
             guard studio.preferences.contextStep == .chrome, !studio.screenAccess, !studio.preferences.chrome,
-                studio.askedFor.isEmpty, !studio.diagnosing
+                studio.preferences.allSites, studio.askedFor.isEmpty, !studio.diagnosing
             else { throw ArchiveError.invalid }
+            if Permissions.accessibility {
+                // Changing the draft then skipping must never grant access.
+                let all = localizedText("Autoriser tous les sites")
+                let local = localizedText("Sites locaux")
+                guard buttons(host)[local] == nil else { throw ArchiveError.invalid }
+                try await action(all)
+                try await render(host, to: folder.appendingPathComponent("setup-chrome-restricted.png"))
+                guard buttons(host)[local] != nil, studio.preferences.allSites == original.allSites else {
+                    throw ArchiveError.invalid
+                }
+            }
             try await action("Plus tard")
             guard studio.preferences.contextStep == nil, !studio.preferences.chrome, !studio.diagnosing,
                 studio.preferences.origins == original.origins, studio.preferences.localSites == original.localSites,
+                studio.preferences.allSites == original.allSites,
                 !Permissions.accessibility || buttons(host)["Autoriser le micro"] != nil
             else { throw ArchiveError.invalid }
 
@@ -907,6 +1027,7 @@
                 studio.preferences.resumeAccess == nil, !studio.diagnosing
             else { throw ArchiveError.invalid }
             studio.preferences.chrome = true
+            studio.preferences.allSites = false
             studio.report = ChromeReport(reason: .originDenied)
             studio.report.automation = .authorized
             studio.report.origin = "https://example.org"

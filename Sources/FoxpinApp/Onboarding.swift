@@ -314,10 +314,13 @@ private struct PointingReminder: View {
 
 private struct ChromeSetup: View {
     @ObservedObject var studio: Studio
+    // Keep consent staged until the user explicitly starts the Chrome test.
+    @State private var includeAll: Bool
     @State private var includeLocal: Bool
 
     init(studio: Studio) {
         self.studio = studio
+        _includeAll = State(initialValue: studio.preferences.allSites)
         _includeLocal = State(initialValue: studio.preferences.localSites)
     }
 
@@ -341,9 +344,10 @@ private struct ChromeSetup: View {
             } else {
                 Card {
                     ChromeJavaScriptStatus(report: studio.report, checking: studio.diagnosing)
-                    if !studio.preferences.chrome {
+                    if !studio.preferences.chrome || !studio.report.hasResult {
                         Rule()
-                        LocalSitesRow(enabled: $includeLocal)
+                        ChromeSiteOptions(allSites: $includeAll, localSites: $includeLocal)
+                            .disabled(studio.phase.busy || studio.diagnosing)
                     }
                 }
                 if studio.report.javaScript == false && !studio.diagnosing { ChromeMenuGuide() }
@@ -352,7 +356,8 @@ private struct ChromeSetup: View {
                         "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau."))
                 HStack(spacing: 20) {
                     Button {
-                        if !studio.preferences.chrome {
+                        if !studio.preferences.chrome || !studio.report.hasResult {
+                            studio.preferences.allSites = includeAll
                             studio.preferences.localSites = includeLocal
                             studio.preferences.chrome = true
                         }

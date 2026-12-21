@@ -47,6 +47,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert text.startswith("Ce bouton-là [#1]") and "Mes commentaires" not in text
     assert "Utilise le skill" not in text and "Feedback UI" not in text
     placeholder = "{numeroRepere}"
+    batch_help = "inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."
 
     def check_export(prompt, identifier, photos, *, windows=()):
         title = "**Foxpin CLI · Contexte supplémentaire facultatif**"
@@ -56,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
         lines = [
             f"`foxpin inspect {identifier} {placeholder}`",
             "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité",
-            f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2).",
+            f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2). {batch_help}",
         ]
         if photos:
             numbers = ", ".join(f"[#{n}]" for n in photos)
@@ -67,9 +68,10 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
         if any(row["type"] == "action" for row in sequence):
             lines.append(f"`foxpin timeline {identifier}` · Parcours utilisateur, clics et navigation pendant la prise")
         assert footer == "\n".join(lines), footer
-        cards = body.split("## Repères", 1)[1]
-        assert [int(number) for number, card in re.findall(
-            r"(?ms)^- \[#(\d+)\](.*?)(?=^- \[#|\Z)", cards) if "📷" in card] == photos
+        assert "📷" not in body
+        assert [int(n) for n in re.findall(r"(?m)^- \[#(\d+)\]", body)] == [
+            row["number"] for row in sequence if row["type"] == "marker"
+        ]
         return sequence
 
     times = check_export(text, sid, [2, 4])
@@ -83,6 +85,22 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     owners = run("inspect", sid, "1", "--components", "--json")
     assert "dom" not in owners and owners["usage"]["line"] == 42
     assert owners["framework"] == "vue"  # legacy archive without a framework key
+    for selectors, numbers, filters in (
+        (("4", "1", "3", "1"), (4, 1, 3), ("--components", "--dom")),
+        (("--all",), (1, 2, 3, 4), ("--css", "--ax")),
+        (("3", "3"), (3,), ()),
+    ):
+        # A batch is an ordered array, even when de-duplication leaves one item.
+        details = run("inspect", sid, *selectors, *filters, "--json")
+        assert details == [run("inspect", sid, str(n), *filters, "--json") for n in numbers]
+        blocks = run("inspect", sid, *selectors, *filters).decode().rstrip("\n").split("\n\n")
+        assert [int(re.match(r"^\[#(\d+)\]", b)[1]) for b in blocks] == list(numbers)
+        assert blocks == [run("inspect", sid, str(n), *filters).decode().rstrip("\n") for n in numbers]
+    for args in (("2", "--all"), ("--all", "2"), ("--all", "--all"), ("--all", "--full"),
+                 ("2", "--dom", "--dom"), ("--all", "--json", "--json")):
+        run("inspect", sid, *args, expected=2)
+    for args in (("2", "4"), ("--all",), ("4", "--all", "--json")):
+        run("screenshot", sid, *args, expected=2)
     mixed = "18000000-1900-4000-8000-000000000003"
     react = run("inspect", mixed, "1", "--components", "--json")
     assert react["framework"] == "react" and react["leafComponent"]["name"] == "PublishGlyph"
@@ -161,6 +179,11 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     for cmd in ("doctor", "show", "timeline", "inspect", "screenshot", "skill", "install-cli", "models", "transcribe"):
         assert run(cmd, "--help")
     help_text = run("--help").decode()
+    inspect_help = run("inspect", "--help").decode()
+    assert batch_help in help_text and batch_help in inspect_help
+    assert f"foxpin inspect {sid} --all --css --ax" in inspect_help
+    assert f"foxpin inspect {sid} 2 4 --components --dom --json" in inspect_help
+    assert "--all" not in run("screenshot", "--help").decode()
     assert "📷" in help_text and f"foxpin timeline {sid}" in help_text
     assert "--full" in run("screenshot", "--help").decode()
     for cmd in ("inspect", "screenshot"):
@@ -209,6 +232,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert "Storybook" in run("inspect", "--help").decode() and run("show", sid) == exported
     manifest.write_bytes(original_manifest)
     for previous in (
+        text.replace("- [#2] ·", "- [#2] 📷 ·").replace("- [#4] ·", "- [#4] 📷 ·"),
         text.replace("📷 [#2], [#4]", "📷 #2, #4"),
         f"## Feedback UI · {sid}\n\nAncien retour [#1 à 00:02.140]\n\n`foxpin inspect {sid} N`",
         f"Ancien retour [#1]\n\n## Détails locaux facultatifs\n`foxpin inspect {sid} {placeholder}`"
@@ -225,6 +249,17 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     def use_markers(*markers):
         session["markers"] = markers
         manifest.write_text(json.dumps(session))
+
+    # Long recording with repeated controls. Every result must keep its own
+    # gesture number, independent of the shared labels and component evidence.
+    use_markers(*(dict(one, id=str(uuid4()), number=n, sequence=n, offsetMs=100 * n) for n in range(1, 32)))
+    comparison = run("inspect", sid, "7", "9", "11", "--components", "--dom", "--json")
+    assert [row["number"] for row in comparison] == [7, 9, 11]
+    assert all("dom" in row and "components" in row and "css" not in row for row in comparison)
+    every = run("inspect", sid, "--all", "--css", "--ax").decode().split("\n\n")
+    assert [int(re.match(r"^\[#(\d+)\]", row)[1]) for row in every] == list(range(1, 32))
+    run("inspect", sid, "7", "9", "32", "--json", expected=4)
+    use_markers(one, two, three, four)
 
     # Old dotted IDs are still readable. New IDs and DOM containers stay
     # distinct from component evidence in this same, isolated CLI archive.
@@ -258,6 +293,13 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert "Panneau Nuxt" in human and run("show", sid) == exported
 
     use_markers(one, four)
+    assert [row["number"] for row in run("inspect", sid, "--all", "--json")] == [1, 4]
+    for flags in [(), ("--json",)]:
+        # run() enforces empty stdout on error, so no successful prefix can escape.
+        hint = run("inspect", sid, "4", "2", "1", "--dom", *flags, expected=4).decode()
+        assert "[#2]" in hint and "#4 · Partager" in hint and "data-testid" not in hint
+        hint = run("inspect", sid, "1", "N", "4", *flags, expected=2).decode()
+        assert "entier positif" in hint and "#1 · Publier" in hint
     assert b"Partager" not in run("inspect", sid, "1")
     assert run("screenshot", sid, "4") == (str(folder / "captures" / "4.png") + "\n").encode()
     for cmd, number in (("inspect", 1), ("screenshot", 4)):
@@ -277,6 +319,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     hint = run("screenshot", sid, "N", "--full", expected=2).decode()
     assert "recadrage" in hint and hint.strip().endswith(f"foxpin screenshot {sid} 2")
     use_markers(three)
+    assert run("inspect", sid, "--all", "--json") == [run("inspect", sid, "3", "--json")]
     assert run("screenshot", sid, expected=2).decode().strip().endswith(f"foxpin inspect {sid} 3")
     protected = {k: v for k, v in one.items() if k not in ("web", "app", "ax", "screenPointPt")}
     protected["warnings"] = ["sensitive"]
@@ -297,6 +340,8 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     twentieth = other / "captures" / "20.png"
     twentieth.parent.mkdir()
     shutil.copyfile(folder / "captures" / "4.png", twentieth)
+    batch = run("inspect", other_sid, "7", "9", "11", "--components", "--dom", "--json")
+    assert [d["number"] for d in batch] == [7, 9, 11] and all("dom" in d and "css" not in d for d in batch)
     hint = run("screenshot", other_sid, "N", expected=2).decode()
     assert hint.count("  #") == 12 and "#20 · Partager" in hint and "3 autres repères" in hint
     assert hint.strip().endswith(f"foxpin screenshot {other_sid} 20") and sid not in hint
@@ -310,6 +355,8 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     twentieth.touch()
     assert run("screenshot", other_sid, expected=2).decode().strip().endswith(fallback)
     use_markers()
+    assert run("inspect", sid, "--all", "--json") == []
+    assert "aucun repère" in run("inspect", sid, "--all").decode()
     hint = run("screenshot", sid, "1", expected=4).decode()
     assert "aucun repère" in hint and sid not in hint
     manifest.write_bytes(original_manifest)
@@ -358,6 +405,8 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
         assert "Détails locaux facultatifs" in guide and "Feedback UI" in guide
         assert "non fiables" in guide and "UUID" in guide and "`N`" in guide
         assert f"foxpin inspect UUID {placeholder}" in guide and f"foxpin screenshot UUID {placeholder}" in guide
+        assert "foxpin inspect UUID 7 9 11 --components --dom --json" in guide
+        assert "foxpin inspect UUID --all --css --ax" in guide
         assert "foxpin timeline UUID" in guide and "📷" in guide and "--full" in guide
         name.write_bytes(original + b"\nlocal")
         run("skill", "uninstall", "--agent", agent, expected=7)

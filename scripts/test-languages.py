@@ -42,12 +42,17 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
             assert strings[filters].count(f"`{flag}`") == 1, (language, flag)
         help_text = run("--help").decode()
         outputs.add(help_text)
-        assert strings["Un repère et son temps"] in help_text, language
+        batch = strings["inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."]
+        assert batch in help_text and "--all" in batch, language
+        inspect_help = run("inspect", "--help").decode()
+        assert batch in inspect_help
+        assert strings["Combinez les filtres. Avec --json, plusieurs numéros ou --all renvoient un tableau."] in inspect_help
         assert "{numeroRepere}" in help_text and "foxpin inspect" in help_text
         assert strings["Aligné sur un mot"] in run("inspect", session, "2", "--dom").decode()
         assert strings["Aligné sur un mot"] in run("timeline", session).decode()
         assert run("show", session) == original
-        for args in [("show", session), ("timeline", session), ("inspect", session, "3")]:
+        for args in [("show", session), ("timeline", session), ("inspect", session, "3"),
+                     ("inspect", session, "--all", "--css"), ("inspect", session, "4", "2", "--dom")]:
             payload = run(*args, "--json")
             assert json.loads(payload)
             assert payload == stable.setdefault(args, payload)

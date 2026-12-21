@@ -30,6 +30,13 @@ package struct Preferences: Codable, Equatable, Sendable {
         get { chrome && didCompleteChromeSetup == true }
         set { didCompleteChromeSetup = chrome ? newValue : nil }
     }
+    // Chrome itself is opt-in. Unless the user restricts markers to individual
+    // sites, include every eligible site. Never grant passive navigation or icons here.
+    private var allowAllSites: Bool?
+    package var allSites: Bool {
+        get { allowAllSites ?? true }
+        set { allowAllSites = newValue }
+    }
     package var localSites = true
     package var strict = false
     package var origins: [String] = []
@@ -176,6 +183,7 @@ package struct Preferences: Codable, Equatable, Sendable {
         var p = Policy()
         p.chrome = chrome
         p.localSites = localSites
+        p.allSites = allSites
         p.strict = strict
         p.origins = Set(origins.compactMap(Privacy.origin)).union(once)
         p.excludedApps = tokens(excludedApps)

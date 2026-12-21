@@ -51,9 +51,9 @@ Après avoir activé ou passé le pointage, le guide propose deux étapes indép
 
 <img src="screens/setup-capture.png" width="820" alt="Choisir d’autoriser les captures ou de poursuivre sans image">
 
-Le second propose de tester l’onglet actif de Chrome. Les sites locaux sont un choix distinct. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement. **Non testé** reste affiché tant que Foxpin n’a pas pu lancer le test.
+Le second propose de tester l’onglet actif de Chrome. **Autoriser tous les sites** est présélectionné. Désactivez-le pour choisir les sites à autoriser. Le choix prend effet quand vous lancez le test. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement. **Non testé** reste affiché tant que Foxpin n’a pas pu lancer le test.
 
-<img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome et choix des sites locaux">
+<img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome avec accès à tous les sites présélectionné">
 
 L’accueil permet de reprendre les étapes passées avec **Plus tard**. Le raccourci **Capture d’écran** disparaît quand les captures sont activées et autorisées. **Google Chrome** disparaît après un diagnostic réussi, même si les informations Vue sont partielles.
 
@@ -121,7 +121,7 @@ Quand Chrome signale que JavaScript est désactivé, le schéma s’affiche auto
 
 <img src="screens/chrome-origin.png" width="820" alt="Autoriser le site affiché pour la prise ou de façon permanente">
 
-Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du site à côté de son adresse. Les vignettes enregistrées sont disponibles hors ligne. Une initiale colorée remplace les images indisponibles. **Retirer** révoque l’autorisation et efface l’icône.
+Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du site à côté de son adresse. Les vignettes enregistrées sont disponibles hors ligne. Une initiale colorée remplace les images indisponibles. **Retirer** révoque cette autorisation individuelle et efface l’icône. L’option **Autoriser tous les sites** reste indépendante et couvre uniquement les repères et le diagnostic. Les exclusions gardent la priorité.
 
 <img src="screens/site-icons.png" width="650" alt="Autorisations de sites avec vignette locale, initiale et bouton Retirer">
 

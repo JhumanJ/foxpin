@@ -44,7 +44,7 @@ struct MarkerCards {
     }
 
     mutating func render(_ marker: Marker) -> String {
-        var fields = ["- \(Composer.tag(marker))" + (marker.hasCrop ? " 📷" : "")]
+        var fields = ["- \(Composer.tag(marker))"]
         var detail: [String] = []
         if marker.protected { return fields[0] + " · " + localizedText("cible protégée") }
         let page = marker.web.flatMap { web in
@@ -63,7 +63,7 @@ struct MarkerCards {
             if app.bundleID == "com.apple.dock" && marker.ax == nil && marker.warnings.contains(.noElement) {
                 fields.append(localizedText("cible non confirmée"))
             } else {
-                fields.append(app.name)
+                fields.append(app.bundleID == "com.google.Chrome" && app.name == "Google Chrome" ? "Chrome" : app.name)
             }
         }
         if marker.kind == .region, let b = marker.web?.regionCssPx ?? marker.regionPt {

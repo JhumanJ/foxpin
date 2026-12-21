@@ -129,9 +129,13 @@ final class RecordingContext {
             session.audio == nil, session.promptSHA256 == nil,
             session.engine != .none || session.speech.isEmpty
         else { throw ArchiveError.invalid }
-        // The text and status must agree with the saved speech intervals.
+        // A draft may have been written by an older word aligner. Recompute
+        // only its derived placements before comparing the entire manifest.
         var derived = session
         derived.finish(session.speech)
+        for (i, marker) in zip(session.markers.indices, derived.markers) {
+            session.markers[i].placement = marker.placement
+        }
         guard session == derived,
             session.speech.allSatisfy({ $0.endMs - $0.startMs <= AudioPlan.maximumMs })
         else { throw ArchiveError.invalid }

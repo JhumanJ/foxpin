@@ -34,7 +34,7 @@ You can also mark elements without a microphone. On sites you allow in Chrome, F
 
 <p align="center"><img src="docs/screens/welcome-en.png" width="680" alt="Foxpin welcome screen with the three default shortcuts and installation options"></p>
 
-Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, run the active tab check and choose which sites Foxpin may inspect. The guide shows whether **JavaScript from Apple Events** worked on the last check. If Chrome reports it disabled, Foxpin shows where to enable it. Component details can remain hidden even when JavaScript works.
+Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, run the active tab check and choose which sites Foxpin may inspect. When you enable Chrome integration, **Allow all sites** is on by default for markers and the active tab check. Turn it off to limit access to selected sites or local servers. Private windows, protected fields and exclusions stay protected. Detailed click tracking and site icons still require individual site permissions. The guide shows whether **JavaScript from Apple Events** worked on the last check. If Chrome reports it disabled, Foxpin shows where to enable it. Component details can remain hidden even when JavaScript works.
 
 </details>
 
@@ -67,7 +67,7 @@ Foxpin saves a temporary backup of your audio, markers, permitted screenshots an
 
 Existing installations keep their selected engine. You can choose **OpenAI** in **Settings → Voice** to send audio and transcription settings using your own API key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
 
-Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker, open its saved crop or check the timeline. The [example export](Fixtures/funds.expected.md) lists saved crops next to 📷. Foxpin suggests `screenshot` only when a crop is available and `timeline` only when it recorded navigation.
+Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker or a selection, open one saved crop at a time or check the timeline. Use `foxpin inspect UUID 7 9 11 --components --dom --json` to compare markers, or `foxpin inspect UUID --all --css --ax` for the whole recording. One number returns a JSON object. A selection or `--all` returns an array with one result per distinct number. The [example export](Fixtures/funds.expected.md) lists saved crops next to 📷. Foxpin suggests `screenshot` only when a crop is available and `timeline` only when it recorded navigation.
 
 On authorized sites, Foxpin can read existing source annotations and identify a selected Storybook story. The agent can then check the open project for matching Vue or JSX calls, Nuxt auto-imports and Storybook exports. The skill includes an optional offline Python 3 helper for this search. It reports candidates for review without running the project. No browser extension, MCP server or project plugin is required.
 

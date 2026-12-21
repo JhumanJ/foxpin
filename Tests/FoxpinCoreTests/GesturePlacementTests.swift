@@ -121,3 +121,79 @@ struct GesturePlacementTests {
         }
     }
 }
+
+extension GesturePlacementTests {
+    @Test func oneLongOverlapCannotDisplaceAnEntireDictation() throws {
+        // Synthetic reproduction of an almost seven-minute, single-span
+        // recording. One pair shares a start and overlaps for 160 ms.
+        var take = Session(engine: .local)
+        take.durationMs = 412_000
+        let overlap = 2_000 + 560 * 340
+        let words = (0..<1200).map { index -> TimedWord in
+            let start: Int
+            switch index {
+            case 559: start = overlap - 80
+            case 561: start = overlap
+            default: start = 2_000 + index * 340
+            }
+            return TimedWord(" mot\(index)", start, start + (index == 561 ? 640 : 160))
+        }
+        let text = words.map(\.text).joined().trimmingCharacters(in: .whitespaces)
+        let clicks = (1...31).map { $0 == 15 ? overlap - 10 : $0 * 13_000 }
+        take.markers = clicks.enumerated().map {
+            var marker = Marker(number: $0.offset + 1, offsetMs: $0.element, point: Point(10, 10))
+            marker.warnings = [.originDenied]
+            return marker
+        }
+        take.finish([SpeechSpan(1000, take.durationMs, text: text, words: words)])
+        let aligned = Composer.align(take)
+        #expect(take.markers.map(\.offsetMs) == clicks)
+        #expect(take.speech[0].words == words)
+        #expect(take.transcript == text)
+        #expect(take.markers.allSatisfy { $0.placement == .word })
+        #expect(aligned.text.contains("mot559 [#15] mot560"))
+        #expect(!aligned.text.hasSuffix("[#31]"))
+        #expect(aligned.text.replacingOccurrences(of: #"\[#\d+\] "#, with: "", options: .regularExpression) == text)
+        let tokens = aligned.text.split(separator: " ").filter { $0.hasPrefix("[#") }
+        #expect(tokens.map(String.init) == take.markers.map(Composer.tag))
+        let export = Composer.render(take)
+        #expect(export.components(separatedBy: Reason.originDenied.message).count == 2)
+        take.markers[0].warnings = []
+        let mixed = Composer.render(take)
+        #expect(mixed.components(separatedBy: Reason.originDenied.message).count == 31)
+    }
+
+    @Test func orderedOverlapMidpointTiesGoLeftAndPausesStayPut() {
+        var take = Session(engine: .local)
+        let words = [
+            TimedWord("Ici", 80, 320), TimedWord(" puis", 320, 480), TimedWord(" là.", 320, 960),
+            TimedWord(" ", 1050, 1090), TimedWord(" Fin.", 1500, 1800),
+        ]
+        take.markers = [360, 361, 670, 700, 1400].enumerated().map {
+            Marker(number: $0.offset + 1, offsetMs: $0.element, point: nil)
+        }
+        take.finish([SpeechSpan(0, 2000, text: "Ici puis là. Fin.", words: words)])
+        #expect(Composer.align(take).text == "Ici [#1] puis [#2] [#3] là. [#4] [#5] Fin.")
+        #expect(take.markers.allSatisfy { $0.placement == .word })
+    }
+
+    @Test func aBrokenTokenOnlyAffectsItsOwnNeighborhood() {
+        for brokenTime in [true, false] {
+            var take = Session(engine: .local)
+            let raw = "Un deux trois quatre cinq six sept huit neuf"
+            var words = raw.split(separator: " ").enumerated().map {
+                TimedWord(String($0.element), $0.offset * 200, $0.offset * 200 + 160)
+            }
+            words[4] = brokenTime ? TimedWord("cinq", 550, 690) : TimedWord("autre", 800, 960)
+            take.markers = [170, 890, 1550].enumerated().map {
+                Marker(number: $0.offset + 1, offsetMs: $0.element, point: nil)
+            }
+            take.finish([SpeechSpan(0, 1900, text: raw, words: words)])
+            let text = Composer.align(take).text
+            #expect(text.hasPrefix("Un [#1] deux"))
+            #expect(text.hasSuffix("huit [#3] neuf"))
+            #expect(take.markers.map(\.placement) == [.word, .segment, .word])
+            #expect(text.replacingOccurrences(of: #"\[#\d+\] "#, with: "", options: .regularExpression) == raw)
+        }
+    }
+}

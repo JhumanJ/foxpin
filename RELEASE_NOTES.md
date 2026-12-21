@@ -1,11 +1,9 @@
-Home now hides the Screen capture and Google Chrome cards as you finish each setup. You can revisit both options in Settings.
+Markers now stay close to the words you were saying, even when two words overlap in a long recording. Previously, a single overlap could push every marker to the end of the transcript.
 
-The selection moves smoothly between Home, History and Settings. Foxpin respects Reduce Motion and remembers the last settings pane you opened.
+If you use Chrome integration, Foxpin now allows all sites by default for markers you place and tab checks. To limit access, turn off Allow all sites in Settings → Chrome. Private windows, sensitive fields and exclusions stay protected. Detailed click tracking and site icons still require individual site permissions.
 
-Chrome diagnostics show whether JavaScript from Apple Events worked and when it was checked. The setup guide opens automatically if Chrome reports that the option is disabled.
+When access is limited, you can allow a site directly from the recording controls. Mark the target again to capture its web context.
 
-When Chrome only exposes Vue styles, Foxpin identifies whether a style belongs to the target, a child or a parent. It also recovers a parent’s template hint when a button icon has its own Vue component.
-
-The Foxpin icon has a darker cursor with a cream outline for better contrast.
+Copied feedback is shorter. Screenshot numbers appear together at the end. The CLI can inspect several markers at once or use --all, with the same filters and JSON support.
 
 Requires macOS 14 or later on Apple silicon.

@@ -82,6 +82,8 @@ struct LanguageTests {
             #expect(export.contains("\n`foxpin inspect \(s.id) {numeroRepere}`\n"))
             #expect(
                 export.contains(language.localized("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).")))
+            #expect(
+                export.contains(language.localized("inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous.")))
             #expect(export.contains("## " + language.localized("Repères")))
             #expect(export.contains(language.localized("Prise interrompue. La fin de la dictée peut manquer.")))
             let detail = AppLanguage.$output.withValue(language) { localizedText("même cible que #%lld", 2) }

@@ -3,6 +3,95 @@ import FoxpinCore
 import FoxpinMac
 import SwiftUI
 
+extension Studio {
+    func updateSiteOffer(_ origin: String?, marker: Marker) {
+        guard phase.live, timeline?.session.markers.last?.id == marker.id else { return }
+        guard let origin, marker.warnings.contains(.originDenied), !marker.protected,
+            !marker.warnings.contains(.targetChanged), canOfferSite(origin)
+        else {
+            if marker.web != nil || marker.warnings.contains(.originDenied) { pendingOrigin = nil }
+            return
+        }
+        if pendingOrigin != origin { pendingOrigin = origin }
+    }
+
+    func canOfferSite(_ origin: String) -> Bool {
+        guard !installing, !phase.busy || phase.live, !deferredOrigins.contains(origin),
+            Privacy.origin(origin) == origin, let host = URL(string: origin)?.host
+        else { return false }
+        func eligible(_ policy: Policy) -> Bool {
+            policy.chrome && !policy.excludedApps.contains("com.google.chrome")
+                && !policy.excludedApps.contains("google chrome") && !policy.excludes(host)
+                && !policy.permits(origin)
+        }
+        return eligible(preferences.policy(once: once)) && (!phase.live || eligible(activePolicy))
+    }
+}
+
+/// Both menus bind actions to the exact offer that was displayed. A changed
+/// origin or a new take invalidates even a menu still being tracked by AppKit.
+@MainActor final class SiteOffer: NSObject {
+    let origin: String
+    private weak var studio: Studio?
+    private weak var popup: NSMenu?
+
+    init(origin: String, studio: Studio) {
+        self.origin = origin
+        self.studio = studio
+    }
+
+    private var current: Studio? {
+        guard let studio, studio.hud.siteOffer === self, studio.canOfferSite(origin) else { return nil }
+        return studio
+    }
+
+    func addChoices(to menu: NSMenu) {
+        guard let studio = current else { return }
+        // Never elide the port or the end of a long host when asking for consent.
+        var rest = origin[...]
+        while !rest.isEmpty {
+            let line = rest.prefix(60)
+            let item = menu.addItem(withTitle: String(line), action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            rest = rest.dropFirst(line.count)
+        }
+        func choice(_ name: String, _ symbol: String, _ selector: Selector) {
+            let item = menu.addItem(withTitle: name, action: selector, keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            item.target = self
+            item.representedObject = self
+        }
+        choice(localizedText("Autoriser pour la prise"), "clock", #selector(allowOnce))
+        choice(localizedText("Toujours autoriser ce site"), "checkmark.circle", #selector(allowAlways))
+        if studio.phase.live { choice(localizedText("Plus tard"), "xmark", #selector(deferSite)) }
+    }
+
+    func show(above frame: CGRect) {
+        guard let studio = current, studio.phase.live else { return }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        addChoices(to: menu)
+        popup = menu
+        studio.navigation.invalidate()
+        studio.pointer.trackingSiteMenu = true
+        defer { studio.pointer.trackingSiteMenu = false }
+        // The panel remains non-activating. The input tap, microphone and backup
+        // continue while AppKit tracks the menu in the common run-loop modes.
+        let origin = NSPoint(x: frame.midX - menu.size.width / 2, y: frame.maxY + menu.size.height)
+        menu.popUp(positioning: nil, at: origin, in: nil)
+    }
+    func close() { popup?.cancelTrackingWithoutAnimation() }
+
+    @objc func allowOnce() { current?.authorize(origin, always: false) }
+    @objc func allowAlways() { current?.authorize(origin, always: true) }
+    @objc func deferSite() {
+        guard let studio = current, studio.phase.live else { return }
+        studio.deferredOrigins.insert(origin)
+        studio.pendingOrigin = nil
+        studio.hud.caption = studio.readyHint
+    }
+}
+
 /// Owned by Studio for the entire launch. Rendering settings only observes the images.
 @MainActor final class SiteIcons: ObservableObject {
     typealias Fetch = @MainActor (SiteIcon) async throws -> Data

@@ -21,6 +21,10 @@ import FoxpinMac
                 configureKeys()
                 statusChanged?()
             }
+            if preferences.allSites != oldValue.allSites {
+                report = ChromeReport()
+                pendingOrigin = nil
+            }
             if preferences.retention != oldValue.retention { refreshHistory(prune: true) }
             if preferences.origins != oldValue.origins || preferences.chrome != oldValue.chrome
                 || preferences.excludedApps != oldValue.excludedApps
@@ -105,7 +109,14 @@ import FoxpinMac
     @Published var micAccess = Permissions.microphone
     @Published var report = ChromeReport()
     @Published var diagnosing = false
-    @Published var pendingOrigin: String?
+    @Published var pendingOrigin: String? {
+        didSet {
+            guard oldValue != pendingOrigin else { return }
+            hud.siteOffer?.close()
+            hud.siteOffer = pendingOrigin.map { SiteOffer(origin: $0, studio: self) }
+        }
+    }
+    var deferredOrigins = Set<String>()
     @Published var once = Set<String>() {
         didSet {
             if once != oldValue { siteIcons.synchronize(studio: self) }
@@ -429,7 +440,7 @@ import FoxpinMac
     }
 
     func diagnose(consent: Bool, expectedOrigin: String? = nil) {
-        guard !diagnosing, preferences.chrome else { return }
+        guard !diagnosing, preferences.chrome, !phase.busy else { return }
         if consent && needsInstallation {
             locationChoice = .automation
             return
@@ -445,7 +456,7 @@ import FoxpinMac
 
     func applyChromeReport(_ outcome: ChromeReport) {
         defer { diagnosing = false }
-        guard preferences.chrome else { return }
+        guard preferences.chrome, !phase.busy else { return }
         report = outcome
         // A closed window or a different site's consent prompt doesn't undo setup.
         if outcome.automation == .denied || outcome.javaScript == false || outcome.reason == .permissionDenied {
@@ -457,7 +468,7 @@ import FoxpinMac
         pendingOrigin = outcome.allowed == false ? outcome.origin : nil
     }
     func authorize(_ origin: String, always: Bool) {
-        guard Privacy.origin(origin) == origin else { return }
+        guard canOfferSite(origin) else { return }
         if always {
             if !preferences.origins.contains(origin) { preferences.origins.append(origin) }
         } else {
@@ -465,10 +476,18 @@ import FoxpinMac
         }
         if phase.live { activePolicy.origins.insert(origin) }
         pendingOrigin = nil
-        notice =
-            always
-            ? localizedText("Origine autorisée. Pointez à nouveau la cible.")
-            : localizedText("Autorisation valable jusqu’à la fin de la prise.")
+        let next = localizedText("Site autorisé. Pointez à nouveau la cible.")
+        notice = always ? next : localizedText("Autorisation valable jusqu’à la fin de la prise.")
+        if phase.live {
+            transient?.cancel()
+            hud.caption = next
+            announce?(next)
+            transient = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(4)) } catch { return }
+                guard let self, self.phase.live, self.hud.caption == next else { return }
+                self.hud.caption = self.readyHint
+            }
+        }
     }
     func refreshAgents() {
         let installer = SkillInstaller()

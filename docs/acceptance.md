@@ -23,6 +23,14 @@ Les scénarios de référence produisent [quatre gestes entre plusieurs applicat
 1. Sur une configuration vierge, vérifier que le guide propose Parakeet Ultra en premier et le présélectionne. Le modèle reste absent jusqu’au clic sur **Télécharger**. Dans **Réglages › Voix**, vérifier la mention **Recommandé** en français et sa disparition quand la langue de dictée devient le japonais. Revenir au français. Sélectionner OpenAI, rouvrir l’app puis vérifier que le choix persiste.
 2. Sur un Mac de test avec le modèle installé, choisir Parakeet et relancer l’app. Hors ligne, démarrer une dictée, prononcer quelques mots puis arrêter aussitôt. Vérifier la transcription locale et le démarrage d’une deuxième prise.
 3. Vérifier le placement des repères sur des prises synthétiques avec `scripts/test.sh`. Deux clics de part et d’autre du milieu d’un mot doivent encadrer ce mot, même à côté d’une longue pause. Pendant la pause, les repères restent dans l’ordre entre les mêmes mots. Pour une zone, retenir l’instant initial du glisser. Contrôler aussi les temps manquants, la ponctuation et la recopie exacte des anciens exports.
+4. Reproduire une prise de 1 200 mots en un seul segment avec un chevauchement de 160 ms. Les 31 repères gardent leur heure, leur ordre et un placement par mot. Vérifier que **Recopier** restitue exactement le texte archivé.
+
+### Sites et consultation de plusieurs repères
+
+1. Vérifier que **Autoriser tous les sites** est présélectionné sur une installation neuve ou sans préférence enregistrée. Décocher le choix dans le guide et passer l’étape sans lancer le test. Chrome reste désactivé et le réglage initial est conservé.
+2. Activer Chrome, désactiver **Autoriser tous les sites**, rouvrir l’app et vérifier la persistance du choix. Sur un site de test non autorisé, vérifier que la pastille affiche **Autoriser** et le bon port dans son menu. Reporter, puis changer de site. Un ancien menu ne peut plus autoriser le premier site. Choisir un accès temporaire, poser un autre repère, puis arrêter la prise et vérifier l’expiration de l’accès.
+3. Activer l’accès global depuis les réglages. Vérifier deux ports, un domaine exclu, un onglet privé, le maintien des restrictions sur les clics ordinaires et l’absence de requête de vignette pour un site sans autorisation individuelle.
+4. Comparer les résultats de `inspect UUID 7 9 11 --components --dom --json` aux consultations individuelles. Essayer aussi `--all --css --ax`, un doublon et une sélection avec un numéro absent. La sortie standard doit rester vide en cas d’erreur. Vérifier que `screenshot` accepte toujours un seul numéro.
 
 ### Contexte Vue et monde isolé
 

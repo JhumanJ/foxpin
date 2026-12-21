@@ -394,11 +394,9 @@ import SwiftUI
                 enabled: studio.backup == nil
             )
         }
-        if let origin = studio.pendingOrigin {
+        if let offer = studio.hud.siteOffer {
             menu.addItem(.separator())
-            _ = add(String(origin.prefix(70)), "globe", nil)
-            _ = add(localizedText("Autoriser pour la prise"), "clock", #selector(allowOnce))
-            _ = add(localizedText("Toujours autoriser cette origine"), "checkmark.circle", #selector(allowAlways))
+            offer.addChoices(to: menu)
         }
         menu.addItem(.separator())
         _ = add(localizedText("Accueil"), "house", #selector(home))
@@ -437,8 +435,6 @@ import SwiftUI
     @objc func silent() { studio.start(.silent) }
     @objc func region() { studio.key(.region, true) }
     @objc func undo() { studio.undo() }
-    @objc func allowOnce() { if let origin = studio.pendingOrigin { studio.authorize(origin, always: false) } }
-    @objc func allowAlways() { if let origin = studio.pendingOrigin { studio.authorize(origin, always: true) } }
     @objc func history() { studio.openScreen?(.history) }
     @objc func recopy() { if let id = studio.sessions.first?.id { studio.recopy(id) } }
     @objc func home() { studio.openScreen?(.setup) }

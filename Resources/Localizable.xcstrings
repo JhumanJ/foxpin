@@ -6794,6 +6794,71 @@
         }
       }
     },
+    "Autoriser tous les sites": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser tous les sites"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow all sites"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir todos los sitios"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Websites zulassen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许所有网站"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのサイトを許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir todos os sites"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti tutti i siti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 사이트 허용"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить все сайты"
+          }
+        }
+      }
+    },
     "Autorisez ce site pour continuer": {
       "extractionState": "manual",
       "localizations": {
@@ -9134,6 +9199,71 @@
         }
       }
     },
+    "Chrome est connecté. Dans Foxpin, autorisez l’adresse affichée, port compris, pour une prise ou en permanence.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome est connecté. Dans Foxpin, autorisez l’adresse affichée, port compris, pour une prise ou en permanence."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome is connected. In Foxpin, allow the address shown, including the port, for one recording or always."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome está conectado. En Foxpin, autoriza la dirección que aparece, incluido el puerto, para una grabación o siempre."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ist verbunden. Gib die angezeigte Adresse einschließlich Port in Foxpin für eine Aufnahme oder dauerhaft frei."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 已连接。请在 Foxpin 中允许访问所示地址（包括端口），可选择仅限本次录制或始终允许。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome に接続しました。表示されたアドレス（ポートを含む）へのアクセスを Foxpin で今回の録音のみ、または常に許可してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Chrome está conectado. No Foxpin, permita o endereço exibido, incluindo a porta, para uma gravação ou sempre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome è connesso. In Foxpin, autorizza l’indirizzo visualizzato, inclusa la porta, per una registrazione o sempre."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome이 연결되었습니다. Foxpin에서 포트를 포함한 표시 주소를 이번 녹음에만 허용하거나 항상 허용하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome подключён. В Foxpin разрешите доступ к указанному адресу с учётом порта на одну запись или навсегда."
+          }
+        }
+      }
+    },
     "Chrome est prêt": {
       "extractionState": "manual",
       "localizations": {
@@ -10694,67 +10824,67 @@
         }
       }
     },
-    "Combinez les filtres pour ce geste. Le temps et le placement restent visibles.": {
+    "Combinez les filtres. Avec --json, plusieurs numéros ou --all renvoient un tableau.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Combinez les filtres pour ce geste. Le temps et le placement restent visibles."
+            "value": "Combinez les filtres. Avec --json, plusieurs numéros ou --all renvoient un tableau."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Combine filters for this gesture. Time and placement remain visible."
+            "value": "Combine filters. With --json, multiple numbers or --all return an array."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Combina filtros para este gesto. El tiempo y la posición siguen visibles."
+            "value": "Combina filtros. Con --json, varios números o --all devuelven un array."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filter für diese Geste kombinieren. Zeit und Position bleiben sichtbar."
+            "value": "Kombiniere Filter. Mit --json liefern mehrere Nummern oder --all ein Array."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "可组合使用筛选条件。操作时间和位置仍会显示。"
+            "value": "可以组合筛选条件。使用 --json 时，多个编号或 --all 会返回一个数组。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この操作のフィルタを組み合わせられます。時刻と位置は常に表示されます。"
+            "value": "フィルタを組み合わせられます。--json では複数の番号または --all を指定すると配列を返します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Combine filtros para este gesto. O tempo e a posição continuam visíveis."
+            "value": "Combine filtros. Com --json, vários números ou --all retornam um array."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Combina i filtri per questo gesto. Tempo e posizione restano visibili."
+            "value": "Combina i filtri. Con --json, più numeri o --all restituiscono un array."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 동작에 필터를 조합해도 시간과 위치가 표시됩니다."
+            "value": "필터를 조합할 수 있습니다. --json과 함께 여러 번호 또는 --all을 지정하면 배열을 반환합니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Можно сочетать фильтры для этого действия. Время и положение остаются видны."
+            "value": "Фильтры можно сочетать. С --json несколько номеров или --all возвращают массив."
           }
         }
       }
@@ -22784,71 +22914,6 @@
         }
       }
     },
-    "Le navigateur est connecté. Choisissez la durée d’accès pour vérifier la page.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le navigateur est connecté. Choisissez la durée d’accès pour vérifier la page."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connected to the browser. Choose how long to allow access to check the page."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Navegador conectado. Elige la duración del acceso para comprobar la página."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Browser verbunden. Wählen Sie die Zugriffsdauer für die Prüfung."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "浏览器已连接。请选择访问时长以检查页面。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ブラウザに接続しました。アクセスを許可する期間を選んでページを確認してください。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Navegador conectado. Escolha a duração do acesso para verificar a página."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Browser connesso. Scegli la durata dell’accesso per verificare la pagina."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "브라우저가 연결되었습니다. 페이지를 확인할 수 있도록 접근 허용 기간을 선택하세요."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браузер подключён. Выберите срок доступа для проверки страницы."
-          }
-        }
-      }
-    },
     "Le pointage est autorisé. Dictez vos commentaires pendant la prise\nou commencez dès maintenant sans micro.": {
       "extractionState": "manual",
       "localizations": {
@@ -23430,71 +23495,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Текст, снимки и аудио этих сеансов будут удалены безвозвратно."
-          }
-        }
-      }
-    },
-    "Lecture ponctuelle du DOM, du style et des composants exposés sur les origines autorisées.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lecture ponctuelle du DOM, du style et des composants exposés sur les origines autorisées."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read DOM, styles and exposed components at each click on allowed sites."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lee el DOM, los estilos y los componentes visibles al marcar en sitios autorizados."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liest beim Markieren auf erlaubten Websites DOM, Stile und verfügbare Komponenten aus."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仅在获准的网站上标记时读取 DOM、样式和公开的组件。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "許可したサイトでマークしたときだけ、DOM、スタイル、公開されたコンポーネントを読み取ります。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lê o DOM, os estilos e os componentes expostos ao marcar em sites autorizados."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Legge DOM, stili e componenti esposti quando aggiungi un marcatore sui siti autorizzati."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "허용된 사이트에서 마커를 추가할 때만 DOM, 스타일, 공개된 구성 요소를 읽습니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "При установке метки на разрешённом сайте считываются DOM, стили и доступные компоненты."
           }
         }
       }
@@ -27005,136 +27005,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Разработчикам"
-          }
-        }
-      }
-    },
-    "Origine autorisée. Pointez à nouveau la cible.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origine autorisée. Pointez à nouveau la cible."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origin allowed. Mark the target again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origen permitido. Vuelve a marcar el elemento."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriff erlaubt. Markiere das Ziel erneut."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已允许此来源。请重新标记目标。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このオリジンを許可しました。対象をもう一度マークしてください。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origem permitida. Marque o alvo de novo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origine autorizzata. Indica di nuovo l’elemento."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출처를 허용했습니다. 대상을 다시 지정하세요."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доступ разрешён. Отметьте элемент ещё раз."
-          }
-        }
-      }
-    },
-    "Origine non autorisée": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origine non autorisée"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origin not allowed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origen no autorizado"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ursprung nicht zugelassen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未授权的来源"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "許可されていないオリジン"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origem não autorizada"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origine non autorizzata"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "허용되지 않은 출처"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Источник не разрешён"
           }
         }
       }
@@ -33574,6 +33444,71 @@
         }
       }
     },
+    "Retirer un site désactive sa navigation détaillée et son icône. Les repères et le diagnostic restent autorisés sur tous les sites non exclus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer un site désactive sa navigation détaillée et son icône. Les repères et le diagnostic restent autorisés sur tous les sites non exclus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removing a site disables detailed navigation and its icon. Markers and diagnostics stay enabled on all sites except those you exclude."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al retirar un sitio, se desactivan la navegación detallada y su icono. Los marcadores y el diagnóstico siguen disponibles en todos los sitios que no hayas excluido."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du eine Website entfernst, werden das Symbol und die detaillierte Navigation deaktiviert. Markierungen und Diagnose bleiben auf allen nicht ausgeschlossenen Websites erlaubt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除网站会停用该网站的详细导航记录和图标。除已排除的网站外，所有网站仍可使用标记和诊断。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイトを削除すると、そのサイトの詳しい操作履歴とアイコンが無効になります。除外したサイトを除き、マーカーと診断は引き続き利用できます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover um site desativa a navegação detalhada e o ícone dele. Os marcadores e o diagnóstico continuam disponíveis em todos os sites não excluídos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovendo un sito disattivi la navigazione dettagliata e la sua icona. Marcatori e diagnostica restano disponibili su tutti i siti non esclusi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이트를 삭제하면 해당 사이트의 상세 탐색 기록과 아이콘이 비활성화됩니다. 제외한 사이트 외에는 마커와 진단이 계속 허용됩니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При удалении сайта отключаются его значок и подробная запись действий. Метки и диагностика по-прежнему доступны на всех сайтах, кроме исключённых."
+          }
+        }
+      }
+    },
     "Retour au guide": {
       "extractionState": "manual",
       "localizations": {
@@ -36300,6 +36235,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Если переместить эту копию, macOS может снова запросить доступ."
+          }
+        }
+      }
+    },
+    "Site autorisé. Pointez à nouveau la cible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site autorisé. Pointez à nouveau la cible."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site allowed. Mark the target again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitio autorizado. Vuelve a marcar el elemento."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website freigegeben. Markiere das Ziel erneut."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许此网站。请重新标记目标。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサイトを許可しました。対象をもう一度マークしてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site autorizado. Marque o alvo novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sito autorizzato. Indica di nuovo l’elemento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이트를 허용했습니다. 대상을 다시 지정하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ к сайту разрешён. Отметьте элемент ещё раз."
+          }
+        }
+      }
+    },
+    "Site non autorisé dans Foxpin": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site non autorisé dans Foxpin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site not allowed in Foxpin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitio no autorizado en Foxpin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website in Foxpin nicht freigegeben"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 未获准访问此网站"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin で許可されていないサイトです"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site não autorizado no Foxpin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sito non autorizzato in Foxpin"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin에서 허용하지 않은 사이트"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ к сайту не разрешён в Foxpin"
           }
         }
       }
@@ -39229,71 +39294,6 @@
         }
       }
     },
-    "Toujours autoriser cette origine": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toujours autoriser cette origine"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always allow this origin"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir siempre este origen"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesen Ursprung immer erlauben"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "始终允许此来源"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このオリジンを常に許可"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sempre permitir esta origem"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consenti sempre questa origine"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 출처 항상 허용"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всегда разрешать этот источник"
-          }
-        }
-      }
-    },
     "Tout sélectionner": {
       "extractionState": "manual",
       "localizations": {
@@ -40464,71 +40464,6 @@
         }
       }
     },
-    "Un repère et son temps": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un repère et son temps"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One marker and its timestamp"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un marcador y su tiempo"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Markierung mit Zeitangabe"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "单个标记及其时间"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マーカーとその時刻"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um marcador e seu tempo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un marcatore e il relativo tempo"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마커 하나와 해당 시간"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Метка и её время"
-          }
-        }
-      }
-    },
     "Une autre version de Foxpin est déjà installée.": {
       "extractionState": "manual",
       "localizations": {
@@ -40720,6 +40655,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Только во время записи. Нажатия, прокрутка и смена приложений остаются в локальной хронологии. На разрешённых сайтах Foxpin также может определять страницы и диалоговые окна."
+          }
+        }
+      }
+    },
+    "Uniquement pour vos repères et le diagnostic de l’onglet actif. Les exclusions restent prioritaires.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement pour vos repères et le diagnostic de l’onglet actif. Les exclusions restent prioritaires."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for your markers and active tab diagnostics. Exclusions still apply."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo para tus marcadores y el diagnóstico de la pestaña activa. Se respetan las exclusiones."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für deine Markierungen und die Diagnose des aktiven Tabs. Ausschlüsse haben weiterhin Vorrang."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只用于你放置的标记和当前标签页诊断。排除规则仍然优先。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動のマーカーとアクティブなタブの診断にのみ適用します。除外設定は優先されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente para seus marcadores e o diagnóstico da aba ativa. As exclusões continuam valendo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo per i tuoi marcatori e la diagnostica della scheda attiva. Le esclusioni hanno sempre la precedenza."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 추가한 마커와 활성 탭 진단에만 적용됩니다. 제외 설정이 우선합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только для ваших меток и диагностики активной вкладки. Исключения по-прежнему действуют."
           }
         }
       }
@@ -45274,6 +45274,71 @@
         }
       }
     },
+    "inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect accepts multiple numbers (e.g. 2 5) or --all for all markers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect admite varios números (p. ej. 2 5) o --all para todos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect akzeptiert mehrere Nummern (z. B. 2 5) oder --all für alle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect 支持多个编号（如 2 5），也可用 --all 查看全部标记。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect は複数の番号（例 2 5）に対応し、--all で全件を表示します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect aceita vários números (ex. 2 5) ou --all para todos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect accetta più numeri (es. 2 5) o --all per tutti."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect에 여러 번호(예 2 5)를 지정하거나 --all로 전체를 조회하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inspect принимает несколько номеров (например, 2 5) или --all для всех меток."
+          }
+        }
+      }
+    },
     "installé": {
       "extractionState": "manual",
       "localizations": {
@@ -47805,6 +47870,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Требуется доступ"
+          }
+        }
+      }
+    },
+    "À chaque repère, Foxpin lit le DOM, les styles et les composants disponibles sur les sites autorisés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À chaque repère, Foxpin lit le DOM, les styles et les composants disponibles sur les sites autorisés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you place a marker on an allowed site, Foxpin reads the DOM, styles and available components."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee el DOM, los estilos y los componentes visibles al marcar en sitios autorizados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest beim Markieren auf erlaubten Websites DOM, Stile und verfügbare Komponenten aus."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在获准的网站上标记时读取 DOM、样式和公开的组件。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したサイトでマークしたときだけ、DOM、スタイル、公開されたコンポーネントを読み取ります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lê o DOM, os estilos e os componentes expostos ao marcar em sites autorizados."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legge DOM, stili e componenti esposti quando aggiungi un marcatore sui siti autorizzati."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용된 사이트에서 마커를 추가할 때만 DOM, 스타일, 공개된 구성 요소를 읽습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При установке метки на разрешённом сайте считываются DOM, стили и доступные компоненты."
           }
         }
       }

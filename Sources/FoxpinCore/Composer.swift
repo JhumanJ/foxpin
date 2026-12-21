@@ -6,43 +6,107 @@ package enum Composer {
     }
     package static func tag(_ m: Marker) -> String { "[#\(m.number)]" }
 
-    // Only assign word positions if those words can be found verbatim in the returned text.
-    // The string, including the punctuation between the tokens, is always the engine's string.
-    private typealias Boundary = (index: String.Index, start: Int, end: Int)
+    // Keep the recognizer's text intact. A click in a pause belongs anywhere in
+    // that gap. Ordered words may overlap (even with equal starts or ends).
+    // Their midpoint remains ordered and does not change either source time.
+    private struct Boundary {
+        let index: String.Index
+        let start: Int
+        let end: Int
+        let coverage: ClosedRange<Int>
+
+        init(_ index: String.Index, _ left: Int, _ right: Int, coverage: ClosedRange<Int>) {
+            self.index = index
+            let middle = right + (left - right) / 2
+            start = left <= right ? left : middle
+            end = left <= right ? right : middle
+            self.coverage = coverage
+        }
+    }
+
     private static func boundaries(_ span: SpeechSpan) -> [Boundary]? {
         guard let words = span.words, !words.isEmpty else { return nil }
         var result: [Boundary] = []
+        let coverage = span.startMs...span.endMs
         var cursor = span.text.startIndex
         var lastStart = span.startMs
         var lastEnd = span.startMs
         for word in words {
             let token = word.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !token.isEmpty, word.startMs >= lastStart, word.startMs >= lastEnd - 100,
-                word.endMs >= lastEnd, word.startMs <= word.endMs, word.endMs <= span.endMs,
+            if token.isEmpty { continue }
+            guard word.startMs >= lastStart, word.endMs >= lastEnd,
+                word.startMs <= word.endMs, word.endMs <= span.endMs,
                 let match = span.text.range(of: token, options: .literal, range: cursor..<span.text.endIndex),
                 !span.text[cursor..<match.lowerBound].contains(where: { $0.isLetter || $0.isNumber })
-            else { return nil }
+            else { return partialBoundaries(span, words) }
             if result.isEmpty {
-                result.append((span.text.startIndex, span.startMs, word.startMs))
+                result.append(Boundary(span.text.startIndex, span.startMs, word.startMs, coverage: coverage))
             } else if span.text[span.text.index(before: match.lowerBound)].isWhitespace,
                 !token.allSatisfy(\.isPunctuation)
             {
-                // Every instant in a pause belongs to the same gap. For a small overlap
-                // the only shared boundary is the midpoint, not the entire overlap.
-                if lastEnd <= word.startMs {
-                    result.append((match.lowerBound, lastEnd, word.startMs))
-                } else {
-                    let middle = word.startMs + (lastEnd - word.startMs) / 2
-                    result.append((match.lowerBound, middle, middle))
-                }
+                result.append(Boundary(match.lowerBound, lastEnd, word.startMs, coverage: coverage))
             }
             cursor = match.upperBound
             lastStart = word.startMs
             lastEnd = word.endMs
         }
-        guard !span.text[cursor...].contains(where: { $0.isLetter || $0.isNumber }) else { return nil }
-        result.append((span.text.endIndex, lastEnd, span.endMs))
+        guard !result.isEmpty, !span.text[cursor...].contains(where: { $0.isLetter || $0.isNumber }) else {
+            return partialBoundaries(span, words)
+        }
+        result.append(Boundary(span.text.endIndex, lastEnd, span.endMs, coverage: coverage))
         return result
+    }
+
+    // A genuinely inconsistent token must not send an entire take to its end.
+    // Recover exact runs from either edge, without hunting for a repeated word
+    // across a mismatch. Only adjacent, independently matched words form a gap.
+    private static func partialBoundaries(_ span: SpeechSpan, _ input: [TimedWord]) -> [Boundary]? {
+        let text = span.text.split(whereSeparator: \.isWhitespace)
+        let words = input.filter { !$0.text.allSatisfy(\.isWhitespace) }
+        guard text.count >= 2, words.count >= 2 else { return nil }
+        func matches(_ i: Int, _ j: Int) -> Bool {
+            text[i] == words[j].text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        var indices = [Int?](repeating: nil, count: words.count)
+        var prefix = 0
+        while prefix < min(words.count, text.count), matches(prefix, prefix) {
+            indices[prefix] = prefix
+            prefix += 1
+        }
+        var i = text.count
+        var j = words.count
+        while i > prefix, j > prefix, matches(i - 1, j - 1) {
+            i -= 1
+            j -= 1
+            indices[j] = i
+        }
+        for k in words.indices {
+            let w = words[k]
+            if w.startMs < span.startMs || w.endMs > span.endMs || w.startMs > w.endMs {
+                indices[k] = nil
+            } else if k > 0, w.startMs < words[k - 1].startMs || w.endMs < words[k - 1].endMs {
+                indices[k - 1] = nil
+                indices[k] = nil
+            }
+        }
+        var result = [Boundary]()
+        for k in 1..<words.count {
+            guard let l = indices[k - 1], let r = indices[k], r == l + 1,
+                !text[r].allSatisfy(\.isPunctuation)
+            else { continue }
+            let a = words[k - 1]
+            let b = words[k]
+            let gap = Boundary(text[r].startIndex, a.endMs, b.startMs, coverage: a.startMs...b.endMs)
+            guard gap.start >= (result.last?.end ?? span.startMs) else { continue }
+            if k == 1, l == 0 {
+                result.append(Boundary(span.text.startIndex, span.startMs, a.startMs, coverage: span.startMs...a.endMs))
+            }
+            result.append(gap)
+            if k == words.count - 1, r == text.count - 1 {
+                result.append(Boundary(span.text.endIndex, b.endMs, span.endMs, coverage: b.startMs...span.endMs))
+            }
+        }
+        return result.isEmpty ? nil : result
     }
 
     package static func align(_ s: Session) -> (text: String, placements: [Int: Placement]) {
@@ -85,7 +149,7 @@ package enum Composer {
                     let end = positions[gap].index
                     annotated += span.text[cursor..<end]
                     if let last = annotated.last, !last.isWhitespace { annotated += " " }
-                    annotated += annotate(m, .word)
+                    annotated += annotate(m, positions[gap].coverage.contains(m.offsetMs) ? .word : .segment)
                     if end != span.text.endIndex { annotated += " " }
                     cursor = end
                 }
@@ -137,7 +201,16 @@ package enum Composer {
         if !s.markers.isEmpty {
             section(localizedText("Repères"))
             var cards = MarkerCards(compact: s.markers.count > 8)
-            for marker in s.markers { lines.append(cards.render(marker)) }
+            let denied =
+                s.markers.count > 1
+                && s.markers.allSatisfy {
+                    $0.web == nil && $0.warnings == [.originDenied]
+                }
+            if denied { lines.append(Reason.originDenied.message) }
+            for var marker in s.markers {
+                if denied { marker.warnings = [] }
+                lines.append(cards.render(marker))
+            }
         }
         if s.warnings.contains(.audioInterrupted) {
             lines.append(localizedText("Prise interrompue. La fin de la dictée peut manquer."))
@@ -151,12 +224,17 @@ package enum Composer {
                     localizedText(
                         "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
                     ))
-                lines.append(localizedText("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2)."))
+                lines.append(
+                    localizedText("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).") + " "
+                        + localizedText("inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."))
             }
             let captured = s.markers.filter(\.hasCrop)
             if !captured.isEmpty {
                 func numbers(_ markers: [Marker]) -> String {
-                    markers.map(tag).joined(separator: ", ")
+                    if markers.count > 3, let last = markers.last {
+                        return markers.prefix(2).map(tag).joined(separator: ", ") + ", …, " + tag(last)
+                    }
+                    return markers.map(tag).joined(separator: ", ")
                 }
                 let windows = captured.filter { $0.assets.window == Assets.path($0.number, full: true) }
                 var hint = "📷 " + numbers(captured)
