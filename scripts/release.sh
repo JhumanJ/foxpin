@@ -20,17 +20,23 @@ version=$(git show "$commit:VERSION")
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Invalid VERSION."
 tag="v$version"
 output="$PWD/build/releases/$tag"
-identity=${FOXPIN_SIGN_IDENTITY:-}
-[[ "$identity" =~ ^[[:xdigit:]]{40}$ ]] || fail "Set FOXPIN_SIGN_IDENTITY to a Developer ID Application fingerprint."
-[[ -n ${FOXPIN_NOTARY_PROFILE:-} ]] || fail "Set FOXPIN_NOTARY_PROFILE to an existing Keychain profile."
+# Only public references are stored in the checkout's private Git config.
+# Never reuse the development identity from .foxpin-signing for distribution.
+identity=${FOXPIN_SIGN_IDENTITY:-$(git config --local --get foxpin.signIdentity || true)}
+profile=${FOXPIN_NOTARY_PROFILE:-$(git config --local --get foxpin.notaryProfile || true)}
+[[ "$identity" =~ ^[[:xdigit:]]{40}$ ]] || fail "Set foxpin.signIdentity or FOXPIN_SIGN_IDENTITY to a Developer ID Application fingerprint."
+[[ -n "$profile" ]] || fail "Set foxpin.notaryProfile or FOXPIN_NOTARY_PROFILE to an existing Keychain profile."
 security find-identity -v -p codesigning | awk -v id="$identity" '
   toupper($2) == toupper(id) && /"Developer ID Application:/ { found=1 }
   END { exit !found }' || fail "Valid Developer ID Application identity unavailable."
 
 check_target() {
-  local main refs target
+  local main refs target checks
   main=$(gh api "$api/commits/main" --jq .sha)
   [[ "$main" == "$commit" ]] || fail "HEAD differs from $repo main."
+  checks=$(gh api "$api/actions/workflows/checks.yml/runs?branch=main&event=push&head_sha=$commit&per_page=1" \
+    --jq '.workflow_runs[0] | select(.status == "completed") | .conclusion')
+  [[ "$checks" == success ]] || fail "GitHub Checks must pass on main for $commit before release."
   refs=$(gh api "$api/git/matching-refs/tags/$tag" --jq '.[].ref')
   if grep -Fxq "refs/tags/$tag" <<<"$refs"; then
     [[ ${1:-} == draft ]] || fail "Remote tag $tag already exists."
@@ -44,7 +50,16 @@ releases=$(gh api --paginate "$api/releases?per_page=100" --jq '.[].tag_name')
 
 mkdir -p build/releases
 work=$(mktemp -d "$PWD/build/releases/.release.XXXXXXXX")
-trap 'rm -rf "$work"' EXIT
+mounted=0
+mount="$work/Image"
+cleanup() {
+  if [[ $mounted == 1 ]] && ! hdiutil detach -quiet "$mount"; then
+    echo "Unmount $mount before removing $work" >&2
+    return 1
+  fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
 mkdir "$work/files"
 dmg="$work/files/Foxpin.dmg"
 identifier="net.nahum.foxpin.dmg.$commit"
@@ -72,14 +87,14 @@ else
   git archive "$commit" | tar -xf - -C "$work/source"
   (
     cd "$work/source"
-    FOXPIN_DISTRIBUTION=1 scripts/build-app.sh
+    FOXPIN_SIGN_IDENTITY="$identity" FOXPIN_DISTRIBUTION=1 scripts/build-app.sh
     check_signature build/Foxpin.app/Contents/Helpers/foxpin
     check_signature build/Foxpin.app
     scripts/package.sh
     mv build/Foxpin.dmg "$dmg"
   )
   codesign --timestamp --sign "$identity" --identifier "$identifier" "$dmg"
-  xcrun notarytool submit "$dmg" --keychain-profile "$FOXPIN_NOTARY_PROFILE" --wait --output-format json > "$work/result.json"
+  xcrun notarytool submit "$dmg" --keychain-profile "$profile" --wait --output-format json > "$work/result.json"
   status=$(plutil -extract status raw "$work/result.json")
   [[ "$status" == Accepted ]] || fail "Apple returned $status. Check notarytool history and log."
   xcrun stapler staple "$dmg"
@@ -90,6 +105,13 @@ check_signature "$dmg"
 hdiutil verify -quiet "$dmg"
 xcrun stapler validate "$dmg"
 spctl --assess --type open --context context:primary-signature -vv "$dmg"
+mkdir "$mount"
+hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mount" -quiet "$dmg"
+mounted=1
+codesign --verify --deep --strict "$mount/Foxpin.app"
+spctl --assess --type execute -vv "$mount/Foxpin.app"
+hdiutil detach -quiet "$mount"
+mounted=0
 cd "$work/files"
 shasum -a 256 Foxpin.dmg | cmp - Foxpin.dmg.sha256
 if [[ ! -e "$output" ]]; then

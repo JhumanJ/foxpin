@@ -12,6 +12,7 @@ cat > scripts/build-app.sh <<'EOF'
 #!/bin/bash
 set -eu
 test "$FOXPIN_DISTRIBUTION" = 1
+test "$FOXPIN_SIGN_IDENTITY" = "$FIXTURE_CERT"
 mkdir build
 EOF
 cat > scripts/package.sh <<'EOF'
@@ -23,16 +24,19 @@ git init -q
 git add scripts VERSION
 git -c user.email=test@example.com -c user.name=Fixture -c commit.gpgsign=false commit -qm fixture
 export SHA=$(git rev-parse HEAD)
-export FOXPIN_SIGN_IDENTITY=$(printf fake-cert | shasum -a 1 | awk '{ print $1 }')
-export FOXPIN_NOTARY_PROFILE=fixture
+export FIXTURE_CERT=$(printf fake-cert | shasum -a 1 | awk '{ print $1 }')
+unset FOXPIN_SIGN_IDENTITY FOXPIN_NOTARY_PROFILE
+git config --local foxpin.signIdentity "$FIXTURE_CERT"
+git config --local foxpin.notaryProfile fixture
 export LOG="$work/operations"
 cat > stubs/mock <<'EOF'
 #!/bin/bash
 set -eu
 tool=$(basename "$0")
 case "$tool $*" in
-  'security '*) echo "1) $FOXPIN_SIGN_IDENTITY \"${SIGNER:-Developer ID Application}: Fixture\"" ;;
+  'security '*) echo "1) $FIXTURE_CERT \"${SIGNER:-Developer ID Application}: Fixture\"" ;;
   'gh api '*'/commits/main '*) echo "${MAIN:-$SHA}" ;;
+  'gh api '*"/actions/workflows/checks.yml/runs?branch=main&event=push&head_sha=$SHA&per_page=1 "*) echo "${CHECKS:-success}" ;;
   'gh api '*'/git/matching-refs/'*) echo "${REF:-}" ;;
   'gh api '*'/git/ref/tags/'*) echo "$SHA" ;;
   'gh api '*'/releases/latest '*) echo https://github.com/JhumanJ/foxpin/releases/tag/v1.2.3 ;;
@@ -50,8 +54,11 @@ case "$tool $*" in
     echo 'flags=0x10000(runtime)'
     echo "Identifier=net.nahum.foxpin.dmg.$SHA" ;;
   'codesign -d --extract-certificates='*) printf fake-cert > "${2#*=}0" ;;
-  'codesign --verify '*|'codesign --timestamp '*|'hdiutil verify '*|'spctl --assess '*) ;;
-  'xcrun notarytool submit '*)
+  'hdiutil attach -nobrowse -readonly -noautoopen -mountpoint '*) touch "$LOG.mounted" ;;
+  'hdiutil detach -quiet '*) rm "$LOG.mounted" ;;
+  'spctl --assess --type execute -vv '*'/Foxpin.app') test -e "$LOG.mounted" && test -z "${REJECT_APP:-}" || exit 1 ;;
+  'codesign --verify '*|'codesign --timestamp '*|'hdiutil verify '*|'spctl --assess --type open '*) ;;
+  'xcrun notarytool submit '*" --keychain-profile fixture --wait --output-format json")
     echo notary >> "$LOG"
     printf '{"status":"%s"}\n' "${STATUS:-Accepted}" ;;
   'xcrun stapler '*) ;;
@@ -70,14 +77,20 @@ reject() {
   fi
 }
 reject SIGNER='Apple Development'
+reject FOXPIN_SIGN_IDENTITY=-
 reject MAIN=other
+reject CHECKS=failure
+reject CHECKS=pending
 reject REF=refs/tags/v1.2.3
 test ! -s "$LOG"
 reject STATUS=Invalid
+reject REJECT_APP=1
+test ! -e "$LOG.mounted"
 test ! -e build/releases/v1.2.3
 : > "$LOG"
 scripts/release.sh
 test "$(cat "$LOG")" = notary
+test ! -e "$LOG.mounted"
 reject BAD_UPLOAD=1
 test "$(tail -1 "$LOG")" = create
 : > "$LOG"

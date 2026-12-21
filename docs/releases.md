@@ -8,12 +8,18 @@ Use the maintainer’s Apple silicon Mac. The signing key and the credentials fo
 2. Install a valid **Developer ID Application** certificate and its private key from your Apple Developer Program team. Run `security find-identity -v -p codesigning` and copy the 40-character fingerprint from that entry. Apple Development, ad hoc and local signatures are for testing.
 3. Create a profile once with `xcrun notarytool store-credentials "Foxpin-notary"`. Enter the requested credentials interactively. Keep passwords and private keys out of the repository, shell history and release notes.
 
-Set these two variables in the release shell. Replace the example fingerprint.
+Save the public fingerprint and the Keychain profile name once for this checkout. Replace the example fingerprint. These references stay in the local Git configuration. Never put a private key or password there.
 
 ```sh
-export FOXPIN_SIGN_IDENTITY="YOUR_40_CHARACTER_CERTIFICATE_FINGERPRINT"
-export FOXPIN_NOTARY_PROFILE="Foxpin-notary"
+git config --local foxpin.signIdentity "YOUR_40_CHARACTER_CERTIFICATE_FINGERPRINT"
+git config --local foxpin.notaryProfile "Foxpin-notary"
 ```
+
+The environment variables `FOXPIN_SIGN_IDENTITY` and `FOXPIN_NOTARY_PROFILE` override the local settings when provided.
+
+## Release in one command
+
+After bumping the version, pushing the reviewed commit to `main` and waiting for GitHub Checks to pass, run `scripts/release.sh --publish` on this Mac. The script builds, signs, notarizes and publishes the latest stable release. The website follows that release without a redeploy. Creating an empty release on GitHub will not build the installer.
 
 ## Prepare a candidate
 
@@ -25,7 +31,7 @@ From that commit, run the following command at the repository root.
 scripts/release.sh
 ```
 
-This command **submits the signed DMG to Apple**. It makes no writes to GitHub. It builds a temporary archive of the exact commit, excluding uncommitted changes, local signing preferences and development builds. It checks the app and CLI for Developer ID signatures, secure timestamps and hardened runtime. It then signs the disk image, waits for Apple to accept it, staples the ticket and checks the result with Gatekeeper.
+This command **submits the signed DMG to Apple**. It makes no writes to GitHub. It verifies the successful GitHub Checks run for the exact commit and builds from a temporary archive, excluding uncommitted changes, local signing preferences and development builds. It checks the app and CLI for Developer ID signatures, secure timestamps and hardened runtime. It then signs the disk image, waits for Apple to accept it, staples the ticket and checks both the disk image and the app mounted read-only with Gatekeeper.
 
 The candidate and checksum are saved under `build/releases/v<VERSION>/`. Existing candidates, tags and releases are protected against replacement. Inspect the final image and test the app on a clean Mac before publishing.
 
@@ -64,6 +70,6 @@ xcrun stapler validate Foxpin.dmg
 
 ## If a check fails
 
-- For an Apple rejection, use `xcrun notarytool history --keychain-profile "$FOXPIN_NOTARY_PROFILE"` and `xcrun notarytool log SUBMISSION_ID --keychain-profile "$FOXPIN_NOTARY_PROFILE"`.
+- For an Apple rejection, use `xcrun notarytool history --keychain-profile Foxpin-notary` and `xcrun notarytool log SUBMISSION_ID --keychain-profile Foxpin-notary` with the profile you chose.
 - If `main` changed, review the new commit and prepare a fresh candidate. Move the old local candidate aside first.
 - If an upload or verification fails, inspect [GitHub Releases](https://github.com/JhumanJ/foxpin/releases) before retrying. An unpublished draft may remain. A connection failure during the final request can also leave a published release awaiting verification. Preserve published tags and use a new version for corrections.
