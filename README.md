@@ -38,6 +38,12 @@ Accessibility enables pointing. Microphone access enables dictation. Screen Reco
 
 </details>
 
+## Install or update
+
+[Download the signed DMG](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg), quit any running copy and install Foxpin in Applications. Starting with 1.0.9, choose **Check for Updates…** from the Foxpin menu or the menu bar icon. Older versions require one manual update.
+
+Installed releases check GitHub daily by default. Turn off daily checks under **Settings → Access**. Foxpin asks before installing and waits for recording and transcription to finish. Update checks never include recordings, screenshots or site context. Source builds and copies running from a disk image leave the updater off.
+
 ## Build from source
 
 Use an Apple silicon Mac running macOS 14 or later, full Xcode with Swift 6.2 or newer, and Python 3.

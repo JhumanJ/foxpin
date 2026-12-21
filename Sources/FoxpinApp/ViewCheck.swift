@@ -1,6 +1,7 @@
 #if DEBUG
     import AppKit
     import SwiftUI
+    import Sparkle
     import FoxpinCore
     import FoxpinMac
 
@@ -17,6 +18,7 @@
                 studio.selected = "70c45c31-3ecd-49e1-9af0-b44e139783f8"
                 if let id = studio.selected { studio.preview = try studio.archive.reader(id).prompt() }
                 let export = studio.preview
+                try await checkUpdates(studio)
                 try await checkAudioRetention(studio, folder: folder)
                 try await checkLanguages(folder: folder)
                 try await checkSiteIcons(folder: folder)
@@ -307,6 +309,50 @@
             return size.height
         }
 
+        /// The unstarted controller reads Info.plist without scheduling network activity.
+        private static func checkUpdates(_ studio: Studio) async throws {
+            guard let service = studio.updates else { throw ArchiveError.invalid }
+            let updater = service.controller.updater
+            guard updater.updateCheckInterval == 86400, !updater.allowsAutomaticUpdates,
+                !updater.automaticallyDownloadsUpdates,
+                updater.feedURL?.absoluteString
+                    == "https://github.com/JhumanJ/foxpin/releases/latest/download/appcast.xml",
+                service.responds(to: #selector(SPUUpdaterDelegate.updater(_:mayPerform:))),
+                service.responds(to: #selector(SPUUpdaterDelegate.updater(_:shouldProceedWithUpdate:updateCheck:))),
+                service.responds(
+                    to: #selector(SPUUpdaterDelegate.updater(_:shouldPostponeRelaunchForUpdate:untilInvokingBlock:)))
+            else { throw ArchiveError.invalid }
+            try service.updater(updater, mayPerform: .updates)
+            for phase in [Phase.preparing, .recording, .finalizing] {
+                studio.phase = phase
+                guard !studio.canCheckForUpdates else { throw ArchiveError.invalid }
+                do {
+                    try service.updater(updater, mayPerform: .updatesInBackground)
+                    throw ArchiveError.invalid
+                } catch CocoaError.userCancelled {}
+            }
+            var resumed = 0
+            guard service.postponeIfBusy({ resumed += 1 }) else { throw ArchiveError.invalid }
+            studio.phase = .recoverableFailure
+            studio.backup = .empty
+            try await Task.sleep(for: .milliseconds(50))
+            guard resumed == 0 else { throw ArchiveError.invalid }
+            studio.modelActivity = .transfer(0.5)
+            studio.backup = nil
+            try await Task.sleep(for: .milliseconds(50))
+            guard resumed == 0 else { throw ArchiveError.invalid }
+            studio.modelActivity = .idle
+            studio.phase = .idle
+            try await Task.sleep(for: .milliseconds(50))
+            guard resumed == 1, !service.postponeIfBusy({ resumed += 1 }) else { throw ArchiveError.invalid }
+            service.updaterWillRelaunchApplication(updater)
+            studio.start(.silent)
+            guard studio.installing, studio.phase == .idle else { throw ArchiveError.invalid }
+            service.updater(updater, didFinishUpdateCycleFor: .updates, error: CocoaError(.userCancelled))
+            guard !studio.installing, studio.canRestart else { throw ArchiveError.invalid }
+            print("Sparkle · contrôles, report de relance et protection des prises vérifiés hors ligne")
+        }
+
         static func checkAudioRetention(_ studio: Studio, folder: URL) async throws {
             let original = studio.preferences.keepAudio
             defer { studio.preferences.keepAudio = original }
@@ -461,7 +507,9 @@
                         Screen.privacy.title)
                     throw ArchiveError.invalid
                 }
+                reopened.updates = AppUpdates(studio: reopened)
                 let page = VStack(alignment: .leading, spacing: 15) {
+                    UpdateSettings(studio: reopened)
                     LanguageSettings(studio: reopened)
                     Text(Screen.privacy.title).font(.title2.bold())
                     PrivacyView(studio: reopened)

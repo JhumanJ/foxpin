@@ -15,9 +15,23 @@ c="$copy/Contents"
 bin="$c/Helpers/foxpin"
 plist="$c/Info.plist"
 codesign --verify --deep --strict --verbose=2 "$copy"
-codesign --verify --strict "$bin"
-for item in "$copy" "$bin"; do
-  codesign -dv --verbose=4 "$item" 2>&1 | grep 'flags=.*runtime'
+sparkle="$c/Frameworks/Sparkle.framework"
+helpers="$sparkle/Versions/Current"
+test -L "$helpers"
+test -x "$sparkle/Sparkle"
+otool -l "$c/MacOS/Foxpin" | grep -F 'path @executable_path/../Frameworks '
+otool -L "$c/MacOS/Foxpin" | grep -F '@rpath/Sparkle.framework/'
+if otool -L "$bin" | grep -F 'Sparkle.framework/'; then
+  echo "The standalone CLI must not depend on Sparkle." >&2
+  exit 1
+fi
+team=$(codesign -dv "$copy" 2>&1 | grep '^TeamIdentifier=')
+for item in "$copy" "$bin" "$sparkle" "$helpers/Autoupdate" "$helpers/Updater.app" \
+  "$helpers/XPCServices/Installer.xpc" "$helpers/XPCServices/Downloader.xpc"; do
+  codesign --verify --strict "$item"
+  info=$(codesign -dv --verbose=4 "$item" 2>&1)
+  grep 'flags=.*runtime' <<< "$info"
+  grep -Fxq "$team" <<< "$info"
 done
 codesign -d --entitlements - --xml "$copy" > "$work/actual.plist" 2>/dev/null
 for key in com.apple.security.device.audio-input com.apple.security.automation.apple-events; do
@@ -43,11 +57,12 @@ iconutil -c iconset "$c/Resources/AppIcon.icns" -o "$work/verify.iconset"
 swift scripts/check-icon.swift Resources/Brand/icone.png "$work/verify.iconset/icon_512x512@2x.png"
 echo "Icône A et symbole du menu · conformes aux originaux Foxpin"
 test -s "$c/Resources/NOTICE.md"
+cmp ThirdParty/Sparkle-LICENSE "$c/Resources/ThirdParty/Sparkle-LICENSE"
 cmp Resources/Inspect.js "$c/Resources/Inspect.js"
 cmp Skills/foxpin-feedback/SKILL.md "$c/Resources/Skills/foxpin-feedback/SKILL.md"
 for item in "$c/MacOS/Foxpin" "$bin"; do
   file "$item" | grep arm64
-  if otool -L "$item" | grep -E '/Users/|/\.build/'; then
+  if otool -l "$item" | grep -E '^ *(name|path) /.*(/\.build/|/Toolchains/|/PackageFrameworks )|^ *(name|path) /Users/'; then
     echo "Référence de compilation locale dans le binaire" >&2
     exit 1
   fi

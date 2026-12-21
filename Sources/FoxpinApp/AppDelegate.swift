@@ -3,7 +3,7 @@ import FoxpinCore
 import FoxpinMac
 import SwiftUI
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenuItemValidation {
     private var item: NSStatusItem!
     #if DEBUG
         private let studio = Studio(
@@ -93,6 +93,7 @@ import SwiftUI
             NSApp.terminate(nil)
             return
         }
+        studio.startUpdates()
         installMenuBar()
         installStatusItem()
         studio.languageChanged = { [weak self] in
@@ -142,6 +143,12 @@ import SwiftUI
         let settings = appMenu.addItem(
             withTitle: localizedText("Réglages…"), action: #selector(self.settings), keyEquivalent: ",")
         settings.target = self
+        if studio.updatesAvailable {
+            appMenu.addItem(
+                withTitle: localizedText("Rechercher des mises à jour…"), action: #selector(checkForUpdates),
+                keyEquivalent: ""
+            ).target = self
+        }
         let reveal = appMenu.addItem(
             withTitle: localizedText("Afficher Foxpin dans le Finder"), action: #selector(self.reveal),
             keyEquivalent: "f")
@@ -163,6 +170,10 @@ import SwiftUI
             bar.addItem(root)
         }
         NSApp.mainMenu = bar
+    }
+    @objc private func checkForUpdates() { studio.checkForUpdates() }
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        menuItem.action != #selector(checkForUpdates) || studio.canCheckForUpdates
     }
     @objc private func layoutChanged() { studio.configureKeys() }
     func applicationDidBecomeActive(_ notification: Notification) { studio.refreshPermissions() }
@@ -188,6 +199,10 @@ import SwiftUI
         NSWorkspace.shared.activateFileViewerSelecting([studio.installation.source])
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if studio.updates?.relaunching == true {
+            return studio.phase.busy || studio.backup != nil || studio.modelActivity != .idle
+                ? .terminateCancel : .terminateNow
+        }
         if studio.phase == .finalizing || studio.installing || studio.modelActivity == .removing {
             return .terminateCancel
         }
@@ -228,6 +243,22 @@ import SwiftUI
 
     /// Check the real AppKit menu without launching a take, loading the archive or installing shortcuts.
     private func checkInterface() -> Bool {
+        // The synchronous --check-interface process exits before Sparkle can
+        // schedule a check on the next run loop. Longer fixtures never start it.
+        let service = AppUpdates(studio: studio)
+        studio.updates = service
+        let checkStartup =
+            CommandLine.arguments.dropFirst().first == "--check-interface"
+            && !studio.installation.isReadOnlyVolume
+        if checkStartup {
+            do {
+                try service.controller.updater.start()
+            } catch {
+                print(error.localizedDescription)
+                return false
+            }
+        }
+        installMenuBar()
         installStatusItem(visible: false)
         defer { NSStatusBar.system.removeStatusItem(item) }
         guard let menu = item.menu, let button = item.button, let symbol = button.image, symbol.isTemplate,
@@ -244,6 +275,12 @@ import SwiftUI
             return row.keyEquivalent.lowercased() == binding.keyEquivalent.lowercased()
                 && row.keyEquivalentModifierMask == binding.flags
         }
+        let updateTitle = localizedText("Rechercher des mises à jour…")
+        guard let appUpdate = NSApp.mainMenu?.items.first?.submenu?.item(withTitle: updateTitle),
+            appUpdate.action == #selector(checkForUpdates),
+            let statusUpdate = menu.item(withTitle: updateTitle), statusUpdate.action == #selector(checkForUpdates),
+            !checkStartup || (validateMenuItem(appUpdate) && statusUpdate.isEnabled)
+        else { return false }
         let titles = Set(menu.items.map(\.title))
         guard
             [
@@ -260,7 +297,8 @@ import SwiftUI
         updateStatus()
         menuNeedsUpdate(menu)
         defer { studio.phase = .idle }
-        guard button.image === Brand.menu, button.contentTintColor != nil,
+        guard !validateMenuItem(appUpdate), menu.item(withTitle: updateTitle)?.isEnabled == false,
+            button.image === Brand.menu, button.contentTintColor != nil,
             menu.item(withTitle: localizedText("Terminer et copier"))?.isEnabled == true,
             menu.item(withTitle: localizedText("Annuler la prise"))?.isEnabled == true,
             matches(localizedText("Terminer et copier"), .record),
@@ -358,6 +396,11 @@ import SwiftUI
         }
         picture.submenu = imageMenu
         _ = add(localizedText("Réglages…"), "gearshape", #selector(settings), command: ",")
+        if studio.updatesAvailable {
+            _ = add(
+                localizedText("Rechercher des mises à jour…"), "arrow.triangle.2.circlepath",
+                #selector(checkForUpdates), enabled: studio.canCheckForUpdates)
+        }
         menu.addItem(.separator())
         _ = add(
             localizedText("Quitter Foxpin"), "", #selector(quit), command: "q", enabled: studio.phase != .finalizing)

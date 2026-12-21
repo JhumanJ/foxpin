@@ -66,7 +66,37 @@ struct AccessSettings: View {
         HStack(spacing: 12) {
             Hint(localizedText("Foxpin %@ · Les accès se gèrent dans Confidentialité et sécurité.", Product.version))
             Spacer()
-            Button(localizedText("Vérifier")) { studio.refreshPermissions() }.buttonStyle(ActionStyle(primary: false))
+            Button(localizedText("Vérifier les accès")) { studio.refreshPermissions() }
+                .buttonStyle(ActionStyle(primary: false))
+        }
+        if studio.updatesAvailable {
+            UpdateSettings(studio: studio)
+        }
+    }
+}
+
+struct UpdateSettings: View {
+    @ObservedObject var studio: Studio
+
+    var body: some View {
+        HStack(spacing: 12) {
+            LabelTitle(localizedText("Mises à jour"))
+            Spacer()
+            Button(localizedText("Rechercher des mises à jour…")) { studio.checkForUpdates() }
+                .buttonStyle(ActionStyle(primary: false))
+                .disabled(!studio.canCheckForUpdates)
+        }
+        Card {
+            let title = localizedText("Vérification quotidienne des mises à jour")
+            Row(
+                "arrow.triangle.2.circlepath", title,
+                localizedText(
+                    "Foxpin vous demande confirmation avant l’installation et n’interrompt jamais une prise ou une transcription."
+                )
+            ) {
+                Toggle(title, isOn: $studio.automaticallyChecksForUpdates)
+                    .labelsHidden().toggleStyle(.switch)
+            }
         }
     }
 }

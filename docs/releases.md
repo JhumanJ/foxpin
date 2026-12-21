@@ -1,6 +1,6 @@
 # Publish Foxpin for macOS
 
-Use the maintainer’s Apple silicon Mac. The signing key and the credentials for [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) stay in the local Keychain. Neither GitHub Actions nor Coolify needs access to them.
+Use the maintainer’s Apple silicon Mac. The Apple and Sparkle signing keys and the credentials for [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) stay in the local Keychain. Neither GitHub Actions nor Coolify needs access to them.
 
 ## Prepare the Mac
 
@@ -17,13 +17,24 @@ git config --local foxpin.notaryProfile "Foxpin-notary"
 
 The environment variables `FOXPIN_SIGN_IDENTITY` and `FOXPIN_NOTARY_PROFILE` override the local settings when provided.
 
+### Sparkle signing identity
+
+The release script uses the Sparkle tools from the SHA-256 pinned SwiftPM binary. Run `swift package resolve` and check the public key on the signing Mac.
+
+```sh
+.build/artifacts/*/Sparkle/bin/generate_keys --account net.nahum.foxpin -p
+plutil -extract SUPublicEDKey raw Resources/Info.plist
+```
+
+These public values must match. The dedicated Sparkle private key stays in the login Keychain under the account `net.nahum.foxpin`. Keep access to that Keychain when migrating signing machines. A new key would break continuity with installed copies. The script rejects a key change from the previous release. Consult [Sparkle’s key rotation guidance](https://sparkle-project.org/documentation/#rotating-signing-keys) before any planned migration.
+
 ## Release in one command
 
 After bumping the version, pushing the reviewed commit to `main` and waiting for GitHub Checks to pass, run `scripts/release.sh --publish` on this Mac. The script builds, signs, notarizes and publishes the latest stable release. The website follows that release without a redeploy. Creating an empty release on GitHub will not build the installer.
 
 ## Prepare a candidate
 
-Set the same version in `VERSION`, `Resources/Info.plist` and `Sources/FoxpinCore/Models.swift`. Increment `CFBundleVersion` for the new build. Review the changes, run `scripts/test.sh` and make sure the tested commit is on GitHub’s `main` branch with passing checks.
+Set the same version in `VERSION`, `Resources/Info.plist` and `Sources/FoxpinCore/Models.swift`. Increment `CFBundleVersion` for the new build. Both numbers must increase relative to the latest stable release. Replace [RELEASE_NOTES.md](../RELEASE_NOTES.md) with short plain text for the new version, shared by GitHub and the in-app alert. Review the changes, run `scripts/test.sh` and make sure the tested commit is on GitHub’s `main` branch with passing checks.
 
 From that commit, run the following command at the repository root.
 
@@ -33,7 +44,9 @@ scripts/release.sh
 
 This command **submits the signed DMG to Apple**. It makes no writes to GitHub. It verifies the successful GitHub Checks run for the exact commit and builds from a temporary archive, excluding uncommitted changes, local signing preferences and development builds. It checks the app and CLI for Developer ID signatures, secure timestamps and hardened runtime. It then signs the disk image, waits for Apple to accept it, staples the ticket and checks both the disk image and the app mounted read-only with Gatekeeper.
 
-The candidate and checksum are saved under `build/releases/v<VERSION>/`. Existing candidates, tags and releases are protected against replacement. Inspect the final image and test the app on a clean Mac before publishing.
+After stapling, Sparkle signs the final DMG and the appcast containing the build number, minimum macOS version, release notes and tag-specific DMG URL. An isolated probe uses the bundled Sparkle framework to check the signed feed over loopback as the preceding build. It verifies the detected update and the daily preference without installing anything.
+
+The candidate, checksum and signed `appcast.xml` are saved under `build/releases/v<VERSION>/`. Existing candidates, tags and releases are protected against replacement. Inspect the final image and test the app on a clean Mac before publishing.
 
 ```sh
 (
@@ -55,18 +68,20 @@ scripts/release.sh --publish
 
 This is the only mode that writes to GitHub. It rechecks the prepared DMG against the selected certificate, signed commit identifier, ticket and checksum. If no candidate exists, this mode prepares one and proceeds directly to publication.
 
-The script creates a draft for the exact commit with the tag `v<VERSION>`, uploads `Foxpin.dmg` and `Foxpin.dmg.sha256`, verifies both uploaded digests and checks `main` again. It publishes the draft as the latest stable release and verifies the remote tag and public release URL.
+The script creates a draft for the exact commit with the tag `v<VERSION>`, uploads `Foxpin.dmg`, `Foxpin.dmg.sha256` and `appcast.xml`, verifies all three uploaded digests and checks `main` again. It publishes the draft as the latest stable release and verifies the remote tag and public release URL.
 
-Keep both filenames unchanged. The [website](../website/README.md#hosting) detects the first available release within 30 minutes under normal network conditions. The [direct download](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg) then follows the latest stable release automatically. Check the published files from an empty directory.
+Keep all three filenames unchanged. Installed copies check the [latest signed feed](https://github.com/JhumanJ/foxpin/releases/latest/download/appcast.xml). Each feed points to the immutable DMG for its own tag. The [website](../website/README.md#hosting) detects the first available release within 30 minutes under normal network conditions. The [direct download](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg) then follows the latest stable release automatically. Check the published files from an empty directory.
 
 ```sh
-for file in Foxpin.dmg Foxpin.dmg.sha256; do
+for file in Foxpin.dmg Foxpin.dmg.sha256 appcast.xml; do
   curl --fail --location --proto '=https' --remote-name \
     "https://github.com/JhumanJ/foxpin/releases/latest/download/$file"
 done
 shasum -a 256 -c Foxpin.dmg.sha256
 xcrun stapler validate Foxpin.dmg
 ```
+
+From the matching source checkout, run `scripts/check-update-feed.sh /Volumes/Foxpin/Foxpin.app` with the published DMG mounted to test discovery through the live URL. Pass a local `appcast.xml` as the second argument to repeat the offline check.
 
 ## If a check fails
 

@@ -15,9 +15,24 @@ work=$(mktemp -d "$PWD/build/.assemble.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 app="$work/Foxpin.app"
 c="$app/Contents"
-mkdir -p "$c/MacOS" "$c/Resources/Skills" "$c/Helpers"
+mkdir -p "$c/MacOS" "$c/Resources/Skills" "$c/Helpers" "$c/Frameworks"
 cp "$bin/FoxpinApp" "$c/MacOS/Foxpin"
 cp "$bin/foxpin" "$c/Helpers/foxpin"
+# Preserve Sparkle's versioned framework layout and executable helpers.
+sparkle="$c/Frameworks/Sparkle.framework"
+ditto "$bin/Sparkle.framework" "$sparkle"
+# SwiftPM also emits absolute search paths to its build folder and Xcode.
+# Never load an update framework from those paths outside the built app.
+for executable in "$c/MacOS/Foxpin" "$c/Helpers/foxpin"; do
+  paths=$(otool -l "$executable" | sed -En 's@^ *path (/.*/(PackageFrameworks|Toolchains/.*)) \(offset [0-9]+\)$@\1@p')
+  [[ -n "$paths" ]] || continue
+  if codesign -dv "$executable" 2>/dev/null; then codesign --remove-signature "$executable"; fi
+  while IFS= read -r path; do
+    install_name_tool -delete_rpath "$path" "$executable"
+  done <<< "$paths"
+done
+otool -l "$c/MacOS/Foxpin" | grep -F 'path @executable_path/../Frameworks ' > /dev/null
+otool -L "$c/MacOS/Foxpin" | grep -F '@rpath/Sparkle.framework/' > /dev/null
 cp Resources/Info.plist "$c/"
 scripts/compile-languages.sh "$c/Resources"
 if [[ "$mode" == debug ]]; then
@@ -54,16 +69,38 @@ if [[ "${FOXPIN_DISTRIBUTION:-0}" == 1 ]]; then
     echo "Distribution requires an explicit Developer ID Application certificate fingerprint." >&2
     exit 1
   fi
+  plutil -insert FoxpinDistribution -bool true "$c/Info.plist"
   timestamp=--timestamp
 fi
 sign=(--force --options runtime "$timestamp" --sign "$identity")
+# Sign from the inside out. The downloader has its own sandbox configuration.
+helpers="$sparkle/Versions/Current"
+codesign "${sign[@]}" "$helpers/XPCServices/Installer.xpc"
+codesign "${sign[@]}" --preserve-metadata=entitlements "$helpers/XPCServices/Downloader.xpc"
+codesign "${sign[@]}" "$helpers/Autoupdate"
+codesign "${sign[@]}" "$helpers/Updater.app"
+codesign "${sign[@]}" "$sparkle"
 codesign "${sign[@]}" "$c/Helpers/foxpin"
-codesign "${sign[@]}" --entitlements Resources/Foxpin.entitlements "$app"
+entitlements=Resources/Foxpin.entitlements
+# Ad hoc and self-signed builds lack the team ID required for dyld to load
+# an embedded framework. Never grant this exception to a distribution build.
+if [[ "${FOXPIN_DISTRIBUTION:-0}" != 1 ]] && codesign -dv "$sparkle" 2>&1 | grep -Fxq 'TeamIdentifier=not set'; then
+  entitlements="$work/local.entitlements"
+  cp Resources/Foxpin.entitlements "$entitlements"
+  /usr/libexec/PlistBuddy -c 'Add :com.apple.security.cs.disable-library-validation bool true' "$entitlements"
+fi
+codesign "${sign[@]}" --entitlements "$entitlements" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 codesign -d --entitlements - --xml "$app" > "$work/actual.plist" 2>/dev/null
 for key in com.apple.security.device.audio-input com.apple.security.automation.apple-events; do
   test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$work/actual.plist")" = true
 done
+if [[ "${FOXPIN_DISTRIBUTION:-0}" == 1 ]]; then
+  if /usr/libexec/PlistBuddy -c 'Print :com.apple.security.cs.disable-library-validation' "$work/actual.plist" &>/dev/null; then
+    echo "Distribution builds must enforce library validation." >&2
+    exit 1
+  fi
+fi
 test "$("$c/Helpers/foxpin" --version)" = "$(cat VERSION)"
 test "$(plutil -extract CFBundleShortVersionString raw "$c/Info.plist")" = "$(cat VERSION)"
 result=build/Foxpin.app

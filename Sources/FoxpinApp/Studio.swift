@@ -44,6 +44,7 @@ import FoxpinMac
             }
         }
     }
+    @Published var updates: AppUpdates?
     @Published var installing = false
     @Published var useCurrentCopy = false
     @Published var waitingFor: SystemAccess?

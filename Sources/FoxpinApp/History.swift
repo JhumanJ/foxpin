@@ -195,7 +195,9 @@ extension Studio {
             notice = Reason.localModel.message
             return
         }
-        guard !phase.busy, backup == nil, session.audio != nil, delivery.begin(session.id) else { return }
+        guard !installing, !phase.busy, backup == nil, session.audio != nil, delivery.begin(session.id) else {
+            return
+        }
         phase = .finalizing
         dismissTask?.cancel()
         hud.state = .working

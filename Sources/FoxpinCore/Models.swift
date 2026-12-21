@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.8"
+    package static let version = "1.0.9"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"

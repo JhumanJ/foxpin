@@ -17649,6 +17649,71 @@
         }
       }
     },
+    "Foxpin vous demande confirmation avant l’installation et n’interrompt jamais une prise ou une transcription.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin vous demande confirmation avant l’installation et n’interrompt jamais une prise ou une transcription."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin asks before installing an update and never interrupts a recording or transcription."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin pide confirmación antes de instalar una actualización y nunca interrumpe una grabación ni una transcripción."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin fragt vor der Installation um Erlaubnis und unterbricht weder Aufnahmen noch Transkriptionen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 会在安装更新前征求你的同意，绝不会中断录制或转写。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin はアップデートのインストール前に確認を求めます。録音や文字起こしが中断されることはありません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Foxpin pede confirmação antes de instalar uma atualização e nunca interrompe uma gravação ou transcrição."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin chiede conferma prima di installare un aggiornamento e non interrompe mai una registrazione o una trascrizione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin은 업데이트를 설치하기 전에 사용자의 동의를 구하며 녹음이나 텍스트 변환을 중단하지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin запрашивает подтверждение перед установкой обновления и никогда не прерывает запись или расшифровку."
+          }
+        }
+      }
+    },
     "Foxpin vérifie la fenêtre et les autorisations du site.": {
       "extractionState": "manual",
       "localizations": {
@@ -23954,6 +24019,71 @@
         }
       }
     },
+    "Mises à jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデート"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizações"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamenti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновления"
+          }
+        }
+      }
+    },
     "Mode Chrome strict": {
       "extractionState": "manual",
       "localizations": {
@@ -29865,6 +29995,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "При необходимости перезапустите агента."
+          }
+        }
+      }
+    },
+    "Rechercher des mises à jour…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des mises à jour…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Updates suchen…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートを確認…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar atualizações…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca aggiornamenti…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 확인…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить наличие обновлений…"
           }
         }
       }
@@ -38904,67 +39099,67 @@
         }
       }
     },
-    "Vérifier": {
+    "Vérification quotidienne des mises à jour": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifier"
+            "value": "Vérification quotidienne des mises à jour"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check"
+            "value": "Check for updates daily"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprobar"
+            "value": "Buscar actualizaciones a diario"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prüfen"
+            "value": "Täglich nach Updates suchen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检查"
+            "value": "每天检查更新"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "確認"
+            "value": "アップデートを毎日確認"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificar"
+            "value": "Buscar atualizações diariamente"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifica"
+            "value": "Cerca aggiornamenti ogni giorno"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "확인"
+            "value": "매일 업데이트 확인"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверить"
+            "value": "Проверять наличие обновлений ежедневно"
           }
         }
       }
@@ -39030,6 +39225,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверить в Chrome"
+          }
+        }
+      }
+    },
+    "Vérifier les accès": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les accès"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check permissions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar permisos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berechtigungen prüfen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查权限"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセス権を確認"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar permissões"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica autorizzazioni"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한 확인"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить разрешения"
           }
         }
       }

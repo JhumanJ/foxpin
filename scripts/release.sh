@@ -30,7 +30,10 @@ security find-identity -v -p codesigning | awk -v id="$identity" '
   toupper($2) == toupper(id) && /"Developer ID Application:/ { found=1 }
   END { exit !found }' || fail "Valid Developer ID Application identity unavailable."
 
+previous=$(gh api "$api/releases/latest" --jq .tag_name)
+[[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Could not identify previous release."
 check_target() {
+  [[ $(gh api "$api/releases/latest" --jq .tag_name) == "$previous" ]] || fail "Latest release changed."
   local main refs target checks
   main=$(gh api "$api/commits/main" --jq .sha)
   [[ "$main" == "$commit" ]] || fail "HEAD differs from $repo main."
@@ -60,7 +63,14 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
-mkdir "$work/files"
+mkdir "$work/files" "$work/source"
+git archive "$commit" | tar -xf - -C "$work/source"
+# Read the published tag directly, including in a shallow checkout without tags.
+gh api "$api/contents/Resources/Info.plist?ref=$previous" -H 'Accept: application/vnd.github.raw+json' > "$work/previous.plist"
+[[ $(plutil -extract CFBundleShortVersionString raw "$work/previous.plist") == "${previous#v}" ]] ||
+  fail "Previous release does not match its tag."
+appcast=(python3 "$work/source/scripts/appcast.py" --previous "$work/previous.plist")
+assets=(Foxpin.dmg Foxpin.dmg.sha256 appcast.xml)
 dmg="$work/files/Foxpin.dmg"
 identifier="net.nahum.foxpin.dmg.$commit"
 
@@ -81,10 +91,11 @@ check_signature() {
 
 if [[ -e "$output" ]]; then
   [[ $publish == 1 ]] || fail "$output already exists. Inspect it before publishing."
-  cp "$output/Foxpin.dmg" "$output/Foxpin.dmg.sha256" "$work/files/"
+  for asset in "${assets[@]}"; do cp "$output/$asset" "$work/files/"; done
+  # Restore only the pinned tools. A candidate is never rebuilt or re-signed.
+  (cd "$work/source" && swift package --force-resolved-versions resolve)
+  appcast+=(--verify)
 else
-  mkdir "$work/source"
-  git archive "$commit" | tar -xf - -C "$work/source"
   (
     cd "$work/source"
     FOXPIN_SIGN_IDENTITY="$identity" FOXPIN_DISTRIBUTION=1 scripts/build-app.sh
@@ -101,6 +112,7 @@ else
   (cd "$work/files" && shasum -a 256 Foxpin.dmg > Foxpin.dmg.sha256)
 fi
 
+(cd "$work/files" && shasum -a 256 Foxpin.dmg | cmp - Foxpin.dmg.sha256)
 check_signature "$dmg"
 hdiutil verify -quiet "$dmg"
 xcrun stapler validate "$dmg"
@@ -110,25 +122,27 @@ hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mount" -quiet "$dmg
 mounted=1
 codesign --verify --deep --strict "$mount/Foxpin.app"
 spctl --assess --type execute -vv "$mount/Foxpin.app"
+"${appcast[@]}" "$mount/Foxpin.app/Contents/Info.plist" "$work/files"
+# Fetch the signed candidate with the exact Sparkle framework we are shipping.
+"$work/source/scripts/check-update-feed.sh" "$mount/Foxpin.app" "$work/files/appcast.xml"
 hdiutil detach -quiet "$mount"
 mounted=0
 cd "$work/files"
-shasum -a 256 Foxpin.dmg | cmp - Foxpin.dmg.sha256
 if [[ ! -e "$output" ]]; then
   mkdir "$output"
-  cp Foxpin.dmg Foxpin.dmg.sha256 "$output/"
+  cp "${assets[@]}" "$output/"
 fi
 echo "Verified $output/Foxpin.dmg for $commit"
 [[ $publish == 1 ]] || exit 0
 
 check_target
-gh release create "$tag" Foxpin.dmg Foxpin.dmg.sha256 --repo "$repo" --target "$commit" --draft \
-  --title "Foxpin $version" --notes "For Apple silicon Macs with macOS 14 or later."
-# The draft stays private if either upload is missing, incomplete or different.
-expected=$(shasum -a 256 Foxpin.dmg Foxpin.dmg.sha256 | awk '{ print $2 " sha256:" $1 }')
+gh release create "$tag" "${assets[@]}" --repo "$repo" --target "$commit" --draft \
+  --title "Foxpin $version" --notes-file "$work/source/RELEASE_NOTES.md"
+# The draft stays private if any upload is missing, incomplete or different.
+expected=$(shasum -a 256 "${assets[@]}" | awk '{ print $2 " sha256:" $1 }')
 actual=$(gh api --paginate "$api/releases?per_page=100" --jq \
   ".[] | select(.tag_name == \"$tag\" and .draft and (.prerelease | not) and .target_commitish == \"$commit\") |
-  .assets | select(length == 2) | sort_by(.name)[] | select(.state == \"uploaded\") | .name + \" \" + .digest")
+  .assets | select(length == ${#assets[@]}) | sort_by(.name)[] | select(.state == \"uploaded\") | .name + \" \" + .digest")
 [[ "$expected" == "$actual" ]] || fail "Check the GitHub draft. Uploaded assets differ."
 check_target draft
 gh release edit "$tag" --repo "$repo" --draft=false --latest
