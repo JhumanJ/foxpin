@@ -125,7 +125,9 @@ async function checkContextControls(page, t) {
 
 
 async function checkSlideshows(browser) {
-  const page = await browser.newPage({ viewport: { width: 1512, height: 861 }, reducedMotion: 'no-preference' })
+  const pinDelay = 3200
+  const topicDelay = 5000
+  const page = await browser.newPage({ viewport: { width: 1512, height: 500 }, reducedMotion: 'no-preference' })
   page.setDefaultTimeout(3000)
   const { clock } = page
   await clock.install({ time: new Date('2026-01-01T10:00:00Z') })
@@ -137,52 +139,66 @@ async function checkSlideshows(browser) {
     assert.equal(await page.locator('.target[aria-pressed=true]').getAttribute('data-pin'), String(n))
     assert.equal(await page.locator('[data-prompt]:not([hidden])').getAttribute('data-prompt'), String(n))
   }
+  // Start without a click even when only the top of the demo fits on screen.
+  await page.evaluate(() => document.fonts.ready)
+  const bounds = await page.locator('#demo').boundingBox()
+  assert.ok(bounds.y < 500 && bounds.y + bounds.height * 0.45 > 500)
   await playing('#demo')
-  await clock.runFor(3999)
+  assert.equal(await page.locator('#context .playback').getAttribute('data-running'), 'false')
+  await clock.runFor(pinDelay - 1)
   await expectPin(1)
   await clock.runFor(1)
   await expectPin(2)
+  await page.setViewportSize({ width: 1512, height: 861 })
   await page.hover('.speech')
-  await clock.runFor(4100)
+  await clock.runFor(pinDelay + 100)
   await expectPin(2)
-  await page.mouse.move(0, 0)
-  await clock.runFor(4000)
+  await page.hover('.product')
+  await clock.runFor(pinDelay)
   await expectPin(3)
-  await clock.runFor(4000)
+  await clock.runFor(pinDelay)
   await expectPin(1)
   await page.click('.pin-switch [data-pin="3"]')
   await page.click('#prompt-button')
-  await clock.runFor(4100)
+  await clock.runFor(pinDelay + 100)
   assert.ok(await page.isVisible('[data-prompt="3"]'))
   await page.keyboard.press('Escape')
   await page.mouse.move(0, 0)
   await page.locator('.brand').first().focus()
-  await clock.runFor(4000)
+  await clock.runFor(pinDelay)
   await expectPin(3)
   await page.click('#demo .playback')
-  await clock.runFor(4000)
+  await clock.runFor(pinDelay)
   await expectPin(1)
+  await page.click('.pin-switch [data-pin="2"]')
+  await page.click('#try')
+  await playing('#demo')
+  await expectPin(1)
+  await clock.runFor(pinDelay)
+  await expectPin(2)
 
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.querySelector('.explorer').scrollIntoView({behavior: 'instant', block: 'center'}))
   await playing('#context')
   const start = await page.evaluate(() => scrollY)
   for (const topic of ['framework', 'web', 'mac', 'timeline', 'image']) {
-    await clock.runFor(6000)
+    await clock.runFor(topicDelay - 1)
+    assert.ok(!await page.isChecked('#topic-' + topic))
+    await clock.runFor(1)
     assert.ok(await page.isChecked('#topic-' + topic))
     assert.equal(await page.evaluate(() => scrollY), start)
   }
-  await expectPin(1)
+  await expectPin(2)
   await page.click('#context .playback')
-  await clock.runFor(6100)
+  await clock.runFor(topicDelay + 100)
   assert.ok(await page.isChecked('#topic-image'))
   await page.click('#context .playback')
-  await clock.runFor(6000)
+  await clock.runFor(topicDelay)
   assert.ok(await page.isChecked('#topic-framework'))
   await page.click('label[for=react]')
   await page.mouse.move(0, 0)
   await page.locator('.brand').first().evaluate(el => el.focus({preventScroll: true}))
-  await clock.runFor(6100)
+  await clock.runFor(topicDelay + 100)
   assert.ok(await page.isVisible('.files-tsx'))
   await page.close()
 }
@@ -197,7 +213,10 @@ const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const executablePath = process.env.FOXPIN_CHROMIUM || (existsSync(macChrome) ? macChrome : undefined)
 const dmgPath = process.env.FOXPIN_DMG || '../build/Foxpin.dmg'
 const browser = await chromium.launch({ executablePath })
-const layouts = [[320, 667], [375, 812], [390, 844], [580, 820], [728, 990], [768, 1024], [1024, 810], [1151, 861], [1201, 861], [1280, 800], [1440, 900], [1512, 861]]
+const layouts = [
+  [320, 667], [375, 812], [390, 844], [580, 820], [728, 990], [768, 1024], [1020, 840], [1021, 850],
+  [1024, 810], [1151, 861], [1180, 850], [1201, 861], [1231, 880], [1280, 800], [1440, 900], [1512, 861]
+]
 try {
   await checkSlideshows(browser)
   console.log('Slideshows ✓')
@@ -266,6 +285,7 @@ try {
       await checkContextLayout(page, id, width)
       const clipping = await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect()
+        const center = selector => rect(selector).top + rect(selector).height / 2
         const bad = []
         if (document.documentElement.scrollWidth > innerWidth) bad.push('page')
         const header = ['.mobile summary', 'header .brand', '.links', '.picker summary', '.github-link', 'header .download']
@@ -274,7 +294,15 @@ try {
           const box = rect(sel)
           if (box.width === 0 && (sel === '.links' || sel === '.mobile summary')) continue
           if (!box.width || box.left < right || box.right > innerWidth || box.height > 55) bad.push(sel)
+          if (Math.abs(center(sel) - center('header')) > 1) bad.push(sel + ' header alignment')
+          if (sel !== 'header .brand' && Math.abs(box.height - rect('header .download').height) > 1) bad.push(sel + ' control height')
           right = box.right
+        }
+        const links = rect('.links')
+        if (links.width && Math.abs(links.left + links.width / 2 - innerWidth / 2) > 1) bad.push('header navigation alignment')
+        if (links.width && rect('.tools').left - links.right < 12) bad.push('navigation spacing')
+        for (const sel of ['header .brand img', '.github-link svg', 'header .download svg', '.picker summary svg:last-child']) {
+          if (Math.abs(center(sel) - center('header')) > 1) bad.push(sel + ' header icon alignment')
         }
         if (Math.abs(rect('header .download').right - rect('header').right) > 1 ||
             rect('header .download').left - rect('.github-link').right > 16) bad.push('download placement')
@@ -301,14 +329,12 @@ try {
         if (rect('footer .brand').right > repo.left || repo.right > rect('.back-top').left) bad.push('footer GitHub overlap')
         if (Math.abs(nav.left + nav.width / 2 - innerWidth / 2) > 1) bad.push('footer navigation alignment')
         if (innerWidth > 1200) {
-          const center = selector => rect(selector).top + rect(selector).height / 2
           for (const selector of ['footer .brand', 'footer .repo-link', 'footer .creator', '.back-top']) {
             if (Math.abs(center(selector) - center('footer nav')) > 1) bad.push(selector + ' footer alignment')
           }
           if (repo.right > nav.left || nav.right > rect('.creator').left || rect('.creator').right > rect('.back-top').left) bad.push('footer overlap')
         }
         if (rect('h1 span').left < 0 || rect('h1 span').right > innerWidth) bad.push('headline')
-        if (rect('.links').right > rect('.tools').left) bad.push('navigation')
         for (const target of document.querySelectorAll('.target, .pin-switch button, #prompt-button')) {
           const box = target.getBoundingClientRect()
           if (box.left < 0 || box.right > innerWidth) bad.push(target.className)
@@ -332,6 +358,7 @@ try {
       }
     }
     await page.click('#try')
+    assert.equal(await page.locator('#demo .playback').getAttribute('data-enabled'), 'false')
     assert.ok(await page.isVisible('.switch'))
     await page.click('.switch')
     assert.ok(await page.isVisible('[data-quote="2"]'))

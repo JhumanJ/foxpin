@@ -79,6 +79,7 @@ find('#try').addEventListener('click', () => {
   selectPin('1')
   demo.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' })
   demo.focus({preventScroll: true})
+  restartDemo()
 })
 
 for (const dialog of all('dialog')) {
@@ -144,10 +145,11 @@ function slideshow(root, delay, advance) {
     toggle.focus({preventScroll: true})
     update()
   })
-  // Ignore a stationary cursor when scrolling the examples into view.
+  // Only pause over text or controls, not the surrounding artwork.
   root.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return
-    const overContent = !toggle.contains(event.target)
+    const overContent = !toggle.contains(event.target) &&
+      !!event.target.closest('button, label, .speech, .topic-content p, .snippet')
     if (hovering !== overContent) {
       hovering = overContent
       update()
@@ -171,10 +173,18 @@ function slideshow(root, delay, advance) {
     new MutationObserver(update).observe(dialog, { attributes: true, attributeFilter: ['open'] })
   }
   new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= 0.45
+    visible = entry.isIntersecting
     update()
-  }, { threshold: 0.45 }).observe(root)
+  }).observe(root)
   update()
+
+  // “Try the demo” starts a fresh interval even after a manual pin choice.
+  return function restart() {
+    stop()
+    hovering = false
+    enabled = !reducedMotion.matches
+    update()
+  }
 }
 
 const explorer = find('.explorer')
@@ -186,8 +196,8 @@ const measure = new ResizeObserver(() => {
 })
 panels.forEach(panel => measure.observe(panel))
 
-slideshow(demo, 4000, nextPin)
-slideshow(explorer, 6000, () => {
+const restartDemo = slideshow(demo, 3200, nextPin)
+slideshow(explorer, 5000, () => {
   const current = topics.findIndex(topic => topic.checked)
   // No synthetic click: only a manual selection should scroll on phones.
   topics[(current + 1) % topics.length].checked = true

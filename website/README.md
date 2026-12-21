@@ -4,7 +4,7 @@ The landing page is a static site. It ships its own images, fonts and JavaScript
 
 The `#context` section illustrates five kinds of context with synthetic examples. The first three use the store demo. The Mac accessibility example uses Finder, and the last example shows a local timeline. The switch between Vue and React illustrates different source locations for the same button. No live app data is accessed. The examples distinguish the copied text from details available through the CLI on the same Mac.
 
-The three pins rotate every four seconds and the five context examples every six seconds while in view. Each slideshow has its own pause and resume control. Hovering, focusing the content, hiding the page or opening a dialog suspends playback. Selecting an example stops its slideshow until the visitor restarts it. Reduced motion starts both slideshows paused.
+Both slideshows start automatically as soon as they enter the viewport. The three pins rotate every 3.2 seconds and the five context examples every 5 seconds. Each has its own pause and resume control. Hovering over text or controls, focusing the content, hiding the page or opening a dialog suspends playback. Selecting an example stops its slideshow until the visitor restarts it. “Try the demo” restarts the pins from the beginning. With reduced motion enabled, both slideshows wait for explicit playback.
 
 ## Local preview
 
@@ -40,7 +40,7 @@ English is always served at the root, regardless of browser settings. Each trans
 
 Run `npm ci`, then `npm test`. The test runner launches an isolated headless Chrome session. It uses the Mac Chrome application if available, or Playwright Chromium installed with `npx playwright-core install chromium`. Set `FOXPIN_CHROMIUM` for another executable.
 
-The suite checks all languages against the native catalogue, the five context panels and the footer at twelve viewport sizes per language, autoplay timing, pause and resume, selecting and copying each sample, keyboard dismissal, FAQ, static-host routing, alternate links and the manual copy fallback. It runs automated accessibility checks with axe. A local download is compared with the source disk image.
+The suite checks all languages against the native catalogue, the header, five context panels and footer at sixteen viewport sizes per language, autoplay timing, pause and resume, selecting and copying each sample, keyboard dismissal, FAQ, static-host routing, alternate links and the manual copy fallback. It runs automated accessibility checks with axe. A local download is compared with the source disk image.
 
 ## Public build
 

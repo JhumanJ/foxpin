@@ -66,15 +66,20 @@ summary::-webkit-details-marker { display: none }
   z-index: -1;
   background: linear-gradient(#f9fcff 0%, #f6fbffee 10%, #f3fbff8a 37%, #edfbff05 66%);
 }
-header, .brand, .links, .tools, .actions, .button, header summary, footer nav, .back-top {
+.brand, .links, .links a, .tools, .actions, .button, header summary, footer nav, .back-top {
   display: flex;
   align-items: center;
 }
 header {
+  --control-size: 42px;
+  display: grid;
+  /* Equal side columns keep the links on the headline's centerline. */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
   position: relative;
   z-index: 4;
   height: 94px;
-  justify-content: space-between;
   font-size: 16px;
   font-weight: 550;
   letter-spacing: -.02em;
@@ -87,16 +92,18 @@ header {
   letter-spacing: -.065em;
   line-height: 1;
 }
-.brand img { margin-left: -5px; width: 47px; height: auto; transform: translateY(-1px) }
+.brand img { margin-left: -5px; width: 47px; height: auto }
 .links { gap: clamp(22px, 2.4vw, 44px); white-space: nowrap }
+.links:where(:lang(ru)) { font-size: 15px; gap: 18px }
+.links a, header summary { min-height: var(--control-size) }
 .links a, footer a:not(.brand) { transition: color .18s }
 .links a:hover, footer a:not(.brand):hover { color: #b3350c }
-.tools { gap: 12px }
+.tools { justify-self: end; gap: 12px; white-space: nowrap }
 .github-link {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--control-size);
+  height: var(--control-size);
   border-radius: 50%;
   background: #ffffff73;
   box-shadow: inset 0 0 0 1px #283e541d;
@@ -106,7 +113,7 @@ header {
 .github-link .icon { width: 23px; height: 23px }
 .tools details { position: relative }
 .tools .picker { margin-right: 6px }
-.tools summary { gap: 7px; padding-block: 10px; font-size: 15px; font-weight: 600 }
+.tools summary { gap: 7px; font-size: 15px; font-weight: 600 }
 .picker summary svg:first-child { width: 20px; height: 20px }
 .picker summary svg:last-child { width: 13px; height: 13px }
 .picker[open] summary svg:last-child { transform: rotate(180deg) }
@@ -158,7 +165,8 @@ header {
 }
 .secondary:hover { background: #fff }
 .secondary .icon { width: 17px; height: 17px }
-header .button { padding: 0 18px; gap: 7px; min-height: 42px; font-size: 15px; box-shadow: 0 2px 3px #12223410 }
+header .button { padding: 0 18px; gap: 7px; min-height: var(--control-size); font-size: 15px; box-shadow: 0 2px 3px #12223410 }
+header .button:hover { transform: none }
 header .button .icon { width: 20px; height: 20px }
 .intro, .outro { text-align: center; padding-inline: 5% }
 .intro { margin-top: clamp(35px, 3.65vw, 78px) }
@@ -643,6 +651,8 @@ kbd { font-weight: 520; font-family: inherit; font-size: .88em; border: 1px soli
 
 @media (min-width: 1021px) and (max-width: 1230px) {
   header .links { font-size: 14px; gap: 18px }
+  .tools { gap: 8px }
+  .tools .picker { margin-right: 0 }
 }
 @media (max-width: 960px) {
   .explorer { --list-width: 46% }
@@ -819,17 +829,19 @@ dialog .button { min-height: 48px; font-size: 15px; padding: 10px 20px }
   .quote { font-size: 17px }
 }
 @media (min-width: 1021px) and (max-width: 1179px) {
+  header { width: 91% }
+  .picker summary svg:first-child { display: none }
+  header .button { padding-inline: 12px; font-size: 14px }
   .recorder { left: 87%; top: 14%; width: 23vw }
   .quote { font-size: 16px }
   .speech { padding: 14px 12px 9px }
 }
 @media (max-width: 1020px) {
   header, .wrap { width: 91% }
-  header { height: 78px; gap: 12px }
-  header .brand { margin-right: auto }
+  header { height: 78px; grid-template-columns: auto 1fr auto }
   .mobile { display: block }
   .mobile .dropdown { left: 0; right: auto; top: 92% }
-  .mobile summary { padding: 10px 0 10px 4px; font-size: 19px }
+  .mobile summary { padding-left: 4px; font-size: 19px }
   .links { display: none }
   .intro { margin-top: 42px }
   h1 { font-size: 8.6vw }
@@ -854,9 +866,9 @@ dialog .button { min-height: 48px; font-size: 15px; padding: 10px 20px }
 }
 @media (max-width: 760px) {
   .tools { gap: 10px }
-  header .button { font-size: 14px; padding-inline: 14px; min-height: 40px; gap: 6px }
+  header .button { font-size: 14px; padding-inline: 14px; gap: 6px }
   header .button .icon { width: 18px; height: 18px }
-  header { height: 70px }
+  header { height: 70px; --control-size: 40px }
   .brand { font-size: 25px; gap: 5px }
   .brand img { width: 42px }
   .intro { margin-top: 35px }
@@ -898,7 +910,7 @@ dialog .button { min-height: 48px; font-size: 15px; padding: 10px 20px }
   .outro { padding-bottom: 96px }
 }
 @media (max-width: 575px) {
-  header { width: 93%; gap: 7px }
+  header { width: 93%; gap: 7px; --control-size: 38px }
   header .brand { font-size: 22px; gap: 2px }
   header .brand img { width: 38px }
   .tools { gap: 7px }
@@ -906,9 +918,8 @@ dialog .button { min-height: 48px; font-size: 15px; padding: 10px 20px }
   .picker .dropdown { top: 92%; right: 0; width: min(100%, 300px) }
   .tools .picker summary { gap: 3px; font-size: 13px }
   .picker summary svg:first-child { display: none }
-  .github-link { width: 36px; height: 36px }
   .github-link .icon { width: 21px; height: 21px }
-  header .button { min-height: 38px; font-size: 13px; padding-inline: 12px; gap: 4px }
+  header .button { font-size: 13px; padding-inline: 12px; gap: 4px }
   .mobile summary { padding-inline: 2px }
   .intro { margin: 29px auto 0; padding-inline: 4% }
   .intro h1 { font-size: 13.4vw; line-height: 1.1; word-spacing: .02em }
