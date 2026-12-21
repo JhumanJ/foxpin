@@ -161,7 +161,8 @@ struct Runner {
         }
         print("\(build) Vue DevTools · \(names.count) · \(names.joined(separator: ", "))")
         let program = """
-            if (\(mounted) || window.__VUE_DEVTOOLS_GLOBAL_HOOK__ || document.getElementById("options").__vueParentComponent) return false;
+            if (\(mounted) || window.__VUE_DEVTOOLS_GLOBAL_HOOK__ || window.__vue_tracer__ ||
+                document.getElementById("options").__vueParentComponent) return false;
             const inspect=(\n\(source)\n);
             const request={origin:location.origin,path:location.pathname,nonce:"isolated",u:.5,v:.5};
             const observation=JSON.parse(inspect(request)).web;
@@ -169,13 +170,14 @@ struct Runner {
             return observation?.dom?.selector==="#options" && !observation.components && !observation.usage &&
               observation.vueStyles?.[0]?.file==="src/components/PublishActions.vue" &&
               observation.vueStyles[0].relation==="element" && status.diagnostic?.vue==="styles" &&
+              status.diagnostic.vueStyle==="element" && !observation.template &&
               !status.web && !JSON.stringify(status).includes("PublishActions");
             """
         guard
             try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: .defaultClient) as? Bool
                 == true
         else { throw CocoaError(.fileReadCorruptFile) }
-        print("\(build) isolé · DevTools et instances invisibles, style Vue retrouvé, diagnostic sans contenu")
+        print("\(build) isolé · DevTools et Vue Tracer masqués, style de la cible retrouvé, diagnostic sans contenu")
     }
 
     /// The CLI example contains only synthetic crops. Never capture the desktop.

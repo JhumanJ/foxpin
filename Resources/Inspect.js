@@ -843,7 +843,9 @@
       if (attributes) return attributes;
       if (info.leafComponent || info.template) info.framework="vue";
     }
-    if (!info.components && !info.template && !info.leafComponent) {
+    // A glyph's owner identifies only the glyph. The surrounding control can
+    // still have a separately annotated ancestor when its own source is absent.
+    if (!info.components && !info.template) {
       const expected=info.framework || (target.closest("[data-v-app]") || scopedStyles(leaf,target)?.length ? "vue" : undefined);
       Object.assign(info,enclosingAnnotation(target,expected));
     }
@@ -1241,8 +1243,15 @@
         }
         if (!kind && (mountOf(target) || instanceOf(leaf) || target.closest("[data-v-app]")))
           offer("vue","runtime",position);
-        if (kind!=="react" && (score.vue||0)<rank.styles && scopedStyles(leaf,target)?.length)
-          offer("vue","styles",position);
+        if (kind!=="react" && (score.vue||0)<rank.styles) {
+          // Prefer the control itself, then its inner hit, then an enclosing
+          // element. The diagnostic never returns file names or scope IDs.
+          const style=scopedStyles(leaf,target)?.[0];
+          if (style) {
+            offer("vue","styles",position);
+            found.vueStyle=style.relation;
+          }
+        }
       } catch { /* Optional metadata can be absent or inaccessible. */ }
     }
     probe(center,"center");
@@ -1252,6 +1261,8 @@
       try { probe(hit(x*innerWidth,y*innerHeight),"nearby"); }
       catch { /* An inaccessible sample cannot invalidate a verified one. */ }
     }
+    // Drop the relation if a better Vue result won at another point.
+    if (score.vue!==rank.styles) delete found.vueStyle;
     // A small island can be outside every sample. An ID alone proves nothing.
     if (!found.react) {
       for (const id of ["root","__next","app"]) {

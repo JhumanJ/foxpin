@@ -57,6 +57,7 @@
                 studio.report.reason = nil
                 studio.report.allowed = true
                 studio.report.javaScript = true
+                studio.report.javaScriptCheckedAt = Date(timeIntervalSince1970: 1_798_041_900)
                 studio.report.dom = true
                 studio.report.vue = .unseen
                 try await render(host, to: folder.appendingPathComponent("chrome-ready.png"))
@@ -79,7 +80,9 @@
                 studio.report.vue = .devtools
                 try await render(host, to: folder.appendingPathComponent("chrome-devtools.png"))
                 studio.report.vue = .styles
+                studio.report.vueStyle = .ancestor
                 try await render(host, to: folder.appendingPathComponent("chrome-vue.png"))
+                studio.report.vueStyle = nil
                 studio.report.vue = .runtime
                 try await render(host, to: folder.appendingPathComponent("chrome-runtime.png"))
                 studio.report = ChromeReport()
@@ -678,6 +681,11 @@
                 _ = try await renderSettings(
                     ChromeMenuGuide().frame(width: 610),
                     to: folder.appendingPathComponent("chrome-guide-\(language.rawValue).png"))
+                reopened.preferences.chrome = true
+                reopened.report = styleDiagnostic
+                _ = try await renderSettings(
+                    VStack(spacing: 10) { ChromeView(studio: reopened, guided: true) }.frame(width: 610),
+                    to: folder.appendingPathComponent("chrome-status-\(language.rawValue).png"))
             }
             print("Réglages · \(renders.count) interfaces, dictée et métadonnées indépendantes après réouverture")
         }
@@ -810,6 +818,18 @@
             print("Navigation AppKit · essai, 3 accès, historique, réglages, choix du moteur et accueil vérifiés")
         }
 
+        private static var styleDiagnostic: ChromeReport {
+            var report = ChromeReport()
+            report.automation = .authorized
+            report.allowed = true
+            report.javaScript = true
+            report.javaScriptCheckedAt = Date(timeIntervalSince1970: 1_798_041_900)
+            report.dom = true
+            report.vue = .styles
+            report.vueStyle = .ancestor
+            return report
+        }
+
         static func checkContextGuide(_ studio: Studio, host: NSView, folder: URL) async throws {
             func action(_ label: String) async throws {
                 if Permissions.accessibility {
@@ -880,11 +900,15 @@
                 throw ArchiveError.invalid
             }
             studio.preferences.contextStep = .chrome
-            studio.report = ChromeReport()
-            studio.report.automation = .authorized
-            studio.report.javaScript = true
-            studio.report.allowed = true
-            studio.report.dom = true
+            studio.report = styleDiagnostic
+            try await render(host, to: folder.appendingPathComponent("setup-chrome-styles.png"))
+            if Permissions.accessibility {
+                let actions = buttons(host)
+                guard actions["Continuer"] != nil, actions["Vérifier à nouveau"] != nil else {
+                    throw ArchiveError.invalid
+                }
+            }
+            studio.report.vueStyle = nil
             studio.report.vue = .nearbyTemplate
             studio.report.nuxt = .nearbyTemplate
             try await render(host, to: folder.appendingPathComponent("setup-chrome-ready.png"))

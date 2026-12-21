@@ -186,12 +186,38 @@
         "Aucune instance, ligne, définition, portée ou donnée privée déduite des styles");
       const status=diagnostic();
       pass(status.version===1 && status.nonce===id && status.diagnostic?.vue==="styles" &&
-        status.diagnostic.dom && !status.web &&
+        status.diagnostic.vueStyle==="element" && status.diagnostic.dom && !status.web &&
         !/\.vue|Valider|Checkout|aabbcc/.test(JSON.stringify(status)),"Diagnostic de styles sans contenu",status);
+      button.removeAttribute("data-v-aabbcc01");
+      pass(diagnostic().diagnostic.vueStyle==="leaf","Le style de l’icône ne devient pas celui du bouton");
+      glyph.removeAttribute("data-v-aabbcc02");
+      const wrapperOnly=diagnostic().diagnostic;
+      pass(wrapperOnly.vue==="styles" && wrapperOnly.vueStyle==="ancestor" && !point(glyph).web.components,
+        "Seul un parent expose un style, aucun composant confirmé");
+      glyph.setAttribute("data-v-aabbcc02","");
+      button.setAttribute("data-v-aabbcc01","");
       glyph.__vueParentComponent={type:{__name:"CheckGlyph"}};
       const glyphOnly=point(glyph).web;
       pass(glyphOnly.leafComponent?.name==="CheckGlyph" && !glyphOnly.components &&
         diagnostic().diagnostic.vue==="styles","Le composant de l’icône ne confirme pas celui du bouton");
+      panel.setAttribute("data-v-inspector","app/pages/Editor.vue:11:2");
+      const withParent=point(glyph).web, parentStatus=diagnostic();
+      pass(withParent.leafComponent?.name==="CheckGlyph" && withParent.ancestorAnnotation?.depth===1 &&
+        withParent.ancestorAnnotation.source.file==="app/pages/Editor.vue" && withParent.ancestorAnnotation.source.line===11 &&
+        !withParent.components && !withParent.template && !withParent.usage &&
+        parentStatus.diagnostic?.vue==="template" && !/Editor|CheckGlyph|Valider|\.vue/.test(JSON.stringify(parentStatus)),
+        "Le composant de l’icône ne masque pas le template du parent et n’identifie pas le bouton");
+      button.setAttribute("data-v-inspector",file+":7:2");
+      const direct=point(glyph).web;
+      pass(direct.template?.file===file && direct.template.line===7 && !direct.ancestorAnnotation &&
+        direct.leafComponent?.name==="CheckGlyph" && !direct.components && !direct.usage,
+        "Le template propre au bouton reste prioritaire sur celui du parent");
+      button.removeAttribute("data-v-inspector");
+      panel.setAttribute("data-foxpin-private","");
+      pass(point(glyph).reason==="sensitive" && diagnostic().reason==="sensitive",
+        "L’annotation du parent et l’icône restent protégées en zone privée");
+      panel.removeAttribute("data-foxpin-private");
+      panel.removeAttribute("data-v-inspector");
       delete glyph.__vueParentComponent;
       // The final sample must still be considered when the center already
       // provides a style, a source position, or a component of the same kind.
@@ -200,7 +226,8 @@
       cover.appendChild(last);
       try {
         last.setAttribute("data-v-inspector","components/OtherAction.vue:12:8");
-        pass(diagnostic().diagnostic?.vue==="nearbyTemplate" && !point(glyph).web.template,
+        const preferred=diagnostic().diagnostic;
+        pass(preferred?.vue==="nearbyTemplate" && !preferred.vueStyle && !point(glyph).web.template,
           "Template ailleurs préféré au style central sans modifier le clic");
         last.removeAttribute("data-v-inspector");
         last.__vnode={__v_isVNode:true,el:last,type:"button",props:{}};

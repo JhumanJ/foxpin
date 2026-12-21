@@ -18,7 +18,7 @@ done
 for name in openai-quota openai-success openai-history engine-unsupported microphone-unavailable; do
   test -s "build/checks/$name.png"
 done
-for name in chrome-inspector chrome-annotation chrome-js-guide setup-revisit setup-chrome-existing setup-screen-existing setup-screen-voice; do
+for name in chrome-inspector chrome-annotation chrome-js-guide setup-revisit setup-chrome-existing setup-chrome-styles setup-screen-existing setup-screen-voice; do
   test -s "build/checks/$name.png"
 done
 for language in fr en es de zh-Hans ja pt-BR it ko ru; do
@@ -26,4 +26,5 @@ for language in fr en es de zh-Hans ja pt-BR it ko ru; do
   test -s "build/checks/openai-$language.png"
   test -s "build/checks/parakeet-$language.png"
   test -s "build/checks/chrome-guide-$language.png"
+  test -s "build/checks/chrome-status-$language.png"
 done

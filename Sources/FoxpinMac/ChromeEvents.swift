@@ -64,21 +64,28 @@ struct ChromeEvents {
         let reply: Descriptor
         do {
             reply = try event.sendEvent(options: [.waitForReply, .neverInteract, .dontRecord], timeout: seconds)
-        } catch { throw Self.failure(Int32(clamping: (error as NSError).code), javascript: javascript != nil) }
+        } catch { throw Self.failure(Int32(clamping: (error as NSError).code)) }
+        return try Self.decodeReply(reply, javascript: javascript != nil)
+    }
+
+    static func decodeReply(_ reply: Descriptor, javascript: Bool) throws -> Descriptor {
         if let status = reply.paramDescriptor(forKeyword: code("errn"))?.int32Value, status != 0 {
-            throw Self.failure(status, javascript: javascript != nil)
+            // Chromium's error_applescript.h assigns 12 to kJavaScriptUnsupported.
+            // Only a reply to ExJa can confirm this setting, never a transport error.
+            if javascript && status == 12 { throw Reason.jsDisabled }
+            throw failure(status)
         }
         guard let result = reply.paramDescriptor(forKeyword: code("----")) else {
-            throw javascript == nil ? Reason.targetChanged : .jsDisabled
+            throw javascript ? Reason.invalidResponse : .targetChanged
         }
         return result
     }
-    private static func failure(_ status: Int32, javascript: Bool) -> Reason {
+    private static func failure(_ status: Int32) -> Reason {
         switch status {
         case -1743, -1744: .permissionDenied
         case -1712: .timeout
         case -1728, -600, -609: .targetChanged
-        default: javascript ? .jsDisabled : .unavailable
+        default: .unavailable
         }
     }
     static func bounds(_ value: Descriptor) throws -> Box {

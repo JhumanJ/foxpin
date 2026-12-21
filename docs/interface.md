@@ -51,7 +51,7 @@ Après avoir activé ou passé le pointage, le guide propose deux étapes indép
 
 <img src="screens/setup-capture.png" width="820" alt="Choisir d’autoriser les captures ou de poursuivre sans image">
 
-Le second montre les menus à ouvrir dans Chrome. Suivez les trois numéros dans la barre des menus de votre Mac. Le sélecteur au-dessus du dessin permet d’utiliser les libellés de Chrome dans une autre langue. Revenez dans Foxpin pour tester la page. Les sites locaux sont un choix distinct. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement.
+Le second propose de tester l’onglet actif de Chrome. Les sites locaux sont un choix distinct. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement. **Non testé** reste affiché tant que Foxpin n’a pas pu lancer le test.
 
 <img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome et choix des sites locaux">
 
@@ -109,9 +109,9 @@ Dans **Réglages › Pointage**, la navigation locale peut être activée ou dé
 
 ## Vérifier une page Chrome
 
-Dans **Réglages › Chrome**, le diagnostic affiche seulement les contrôles réalisés et propose la prochaine action utile. L’accès à un site inclut le protocole et le port.
+Dans le guide et dans **Réglages › Chrome**, la ligne **JavaScript via Apple Events** indique le résultat du dernier diagnostic. L’heure accompagne les résultats confirmés. Un échec de communication laisse le statut indéterminé. L’accès à un site inclut le protocole et le port.
 
-Quand JavaScript est bloqué, le schéma s’affiche automatiquement. Dans les autres cas, **Afficher le guide JavaScript** permet de le consulter à nouveau. Une fois l’option cochée dans Chrome, cliquez sur **Vérifier à nouveau** dans Foxpin.
+Quand Chrome signale que JavaScript est désactivé, le schéma s’affiche automatiquement. **Afficher le guide JavaScript** permet aussi de le consulter à la demande. Le sélecteur au-dessus du dessin adapte la langue des menus. Une fois l’option cochée dans Chrome, cliquez sur **Vérifier à nouveau** dans Foxpin.
 
 <img src="screens/chrome-guide-fr.png" width="710" alt="Dans Chrome, ouvrir Présentation, puis Options pour les développeurs et cocher Autoriser JavaScript dans les événements AppleScript">
 
@@ -131,7 +131,9 @@ Une annotation HTML peut indiquer la position d’une balise sans révéler le c
 
 <img src="screens/chrome-annotation.png" width="820" alt="Diagnostic partiel avec une annotation de source au centre et aucun composant confirmé">
 
-**Fichiers Vue détectés** indique que les styles de la page ont pu être reliés à des fichiers Vue. Le lien précis avec la cible est déterminé à chaque geste. Un fichier de style seul ne donne pas la ligne d’appel du composant.
+Dans cet exemple, **JavaScript via Apple Events** est activé. **Vue · composant non confirmé** précise que Foxpin a uniquement relié les styles à des fichiers Vue. Le style provient ici d’un parent. Il ne prouve ni le composant de la cible ni sa ligne d’appel. Vous pouvez continuer et placer un repère sur l’élément voulu.
+
+<img src="screens/setup-chrome-styles.png" width="820" alt="JavaScript activé dans le guide et style Vue d’un parent au centre">
 
 <img src="screens/chrome-vue.png" width="820" alt="Élément du centre identifié, fichiers Vue retrouvés à partir des styles">
 

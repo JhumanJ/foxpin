@@ -104,7 +104,7 @@
     sheet.setAttribute("data-vite-dev-id","/Users/demo/client/app/pages/Editor.vue?vue&type=style&scoped=aabbcc01");
     document.head.appendChild(sheet);target.setAttribute("data-v-aabbcc01","");
     const styles=diagnostic().diagnostic;
-    pass(styles.vue==="nearbyStyles" && !styles.nuxt && !point(target).web.nuxt,
+    pass(styles.vue==="nearbyStyles" && styles.vueStyle==="element" && !styles.nuxt && !point(target).web.nuxt,
       "Style de page seul, aucun composant Nuxt attesté");
     target.setAttribute("data-sentry-source-file","OtherControl.tsx");
     target.setAttribute("data-sentry-component","OtherControl");

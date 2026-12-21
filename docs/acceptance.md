@@ -26,7 +26,9 @@ Les scénarios de référence produisent [quatre gestes entre plusieurs applicat
 
 ### Contexte Vue et monde isolé
 
-`scripts/test-web.sh` compare le même bouton dans deux mondes JavaScript WebKit. En développement et en production, [la fixture Vue DevTools](../Fixtures/Web/CheckVueDevTools.js) utilise deux applications Vue 3 et simule les registres. Elle teste l’identité du nœud, la provenance, un registre vide ou incompatible, un autre composant, une racine périmée et les champs protégés. Dans le monde isolé, seul le style relié au bouton est attendu. Les scénarios complémentaires vérifient les positions Vue Tracer, les identifiants longs et les limites de confidentialité.
+`scripts/test-web.sh` compare le même bouton dans deux mondes JavaScript WebKit. En développement et en production, [la fixture Vue DevTools](../Fixtures/Web/CheckVueDevTools.js) utilise deux applications Vue 3 et simule les registres. Elle teste l’identité du nœud, la provenance, un registre vide ou incompatible, un autre composant, une racine périmée et les champs protégés. Le composant et sa position Vue Tracer doivent être vérifiés dans la page. Dans le monde isolé, seul le style relié au bouton est attendu. Les tests distinguent aussi les styles du bouton, de son icône et de ses parents.
+
+Dans le guide Chrome, vérifier que l’état JavaScript reste indépendant du résultat Vue et du dessin des menus. Le test doit rester facultatif. Un refus du site laisse JavaScript non testé. Une erreur de transport ne doit pas ouvrir le schéma d’activation. Les [tests du transport](../Tests/FoxpinCoreTests/ChromeEventsTests.swift) vérifient les réponses Apple Events synthétiques. `scripts/test-ui.sh` rend le cas JavaScript activé et style d’un parent dans les dix langues.
 
 Les contrôles montent aussi React 18 et 19, simulent des registres passifs React DevTools et Nuxt DevTools et vérifient les annotations dans un monde isolé. Un centre peu documenté et un neuvième point plus riche doivent améliorer le rapport sans changer les sources du clic central. Les hôtes vides, les racines périmées, les champs sensibles et les simples conteneurs Nuxt sont des témoins négatifs.
 

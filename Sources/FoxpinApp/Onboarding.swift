@@ -323,7 +323,7 @@ private struct ChromeSetup: View {
         VStack(spacing: 10) {
             SetupHeader(
                 studio: studio, step: .chrome,
-                title: studio.report.javaScript == false
+                title: studio.report.javaScript == false && !studio.diagnosing
                     ? localizedText("Activez JavaScript dans Chrome") : localizedText("Enrichir les repères Chrome"),
                 detail: localizedText("Identifiez les éléments, styles et composants des sites autorisés.")
             )
@@ -337,10 +337,14 @@ private struct ChromeSetup: View {
                     later
                 }
             } else {
-                ChromeMenuGuide()
-                if !studio.preferences.chrome {
-                    Card { LocalSitesRow(enabled: $includeLocal) }
+                Card {
+                    ChromeJavaScriptStatus(report: studio.report, checking: studio.diagnosing)
+                    if !studio.preferences.chrome {
+                        Rule()
+                        LocalSitesRow(enabled: $includeLocal)
+                    }
                 }
+                if studio.report.javaScript == false && !studio.diagnosing { ChromeMenuGuide() }
                 Hint(
                     localizedText(
                         "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau."))
@@ -355,7 +359,7 @@ private struct ChromeSetup: View {
                         if studio.diagnosing {
                             HStack {
                                 ProgressView().controlSize(.small)
-                                Text(localizedText("Vérification en cours…"))
+                                Text(localizedText("Lancer le diagnostic"))
                             }
                         } else {
                             Text(
@@ -367,6 +371,7 @@ private struct ChromeSetup: View {
                     }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.diagnosing)
                     later
                 }
+                if studio.report.javaScript != false && !studio.diagnosing { ChromeGuideDisclosure() }
             }
         }.frame(maxWidth: .infinity)
     }

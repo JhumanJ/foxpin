@@ -34,7 +34,7 @@ You can also mark elements without a microphone. On sites you allow in Chrome, F
 
 <p align="center"><img src="docs/screens/welcome-en.png" width="680" alt="Foxpin welcome screen with the three default shortcuts and installation options"></p>
 
-Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, enable Automation and JavaScript from Apple Events, then choose which sites Foxpin may inspect.
+Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, run the active tab check and choose which sites Foxpin may inspect. The guide shows whether **JavaScript from Apple Events** worked on the last check. If Chrome reports it disabled, Foxpin shows where to enable it. Component details can remain hidden even when JavaScript works.
 
 </details>
 

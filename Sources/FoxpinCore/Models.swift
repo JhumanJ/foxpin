@@ -280,17 +280,21 @@ package enum WebFramework: String, Codable, Sendable, CaseIterable {
 /// An exact DOM scope ID matched a Vite style module. This is not a
 /// component definition, rendered hierarchy or invocation location.
 package struct VueStyle: Codable, Equatable, Sendable {
-    package enum Relation: String, Codable, Sendable { case element, leaf, ancestor }
+    package enum Relation: String, Codable, Sendable {
+        case element, leaf, ancestor
+
+        package var label: String {
+            switch self {
+            case .element: localizedText("style Vue de la cible")
+            case .leaf: localizedText("style Vue du sous-élément")
+            case .ancestor: localizedText("style Vue d’un parent")
+            }
+        }
+    }
     package let file: String
     package let relation: Relation
 
-    package var label: String {
-        switch relation {
-        case .element: localizedText("style Vue de la cible")
-        case .leaf: localizedText("style Vue du sous-élément")
-        case .ancestor: localizedText("style Vue d’un parent")
-        }
-    }
+    package var label: String { relation.label }
 }
 
 package struct WebObservation: Codable, Equatable, Sendable {

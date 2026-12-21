@@ -41,6 +41,7 @@ package struct ChromeReport: Sendable {
     package var running = false
     package var automation = AutomationState.untested
     package var javaScript: Bool?
+    package var javaScriptCheckedAt: Date?
     package var allowed: Bool?
     package var dom: Bool?
     package enum Detection: String, Decodable, Sendable {
@@ -51,6 +52,7 @@ package struct ChromeReport: Sendable {
         }
     }
     package var vue: Detection?
+    package var vueStyle: VueStyle.Relation?
     package var react: Detection?
     package var nuxt: Detection?
     package var sourceAnnotation: Detection?
@@ -64,6 +66,7 @@ package struct ChromeReport: Sendable {
             struct Status: Decodable {
                 let dom: Bool
                 let vue: Detection
+                let vueStyle: VueStyle.Relation?
                 let react: Detection?
                 let nuxt: Detection?
                 let sourceAnnotation: Detection?
@@ -82,9 +85,13 @@ package struct ChromeReport: Sendable {
                 [.targetChanged, .sensitive, .uncertainGeometry, .noElement, .crossOrigin, .invalidResponse]
                     .contains(reason)
             else { throw Reason.invalidResponse }
+            // A correctly identified refusal (e.g. a protected field) still
+            // proves the script ran. It says nothing about the page's DOM.
+            javaScript = true
             throw reason
         }
         guard let status = reply.diagnostic, status.dom,
+            status.vueStyle == nil || [.styles, .nearbyStyles].contains(status.vue),
             ![Detection.inspector, .nearbyInspector].contains(status.vue)
         else { throw Reason.invalidResponse }
         if let react = status.react {
@@ -110,8 +117,10 @@ package struct ChromeReport: Sendable {
         if let annotation = status.sourceAnnotation, ![Detection.template, .nearbyTemplate].contains(annotation) {
             throw Reason.invalidResponse
         }
+        javaScript = true
         dom = true
         vue = status.vue
+        vueStyle = status.vueStyle
         react = status.react
         nuxt = status.nuxt
         sourceAnnotation = status.sourceAnnotation
@@ -289,7 +298,6 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                 try events.verifyFrontmost(before)
                 let result = try events.execute(program, tab: before)
                 try events.verifyFrontmost(before)
-                report.javaScript = true
                 try report.receiveDiagnostic(result, request: request)
             } catch {
                 report.reason = error as? Reason ?? .unavailable
@@ -299,6 +307,7 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                     report.allowed = nil
                 }
             }
+            if report.javaScript != nil { report.javaScriptCheckedAt = Date() }
             return report
         }
     }

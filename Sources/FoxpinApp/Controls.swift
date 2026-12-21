@@ -72,116 +72,15 @@ struct ChromeView: View {
             }
 
             Card {
-                Row(
-                    report.dom == true ? "checkmark.circle.fill" : "info.circle",
-                    studio.diagnosing ? localizedText("Vérification en cours…") : report.guidance.title,
-                    studio.diagnosing
-                        ? localizedText("Foxpin vérifie la fenêtre et les autorisations du site.")
-                        : report.guidance.detail
-                ) {
-                    if report.automation == .denied {
-                        AccessButton(studio: studio, item: .automation, primary: true)
-                    }
-                }
-                if studio.waitingFor == .automation && report.automation == .denied {
-                    AccessHelp(studio: studio, item: .automation)
-                }
-                if !guided && (report.javaScript == false || !report.hasResult) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if !report.hasResult { LabelTitle(localizedText("JavaScript dans Chrome")) }
-                        ChromeMenuGuide()
-                    }.padding(.horizontal, 16).padding(.bottom, 14)
-                }
-                if let origin = studio.pendingOrigin ?? (report.allowed == false ? report.origin : nil),
-                    !studio.preferences.policy(once: studio.once).permits(origin)
-                {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(origin).font(.system(.body, design: .monospaced)).textSelection(.enabled).lineLimit(2)
-                        HStack(spacing: 10) {
-                            Button(localizedText("Pour une prise")) { allow(origin, always: false) }.buttonStyle(
-                                ActionStyle())
-                            Button(localizedText("Toujours autoriser ce site")) { allow(origin, always: true) }
-                                .buttonStyle(ActionStyle(primary: false))
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.leading, 52).padding(.bottom, 15).disabled(studio.diagnosing)
-                }
-                if !guided {
+                ChromeJavaScriptStatus(report: report, checking: studio.diagnosing)
+                if !studio.diagnosing {
                     Rule()
-                    VStack(spacing: 11) {
-                        if report.allowed == true, let site = report.origin {
-                            HStack(spacing: 12) {
-                                Text(localizedText("Site testé"))
-                                Spacer()
-                                Text(verbatim: site).font(.system(size: 12, design: .monospaced))
-                                    .lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(site)
-                            }
-                        }
-                        status(
-                            "Google Chrome", Diagnostics.chromePID != nil, yes: localizedText("Ouvert"),
-                            no: localizedText("Fermé"))
-                        if report.automation != .untested && report.automation != .notRunning {
-                            HStack {
-                                Text(localizedText("Automatisation"))
-                                Spacer()
-                                Readiness(report.automation.label, access)
-                            }
-                        }
-                        if let allowed = report.allowed {
-                            status(
-                                localizedText("Accès au site"), allowed, yes: localizedText("Autorisé"),
-                                no: localizedText("À autoriser"))
-                        }
-                        if let js = report.javaScript {
-                            status("JavaScript", js, yes: localizedText("Disponible"), no: localizedText("À activer"))
-                        }
-                        if let dom = report.dom {
-                            status(
-                                localizedText("Élément au centre de la page"), dom, yes: localizedText("Identifié"),
-                                no: localizedText("Introuvable"))
-                        }
-                    }.padding(16)
-                }
-                if report.dom == true {
-                    Rule()
-                    VStack(spacing: 11) {
-                        if let label = report.annotationLabel {
-                            HStack {
-                                Text(localizedText("Annotation de source"))
-                                Spacer()
-                                Readiness(label, nil)
-                            }
-                        }
-                        if report.detected.isEmpty && report.annotationLabel == nil {
-                            HStack {
-                                Text(localizedText("Composants React, Vue et Nuxt"))
-                                Spacer()
-                                Readiness(
-                                    report.vue == .loading
-                                        ? localizedText("En attente du contenu")
-                                        : localizedText("Aucun aux points testés"),
-                                    nil)
-                            }
-                        }
-                        ForEach(report.detected, id: \.self) { framework in
-                            HStack {
-                                Text(localizedText("Contexte %@", report.sourceName(for: framework)))
-                                Spacer()
-                                if let label = report.evidenceLabel(for: framework) {
-                                    Readiness(
-                                        label, report.evidence(for: framework)?.confirmsComponent == true ? true : nil)
-                                }
-                            }
-                        }
-                    }.padding(16)
+                    result
                 }
             }
         }
-        if !studio.preferences.chrome || (report.hasResult && report.javaScript != false) {
-            DisclosureGroup(localizedText("Afficher le guide JavaScript")) {
-                ChromeMenuGuide().padding(.top, 8)
-            }
-            .font(.system(size: 13, weight: .medium)).frame(maxWidth: .infinity, alignment: .leading)
+        if !studio.diagnosing && (!studio.preferences.chrome || report.javaScript != false) {
+            ChromeGuideDisclosure()
         }
         if !guided {
             if studio.preferences.chrome && (!studio.preferences.origins.isEmpty || !studio.once.isEmpty) {
@@ -192,6 +91,104 @@ struct ChromeView: View {
                     "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur."
                 )
             )
+        }
+    }
+
+    @ViewBuilder private var result: some View {
+        Row(
+            report.detected.contains { report.evidence(for: $0)?.confirmsComponent == true }
+                ? "checkmark.circle.fill" : "info.circle",
+            report.guidance.title, report.guidance.detail
+        ) {
+            if report.automation == .denied {
+                AccessButton(studio: studio, item: .automation, primary: true)
+            }
+        }
+        if studio.waitingFor == .automation && report.automation == .denied {
+            AccessHelp(studio: studio, item: .automation)
+        }
+        if !guided && report.javaScript == false {
+            ChromeMenuGuide().padding(.horizontal, 16).padding(.bottom, 14)
+        }
+        if let origin = studio.pendingOrigin ?? (report.allowed == false ? report.origin : nil),
+            !studio.preferences.policy(once: studio.once).permits(origin)
+        {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(origin).font(.system(.body, design: .monospaced)).textSelection(.enabled).lineLimit(2)
+                HStack(spacing: 10) {
+                    Button(localizedText("Pour une prise")) { allow(origin, always: false) }.buttonStyle(
+                        ActionStyle())
+                    Button(localizedText("Toujours autoriser ce site")) { allow(origin, always: true) }
+                        .buttonStyle(ActionStyle(primary: false))
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 52).padding(.bottom, 15).disabled(studio.diagnosing)
+        }
+        if !guided {
+            Rule()
+            VStack(spacing: 11) {
+                if report.allowed == true, let site = report.origin {
+                    HStack(spacing: 12) {
+                        Text(localizedText("Site testé"))
+                        Spacer()
+                        Text(verbatim: site).font(.system(size: 12, design: .monospaced))
+                            .lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(site)
+                    }
+                }
+                status(
+                    "Google Chrome", Diagnostics.chromePID != nil, yes: localizedText("Ouvert"),
+                    no: localizedText("Fermé"))
+                if report.automation != .untested && report.automation != .notRunning {
+                    HStack {
+                        Text(localizedText("Automatisation"))
+                        Spacer()
+                        Readiness(report.automation.label, access)
+                    }
+                }
+                if let allowed = report.allowed {
+                    status(
+                        localizedText("Accès au site"), allowed, yes: localizedText("Autorisé"),
+                        no: localizedText("À autoriser"))
+                }
+                if let dom = report.dom {
+                    status(
+                        localizedText("Élément au centre de la page"), dom, yes: localizedText("Identifié"),
+                        no: localizedText("Introuvable"))
+                }
+            }.padding(16)
+        }
+        if report.dom == true {
+            Rule()
+            VStack(spacing: 11) {
+                if let label = report.annotationLabel {
+                    HStack {
+                        Text(localizedText("Annotation de source"))
+                        Spacer()
+                        Readiness(label, nil)
+                    }
+                }
+                if report.detected.isEmpty && report.annotationLabel == nil {
+                    HStack {
+                        Text(localizedText("Composants React, Vue et Nuxt"))
+                        Spacer()
+                        Readiness(
+                            report.vue == .loading
+                                ? localizedText("En attente du contenu")
+                                : localizedText("Aucun aux points testés"),
+                            nil)
+                    }
+                }
+                ForEach(report.detected, id: \.self) { framework in
+                    HStack {
+                        Text(localizedText("Contexte %@", report.sourceName(for: framework)))
+                        Spacer()
+                        if let label = report.evidenceLabel(for: framework) {
+                            Readiness(
+                                label, report.evidence(for: framework)?.confirmsComponent == true ? true : nil)
+                        }
+                    }
+                }
+            }.padding(16)
         }
     }
 

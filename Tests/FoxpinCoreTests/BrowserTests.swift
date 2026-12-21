@@ -345,6 +345,8 @@ struct TransportTests {
             reply(status, version: 2), reply(status, id: UUID().key),
             reply(#""diagnostic":{"dom":false,"vue":"styles"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unknown"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"styles","vueStyle":"unknown"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"center","vueStyle":"ancestor"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"tracer"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unseen","nuxt":"nearbyDevtools"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unseen","sourceAnnotation":"devtools"}"#),
@@ -352,10 +354,14 @@ struct TransportTests {
             reply(#""web":{}"#), valid + Data(repeating: 32, count: 513 - valid.count),
         ] {
             #expect(throws: Reason.invalidResponse) { try report.receiveDiagnostic(invalid, request: diagnostic) }
+            #expect(report.javaScript == nil)
         }
         #expect(throws: Reason.sensitive) {
             try report.receiveDiagnostic(reply(#""reason":"sensitive""#), request: diagnostic)
         }
+        #expect(report.javaScript == true && report.dom == nil)
+        report = ChromeReport()
+        report.automation = .authorized
         #expect(throws: Reason.invalidResponse) { try report.receiveDiagnostic(valid, request: request()) }
         #expect(throws: Reason.invalidResponse) {
             try WebResult.decode(
@@ -365,11 +371,18 @@ struct TransportTests {
         #expect(report.dom == nil && report.vue == nil)
         try report.receiveDiagnostic(valid, request: diagnostic)
         #expect(report.dom == true && report.vue == .styles)
-        #expect(report.guidance.title == "Fichiers Vue détectés" && report.guidance.detail.contains("central"))
+        #expect(report.javaScript == true && report.javaScriptLabel == "Activé")
+        #expect(report.guidance.title == "Vue · composant non confirmé" && report.guidance.detail.contains(".vue"))
+        #expect(report.evidenceLabel(for: .vue) == "Partiel · Styles au centre")
         try report.receiveDiagnostic(
-            reply(#""diagnostic":{"dom":true,"vue":"nearbyStyles"}"#), request: diagnostic)
-        #expect(report.vue == .nearbyStyles && report.guidance.detail.contains("ailleurs"))
+            reply(#""diagnostic":{"dom":true,"vue":"styles","vueStyle":"ancestor"}"#), request: diagnostic)
+        #expect(report.evidenceLabel(for: .vue) == "Partiel · Au centre, style Vue d’un parent")
+        #expect(report.vue?.confirmsComponent == false && report.javaScript == true)
+        try report.receiveDiagnostic(
+            reply(#""diagnostic":{"dom":true,"vue":"nearbyStyles","vueStyle":"element"}"#), request: diagnostic)
+        #expect(report.evidenceLabel(for: .vue) == "Partiel · Ailleurs dans la fenêtre, style Vue de la cible")
         try report.receiveDiagnostic(reply(#""diagnostic":{"dom":true,"vue":"devtools"}"#), request: diagnostic)
+        #expect(report.vueStyle == nil)
         #expect(report.vue == .devtools && report.detected == [.vue])
         #expect(report.guidance.title.contains("Vue DevTools") && report.guidance.detail.contains("au centre"))
         try report.receiveDiagnostic(
@@ -499,9 +512,13 @@ struct TransportTests {
         report.reason = .originDenied
         report.allowed = false
         #expect(report.guidance.title.contains("site"))
+        #expect(report.javaScriptLabel == "Non testé")
         report.allowed = true
+        report.reason = .timeout
+        #expect(report.javaScriptLabel == "Non vérifié")
         report.javaScript = false
         report.reason = .jsDisabled
+        #expect(report.javaScriptLabel == "Désactivé")
         #expect(report.guidance.title.contains("JavaScript"))
         report.javaScript = true
         report.reason = nil

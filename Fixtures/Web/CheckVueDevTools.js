@@ -226,9 +226,15 @@
     }
     delete window.__VUE_DEVTOOLS_GLOBAL_HOOK__;
     pass(fallback(),"Sans DevTools, style de la cible");
-    // Leave the hook accessible in the page for the isolated-world comparison.
+    // Leave both registries available in the page. The isolated-world check
+    // must find the same control and style without claiming either registry.
     window.__VUE_DEVTOOLS_GLOBAL_HOOK__={apps:[{app}]};
+    window.__vue_tracer__={hasData:true,vnodeToPos:positions};
     root.__vue_app__=app;root._vnode=tree;
+    const live=point().web;
+    pass(live?.components?.at(-1)?.via==="vueDevTools" && live.template?.via==="vue-tracer" &&
+      live.template.line===14 && diagnostic().diagnostic.vue==="devtools",
+      "Registre et position Vue Tracer visibles dans la page avant la vérification isolée");
     return JSON.stringify({tests});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

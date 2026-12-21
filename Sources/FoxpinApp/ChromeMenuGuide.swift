@@ -1,5 +1,40 @@
 import FoxpinCore
+import FoxpinMac
 import SwiftUI
+
+/// This reflects a real diagnostic on an authorized site, independently of
+/// which components the page exposes. Opening this view never probes Chrome.
+struct ChromeJavaScriptStatus: View {
+    let report: ChromeReport
+    let checking: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Label(localizedText("JavaScript via Apple Events"), systemImage: "chevron.left.forwardslash.chevron.right")
+                .font(.system(size: 13, weight: .medium))
+            Spacer(minLength: 0)
+            if checking {
+                Text(localizedText("Vérification en cours…")).font(.callout).foregroundStyle(Color.muted)
+            } else {
+                if let time = report.javaScriptCheckedAt {
+                    Text(time, style: .time).font(.caption).foregroundStyle(Color.muted)
+                }
+                Readiness(report.javaScriptLabel, report.javaScript)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 16).padding(.vertical, 13)
+    }
+}
+
+struct ChromeGuideDisclosure: View {
+    var body: some View {
+        DisclosureGroup(localizedText("Afficher le guide JavaScript")) {
+            ChromeMenuGuide().padding(.top, 8)
+        }
+        .font(.system(size: 13, weight: .medium)).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
 
 /// A local illustration. The Chrome menu language can differ from Foxpin's.
 struct ChromeMenuGuide: View {

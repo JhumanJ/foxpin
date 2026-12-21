@@ -2,6 +2,13 @@ import FoxpinCore
 
 extension ChromeReport {
     package var hasResult: Bool { automation != .untested || reason != nil }
+    package var javaScriptLabel: String {
+        switch javaScript {
+        case true: localizedText("Activé")
+        case false: localizedText("Désactivé")
+        case nil: allowed == true ? localizedText("Non vérifié") : localizedText("Non testé")
+        }
+    }
     package var annotationLabel: String? {
         switch sourceAnnotation {
         case .template: localizedText("Partiel · %@", localizedText("Source au centre"))
@@ -47,8 +54,10 @@ extension ChromeReport {
         switch evidence(for: framework) {
         case .center, .devtools: localizedText("Composant confirmé au centre")
         case .nearby, .nearbyDevtools: localizedText("Composant confirmé ailleurs dans la fenêtre")
-        case .styles: localizedText("Styles au centre")
-        case .nearbyStyles: localizedText("Styles ailleurs dans la fenêtre")
+        case .styles: vueStyle.map { localizedText("Au centre, %@", $0.label) } ?? localizedText("Styles au centre")
+        case .nearbyStyles:
+            vueStyle.map { localizedText("Ailleurs dans la fenêtre, %@", $0.label) }
+                ?? localizedText("Styles ailleurs dans la fenêtre")
         case .runtime: localizedText("Noms de composants indisponibles")
         case .template:
             framework == .react ? localizedText("JSX ou annotation au centre") : localizedText("Template au centre")
@@ -185,18 +194,11 @@ extension ChromeReport {
                             "Un composant a été trouvé ailleurs dans la fenêtre. Pointez l’élément voulu pendant une prise."
                         )
                     )
-                case .styles:
+                case .styles, .nearbyStyles:
                     return (
-                        localizedText("Fichiers Vue détectés"),
+                        localizedText("Vue · composant non confirmé"),
                         localizedText(
-                            "Les styles de l’élément central ou de ses parents indiquent des fichiers .vue. Chaque repère précise le lien trouvé."
-                        )
-                    )
-                case .nearbyStyles:
-                    return (
-                        localizedText("Fichiers Vue détectés"),
-                        localizedText(
-                            "Des styles liés à des fichiers .vue sont visibles ailleurs dans la fenêtre. Pointez directement l’élément à commenter."
+                            "Les styles renvoient à des fichiers .vue. Chrome peut masquer les composants. Pendant une prise, Foxpin vérifie chaque élément pointé."
                         )
                     )
                 case .runtime:
