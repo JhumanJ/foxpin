@@ -1,0 +1,34 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          node --version
+          python3 --version
+      - name: Test Swift, web fixtures and CLI
+        run: scripts/test.sh
+      - name: Build and verify the app
+        env:
+          FOXPIN_SIGN_IDENTITY: "-"
+        run: scripts/build-app.sh --debug

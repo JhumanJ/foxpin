@@ -1,0 +1,136 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin interroge Chrome pour identifier l’élément pointé et ses composants sur les origines que vous autorisez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin asks Chrome to identify the selected element and its components on sites you allow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin consulta Chrome para identificar el elemento señalado y sus componentes en los sitios que autorices."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin fragt Chrome nach dem ausgewählten Element und seinen Komponenten auf zugelassenen Websites."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 会向 Chrome 查询你允许的网站上所指的元素及其组件。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin は許可したサイトで、指定した要素とコンポーネントの情報を Chrome に問い合わせます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Foxpin consulta o Chrome para identificar o elemento indicado e seus componentes nos sites permitidos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin interroga Chrome per identificare l’elemento indicato e i suoi componenti sui siti autorizzati."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin이 허용된 사이트에서 선택한 요소와 구성 요소를 확인하기 위해 Chrome에 요청합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin обращается к Chrome, чтобы определить выбранный элемент и его компоненты на разрешённых сайтах."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin enregistre vos commentaires pendant la prise. Selon votre choix, seul l’audio est envoyé à OpenAI ou traité localement."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin records your comments during a session. Depending on your choice, audio is processed on this Mac or sent to OpenAI."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin graba tus comentarios durante la sesión. Según tu elección, el audio se procesa en este Mac o se envía a OpenAI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin nimmt deine Kommentare auf. Je nach Auswahl wird das Audio auf diesem Mac verarbeitet oder an OpenAI gesendet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 在录制时记录你的语音评论。根据你的选择，音频会在此 Mac 上处理或发送至 OpenAI。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin は録音中のコメントを記録します。設定に応じて、音声はこの Mac で処理されるか OpenAI に送信されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Foxpin grava seus comentários durante a sessão. O áudio é processado neste Mac ou enviado à OpenAI, conforme sua escolha."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin registra i tuoi commenti durante la sessione. Puoi scegliere se elaborare l’audio su questo Mac o inviarlo a OpenAI."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin이 녹음 중 음성 의견을 기록합니다. 선택에 따라 이 Mac에서 오디오를 처리하거나 OpenAI로 보냅니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin записывает ваши голосовые комментарии. В зависимости от настроек звук обрабатывается на этом Mac или отправляется в OpenAI."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

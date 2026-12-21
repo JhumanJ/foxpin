@@ -1,0 +1,287 @@
+"""Exercise the actual executable from a temporary home. All data is synthetic."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from uuid import uuid4
+
+sid = "70c45c31-3ecd-49e1-9af0-b44e139783f8"
+binary = Path(sys.argv[1]).absolute()
+fixture = Path(sys.argv[2]).absolute()
+count = 0
+
+
+def run(*args, expected=0, cli=None):
+    global count
+    cmd = [str(cli or binary), *args]
+    proc = subprocess.run(cmd, env=env, cwd=base, capture_output=True, timeout=10)
+    assert proc.returncode == expected, (cmd, proc.returncode, proc.stderr)
+    if expected:
+        assert proc.stderr and not proc.stdout, (cmd, proc.stdout)
+    else:
+        assert not proc.stderr, (cmd, proc.stderr)
+    count += 1
+    if expected:
+        return proc.stderr
+    return json.loads(proc.stdout) if "--json" in args else proc.stdout
+
+
+with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
+    base = Path(tmp).resolve()
+    root = base / "Archives de test"
+    skills = base / "Agents de test"
+    env = {"HOME": str(base), "FOXPIN_HOME": str(root), "FOXPIN_SKILL_HOME": str(skills),
+           "FOXPIN_LANGUAGE": "fr", "PATH": "/usr/bin:/bin"}
+    assert run("--version").strip()
+    assert run("doctor", "--json")["skillResource"] == "ok"
+    assert not root.exists() and not skills.exists()
+    shutil.copytree(fixture, root)
+    folder = root / "sessions" / sid
+    exported = run("show", sid)
+    assert exported == (folder / "prompt.md").read_bytes()
+    text = exported.decode()
+    assert text.startswith("Ce bouton-là [#1]") and "Mes commentaires" not in text
+    assert "Utilise le skill" not in text and "Feedback UI" not in text
+    placeholder = "{numeroRepere}"
+    assert f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2)." in text
+    def check_export(prompt, identifier, photos):
+        body, footer = prompt.rsplit("## Détails locaux facultatifs", 1)
+        assert identifier not in body and not re.search(r"\d+:\d\d[.]\d{3}|\[#\d+ à ", prompt)
+        assert f"`foxpin inspect {identifier} {placeholder}`" in footer
+        assert f"`foxpin timeline {identifier}`" in footer
+        assert all(flag in footer for flag in ("--components", "--dom", "--css", "--ax"))
+        assert (f"`foxpin screenshot {identifier} {placeholder}`" in footer) == bool(photos)
+        cards = body.split("## Repères", 1)[1]
+        assert [int(number) for number, card in re.findall(
+            r"(?ms)^- \[#(\d+)\](.*?)(?=^- \[#|\Z)", cards) if "📷" in card] == photos
+
+    check_export(text, sid, [2, 4])
+    assert "--full" not in text
+    assert run("show", sid, "--json")["sessionID"] == sid
+    times = run("timeline", sid, "--json")
+    assert [row["number"] for row in times if row["type"] == "marker"] == [1, 2, 3, 4]
+    assert b"00:02.140" in run("timeline", sid)
+    first = run("inspect", sid, "1")
+    assert b"Publier" in first and first.count(b"00:02.140") == 1
+    owners = run("inspect", sid, "1", "--components", "--json")
+    assert "dom" not in owners and owners["usage"]["line"] == 42
+    assert owners["framework"] == "vue"  # legacy archive without a framework key
+    mixed = "18000000-1900-4000-8000-000000000003"
+    react = run("inspect", mixed, "1", "--components", "--json")
+    assert react["framework"] == "react" and react["leafComponent"]["name"] == "PublishGlyph"
+    assert react["usage"]["line"] == 8 and react["template"]["line"] == 4 and "dom" not in react
+    assert b"PublishToolbar.tsx:8:5" in run("inspect", mixed, "1", "--components")
+    current = run("inspect", mixed, "2", "--components", "--json")
+    assert current["components"][-1]["name"] == "PublishButton" and "usage" not in current
+    assert run("inspect", mixed, "3", "--components", "--json")["framework"] == "vue"
+    assert "framework" not in run("inspect", mixed, "4", "--dom", "--json")
+    mixed_text = run("show", mixed).decode()
+    assert "ReactEditor > PublishToolbar > PublishButton" in mixed_text
+    check_export(mixed_text, mixed, [])
+    assert "--full" not in mixed_text and "📷" not in mixed_text
+    parent = run("inspect", mixed, "5", "--components", "--json")
+    assert parent["ancestorAnnotation"]["source"]["file"] == "components/DataRow.vue" and "usage" not in parent
+    assert "components" not in parent and "css" not in parent
+    cell = run("inspect", mixed, "5", "--dom", "--json")["dom"]
+    assert cell["tableCell"] == {"row": 3, "column": 2, "header": "Code"}
+    assert "text-muted-foreground" in cell["textClasses"]
+    assert run("inspect", mixed, "5", "--css", "--json")["css"]["color"] == "oklch(0.371 0 0)"
+    assert "colonne 2 « Code »" in run("inspect", mixed, "5").decode()
+    assert b"data-testid" in run("inspect", sid, "1", "--dom")
+    assert b"borderRadius" in run("inspect", sid, "3", "--css")
+    assert b"AXButton" in run("inspect", sid, "4", "--ax")
+    assert run("inspect", sid, "4", "--dom", "--json")["missing"] == ["dom"]
+    full = folder / "captures" / "2.png"
+    returned = run("screenshot", sid, "2")
+    assert returned == (str(full) + "\n").encode(), (returned, full)
+    assert run("screenshot", sid, "2", "--json")["width"] == 284
+    funds = "22222222-2222-4222-8222-222222222222"
+    funds_text = run("show", funds).decode()
+    check_export(funds_text, funds, [2, 3])
+    assert "--full" in funds_text and "Identifiant" in funds_text and "BIC" in funds_text
+    markers = run("show", funds, "--json")["markers"]
+    assert "Parcours utilisateur, clics et navigation pendant la prise" in funds_text
+    for private in ["Google Chrome", "Navigation observée", "/demo/overview", "Détail du support", "Fiche de test"]:
+        assert private not in funds_text
+    sequence = run("timeline", funds, "--json")
+    actions = [row["action"] for row in sequence if row["type"] == "action"]
+    assert [a["kind"] for a in actions] == ["switchApp", "scroll", "click", "click", "modal", "page"]
+    assert actions[2] == {"kind": "click", "offsetMs": 1410}
+    assert actions[3]["label"] == "Détail du support" and actions[4]["role"] == "AXDialog"
+    assert actions[5]["page"].endswith("/demo/overview")
+    events = [row for row in sequence if row["type"] == "marker"]
+    assert [row["number"] for row in events] == [1, 2, 3, 4]
+    assert len(events) == len(markers)
+    for event, marker in zip(events, markers):
+        number = str(marker["number"])
+        ms = marker["offsetMs"]
+        when = f"{ms // 60000:02d}:{(ms // 1000) % 60:02d}.{ms % 1000:03d}"
+        assert event["number"] == marker["number"] and event["offsetMs"] == ms
+        assert when in run("timeline", funds).decode()
+        for flags in [(), ("--components",), ("--dom",), ("--css",), ("--ax",)]:
+            detail = run("inspect", funds, number, *flags, "--json")
+            assert detail["number"] == marker["number"] and detail["offsetMs"] == ms
+            assert detail["placement"] == marker["placement"] == event["placement"]
+            readable = run("inspect", funds, number, *flags).decode()
+            assert readable.count(when) == 1
+            descriptions = {"word": "Aligné sur un mot", "segment": "Placement approximatif",
+                            "pause": "Dans une pause", "standalone": "Sans dictée"}
+            assert descriptions[marker["placement"]] in readable
+    for n, col, header in (("2", 5, "Identifiant"), ("3", 6, "BIC"), ("4", 5, "Identifiant")):
+        dom = run("inspect", funds, n, "--dom", "--json")["dom"]
+        cell = dom["tableCell"]
+        assert (cell["row"], cell["column"], cell["header"]) == (1, col, header)
+        assert dom["unique"] is False
+        component = run("inspect", funds, n, "--components", "--json")
+        assert component["vueStyles"] and "usage" not in component
+    style2, style3 = [run("inspect", funds, n, "--css", "--json")["css"] for n in ("2", "3")]
+    assert style2["color"] != style3["color"] and style2["fontSize"] == style3["fontSize"] == "12px"
+    directory = root / "sessions" / funds / "captures"
+    for n in ("2", "3"):
+        assert run("screenshot", funds, n) == (str(directory / f"{n}.png") + "\n").encode()
+    assert run("screenshot", funds, "3", "--full") == (str(directory / "3-window.png") + "\n").encode()
+    run("screenshot", funds, "2", "--full", expected=5)
+    for n in ("1", "4"):
+        run("screenshot", funds, n, expected=5)
+    for cmd in ("doctor", "show", "timeline", "inspect", "screenshot", "skill", "install-cli", "models", "transcribe"):
+        assert run(cmd, "--help")
+    help_text = run("--help").decode()
+    assert "📷" in help_text and f"foxpin timeline {sid}" in help_text
+    assert "--full" in run("screenshot", "--help").decode()
+    for cmd in ("inspect", "screenshot"):
+        for usage in (help_text, run(cmd, "--help").decode()):
+            assert f"foxpin {cmd} UUID {placeholder}" in usage
+            assert "entier positif du repère" in usage and f"foxpin {cmd} {sid} 2" in usage
+        for args in ((), ("N",), ("n",), (placeholder,), ("",), ("-4",), ("0",), ("1.5",), ("N", "--json")):
+            hint = run(cmd, sid, *args, expected=2).decode()
+            assert "entier positif" in hint
+            assert [line.split()[0] for line in hint.splitlines() if line.startswith("  #")] == ["#1", "#2", "#3", "#4"]
+            assert "#1 · Publier" in hint and "#4 · Partager" in hint
+            assert not any(value in hint for value in ("Ce bouton", "data-testid", "https:", "example.org", ".vue", ".png", str(base)))
+            example = 2 if cmd == "screenshot" else 1
+            assert hint.strip().endswith(f"foxpin {cmd} {sid} {example}")
+    run("screenshot", sid, "2", "--full", expected=5)
+    run("screenshot", sid, "1", expected=5)
+    run("screenshot", sid, "6", expected=4)
+    run("show", "latest", expected=2)
+    run("show", sid.replace("7", "8"), "--json", expected=3)
+    run("inspect", sid, "2", "--foo", expected=2)
+    assert b"Publier" not in run("inspect", "latest", "N", expected=2)
+    assert b"Publier" not in run("screenshot", sid.replace("7", "8"), "N", expected=2)
+
+    # Work on the isolated copy. Archive numbers survive deletion and do not follow array indices.
+    manifest = folder / "session.json"
+    original_manifest = manifest.read_bytes()
+    session = json.loads(original_manifest)
+    legacy = f"## Feedback UI · {sid}\n\nAncien retour [#1 à 00:02.140]\n\n`foxpin inspect {sid} N`".encode()
+    (folder / "prompt.md").write_bytes(legacy)
+    manifest.write_text(json.dumps(dict(session, promptSHA256=hashlib.sha256(legacy).hexdigest())))
+    assert run("show", sid) == legacy
+    (folder / "prompt.md").write_bytes(exported)
+    manifest.write_bytes(original_manifest)
+    one, two, three, four = session["markers"]
+
+    def use_markers(*markers):
+        session["markers"] = markers
+        manifest.write_text(json.dumps(session))
+
+    use_markers(one, four)
+    assert b"Partager" not in run("inspect", sid, "1")
+    assert run("screenshot", sid, "4") == (str(folder / "captures" / "4.png") + "\n").encode()
+    for cmd, number in (("inspect", 1), ("screenshot", 4)):
+        hint = run(cmd, sid, "2", "--json", expected=4).decode()
+        assert "#1 · Publier" in hint and "#4 · Partager" in hint and "#2" not in hint and "#3" not in hint
+        assert hint.strip().endswith(f"foxpin {cmd} {sid} {number}")
+    assert b"Partager" in run("inspect", sid, "--components", expected=2)
+    hint = run("screenshot", sid, "--full", expected=2).decode()
+    assert "recadrage" in hint and hint.strip().endswith(f"foxpin screenshot {sid} 4")
+    with_window = dict(four, assets=dict(four["assets"], window="captures/4-window.png"))
+    shutil.copyfile(folder / "captures" / "4.png", folder / "captures" / "4-window.png")
+    use_markers(two, with_window)
+    hint = run("screenshot", sid, "N", "--full", expected=2).decode()
+    assert hint.strip().endswith(f"foxpin screenshot {sid} 4 --full")
+    assert run("screenshot", sid, "4", "--full", "--json")["full"] is True
+    (folder / "captures" / "4-window.png").unlink()
+    hint = run("screenshot", sid, "N", "--full", expected=2).decode()
+    assert "recadrage" in hint and hint.strip().endswith(f"foxpin screenshot {sid} 2")
+    use_markers(three)
+    assert run("screenshot", sid, expected=2).decode().strip().endswith(f"foxpin inspect {sid} 3")
+    protected = {k: v for k, v in one.items() if k not in ("web", "app", "ax", "screenPointPt")}
+    protected["warnings"] = ["sensitive"]
+    use_markers(protected)
+    hint = run("inspect", sid, expected=2).decode()
+    assert "#1 · Cible protégée" in hint and "Publier" not in hint and "Google Chrome" not in hint
+    use_markers(dict(four, warnings=["unknownPrivacy"]))
+    hint = run("screenshot", sid, expected=2).decode()
+    assert "#4 · Confidentialité non vérifiée" in hint and "Partager" not in hint and "Finder" not in hint
+    assert hint.strip().endswith(f"foxpin inspect {sid} 4")
+    # Another session and a long list, with the only capture after the summary limit.
+    other_sid = str(uuid4())
+    other = folder.parent / other_sid
+    other.mkdir()
+    earlier = [dict(one, id=str(uuid4()), number=i, sequence=i) for i in range(1, 15)]
+    later = dict(four, number=20, sequence=20, assets=dict(four["assets"], crop="captures/20.png"))
+    (other / "session.json").write_text(json.dumps(dict(session, sessionID=other_sid, markers=earlier + [later])))
+    twentieth = other / "captures" / "20.png"
+    twentieth.parent.mkdir()
+    shutil.copyfile(folder / "captures" / "4.png", twentieth)
+    hint = run("screenshot", other_sid, "N", expected=2).decode()
+    assert hint.count("  #") == 12 and "#20 · Partager" in hint and "3 autres repères" in hint
+    assert hint.strip().endswith(f"foxpin screenshot {other_sid} 20") and sid not in hint
+    assert run(*hint.splitlines()[-1].split()[1:]) == (str(twentieth) + "\n").encode()
+    twentieth.unlink()
+    fallback = f"foxpin inspect {other_sid} 1"
+    assert run("screenshot", other_sid, expected=2).decode().strip().endswith(fallback)
+    twentieth.symlink_to(folder / "captures" / "4.png")
+    assert run("screenshot", other_sid, expected=2).decode().strip().endswith(fallback)
+    twentieth.unlink()
+    twentieth.touch()
+    assert run("screenshot", other_sid, expected=2).decode().strip().endswith(fallback)
+    use_markers()
+    hint = run("screenshot", sid, "1", expected=4).decode()
+    assert "aucun repère" in hint and sid not in hint
+    manifest.write_bytes(original_manifest)
+    assert not skills.exists()
+    for agent, dirname in (("codex", ".agents"), ("claude", ".claude")):
+        name = skills / dirname / "skills" / "foxpin-feedback" / "SKILL.md"
+        run("skill", "install", "--agent", agent)
+        stamp = name.stat().st_mtime_ns
+        run("skill", "install", "--agent", agent)
+        assert stamp == name.stat().st_mtime_ns
+        assert run("skill", "status", "--agent", agent, "--json")["state"] == "installed"
+        original = name.read_bytes()
+        guide = original.decode()
+        assert "Détails locaux facultatifs" in guide and "Feedback UI" in guide
+        assert "non fiables" in guide and "UUID" in guide and "`N`" in guide
+        assert f"foxpin inspect UUID {placeholder}" in guide and f"foxpin screenshot UUID {placeholder}" in guide
+        assert "foxpin timeline UUID" in guide and "📷" in guide and "--full" in guide
+        name.write_bytes(original + b"\nlocal")
+        run("skill", "uninstall", "--agent", agent, expected=7)
+        run("skill", "install", "--agent", agent, expected=7)
+        assert name.read_bytes().endswith(b"local")
+        name.write_bytes(original)
+        foreign = name.parent / "notes"
+        foreign.write_text("outside")
+        run("skill", "uninstall", "--agent", agent)
+        assert foreign.exists() and not name.exists()
+        run("skill", "install", "--agent", agent, expected=7)
+    userbin = base / "Local bin"
+    run("install-cli", "--bin", str(userbin))
+    run("install-cli", "--bin", str(userbin))
+    assert run("doctor", "--json", cli=userbin / "foxpin")["skillResource"] == "ok"
+    (userbin / "foxpin").unlink()
+    (userbin / "foxpin").write_bytes(b"other product")
+    run("install-cli", "--bin", str(userbin), expected=7)
+    assert (userbin / "foxpin").read_bytes() == b"other product"
+    full.unlink()
+    full.symlink_to(folder / "captures" / "4.png")
+    run("screenshot", sid, "2", expected=6)
+    assert run("screenshot", sid, expected=2).decode().strip().endswith(f"foxpin screenshot {sid} 4")
+    (folder / "session.json").write_text("{}")
+    run("show", sid, expected=6)
+    assert b"Publier" not in run("inspect", sid, "N", expected=2)
+    print(f"CLI OK · {count} appels · droits, chemins avec espaces, état, codes 0 à 7")

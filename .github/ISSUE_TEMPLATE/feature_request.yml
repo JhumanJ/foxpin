@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an improvement for Foxpin.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe a specific workflow using fictional examples.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Foxpin help?
+    validations:
+      required: true

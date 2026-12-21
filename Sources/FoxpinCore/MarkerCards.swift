@@ -1,0 +1,307 @@
+import Foundation
+
+/// A render-local index. All entries use the trusted document group assigned
+/// by ChromeProvider. Without that group every observation stands on its own.
+struct MarkerCards {
+    let compact: Bool
+    private struct Page: Hashable {
+        let group: String
+        let address: String
+    }
+    private struct Position: Hashable {
+        let page: Page
+        let path: [Int]
+    }
+    private struct DescriptionKey: Hashable {
+        let page: Page
+        let kind: String
+        let value: [String]
+    }
+    private var pages = [Page: Int]()
+    private var targets = [Position: Marker]()
+    private var rows = [Position: Marker]()
+    private var descriptions = [DescriptionKey: Int]()
+
+    init(compact: Bool) { self.compact = compact }
+
+    private func size(_ b: Box) -> String { "\(Int(b.width.rounded()))×\(Int(b.height.rounded()))" }
+    private func position(_ b: Box) -> String {
+        "x=\(Int(b.x.rounded())) y=\(Int(b.y.rounded())) · \(size(b))"
+    }
+    private func role(_ raw: String) -> String {
+        switch raw {
+        case "button": localizedText("bouton")
+        case "link", "a": localizedText("lien")
+        case "textbox": localizedText("champ")
+        case "menuitem": localizedText("option")
+        case "checkbox": localizedText("case")
+        default: raw
+        }
+    }
+    private func labeled(_ role: String, _ label: String?) -> String {
+        role + (label.map { " « \($0) »" } ?? "")
+    }
+
+    mutating func render(_ marker: Marker) -> String {
+        var fields = ["- \(Composer.tag(marker))" + (marker.hasCrop ? " 📷" : "")]
+        var detail: [String] = []
+        if marker.protected { return fields[0] + " · " + localizedText("cible protégée") }
+        let page = marker.web.flatMap { web in web.pageGroup.map { Page(group: $0, address: web.address) } }
+        if let web = marker.web {
+            if let page, let first = pages[page] {
+                fields.append(localizedText("même page que #%lld", first))
+            } else {
+                fields.append(
+                    web.address.replacingOccurrences(of: #"^https?://"#, with: "", options: .regularExpression))
+                if let page { pages[page] = marker.number }
+            }
+        } else if let app = marker.app {
+            if app.bundleID == "com.apple.dock" && marker.ax == nil && marker.warnings.contains(.noElement) {
+                fields.append(localizedText("cible non confirmée"))
+            } else {
+                fields.append(app.name)
+            }
+        }
+        if marker.kind == .region, let b = marker.web?.regionCssPx ?? marker.regionPt {
+            fields.append(
+                localizedText("zone") + " " + position(b) + " "
+                    + (marker.web?.regionCssPx == nil ? localizedText("pt écran") : "px CSS"))
+            if !compact, let elements = marker.web?.intersects, !elements.isEmpty {
+                detail.append(localizedText("Éléments croisés") + " · " + elements.prefix(2).joined(separator: ", "))
+            }
+        } else if let web = marker.web, let dom = web.dom {
+            describe(marker, web, dom, page, fields: &fields, detail: &detail)
+        } else if let ax = marker.ax {
+            fields.append(labeled(ax.role, ax.label))
+            if ax.disabled == true { fields.append(localizedText("désactivé")) }
+            if ax.selected == true { fields.append(localizedText("sélectionné")) }
+            if let rect = ax.rectPt { fields.append(position(rect) + " pt") }
+            if let id = ax.identifier { fields.append("`\(id)`") }
+        } else if let p = marker.screenPointPt {
+            fields.append("x=\(Int(p.x.rounded())) y=\(Int(p.y.rounded())) " + localizedText("pt écran"))
+        }
+        if let reason = marker.warnings.first(where: { ![.noMetadata, .noImagePermission, .assetMissing].contains($0) }
+        ),
+            marker.web == nil || reason == .crossOrigin
+        {
+            fields.append(reason.message)
+        }
+        return fields.joined(separator: " · ") + (detail.isEmpty ? "" : "\n  " + detail.joined(separator: " · "))
+    }
+
+    /// The path alone would also match a replacement at the same position.
+    /// Require identical full observations plus an independent stable anchor.
+    private mutating func repeated(_ m: Marker, _ web: WebObservation, _ d: DOMTarget, _ page: Page?) -> Int? {
+        guard let page, let path = d.nodePath, d.scope?.isEmpty != false else { return nil }
+        let anchored =
+            d.unique
+            && d.identifiers?.contains(where: { key, value in
+                guard let selector = d.selector else { return false }
+                if key == "id" { return selector == "#" + value }
+                return ["data-testid", "data-qa", "data-test", "data-cy"].contains(key)
+                    && selector == "[\(key)=\"\(value)\"]"
+            }) == true
+        let cell = d.tableCell
+        let identifiedCell = cell?.rowPath != nil && cell?.rowLabel != nil && cell?.header != nil
+        guard anchored || identifiedCell else { return nil }
+        let key = Position(page: page, path: path)
+        guard let prior = targets[key], prior.web == web && prior.app == m.app && prior.warnings == m.warnings else {
+            targets[key] = m
+            return nil
+        }
+        return prior.number
+    }
+
+    private mutating func sameRow(_ m: Marker, _ d: DOMTarget, _ page: Page?) -> Marker? {
+        guard let page, let cell = d.tableCell, let row = cell.rowPath, d.nodePath != nil,
+            d.scope?.isEmpty != false, cell.rowLabel != nil
+        else { return nil }
+        let key = Position(page: page, path: row)
+        guard let prior = rows[key], let other = prior.web?.dom, let previous = other.tableCell,
+            prior.web?.viewport == m.web?.viewport, previous.row == cell.row, previous.rowLabel == cell.rowLabel,
+            other.context == d.context
+        else {
+            rows[key] = m
+            return nil
+        }
+        return previous.column != cell.column ? prior : nil
+    }
+
+    /// Referring to identical strings makes no claim that the instances match.
+    private mutating func reference(_ page: Page?, _ number: Int, _ kind: String, _ value: [String]) -> Int? {
+        guard let page, !value.isEmpty else { return nil }
+        let key = DescriptionKey(page: page, kind: kind, value: value)
+        if let prior = descriptions[key] { return prior }
+        descriptions[key] = number
+        return nil
+    }
+
+    private mutating func describe(
+        _ marker: Marker, _ web: WebObservation, _ d: DOMTarget, _ page: Page?,
+        fields: inout [String], detail: inout [String]
+    ) {
+        if let n = repeated(marker, web, d, page) {
+            fields = Array(fields.prefix(1))
+            if let name = d.tableCell?.header ?? d.label { fields.append(name) }
+            fields.append(localizedText("même cible que #%lld", n))
+            return
+        }
+        let relative = sameRow(marker, d, page)
+        if relative != nil { fields = Array(fields.prefix(1)) }
+        if d.tableCell == nil || d.label != nil { fields.append(labeled(role(d.role ?? d.tag), d.label)) }
+        if d.disabled == true { fields.append(localizedText("désactivé")) }
+        if d.selected == true { fields.append(localizedText("sélectionné")) }
+        if let leaf = d.leaf, leaf != d.tag, ["svg", "path", "use", "img", "i"].contains(leaf) {
+            fields.append(localizedText("icône") + " " + leaf + (web.leafComponent.map { " · \($0.name)" } ?? ""))
+        } else if let part = web.leafComponent {
+            fields.append(localizedText("sous-élément") + " " + part.name)
+        }
+        if let cell = d.tableCell {
+            if let relative, let rect = relative.web?.dom?.rectCssPx {
+                let b = d.rectCssPx
+                var text = localizedText("même ligne que #%lld, colonne %lld", relative.number, cell.column)
+                if let header = cell.header { text += " « \(header) »" }
+                if b.x >= rect.x + rect.width { text += " " + localizedText("à droite") }
+                if b.x + b.width <= rect.x { text += " " + localizedText("à gauche") }
+                fields.append(text)
+            } else {
+                fields.append(cell.label + (cell.rowLabel.map { " · \($0)" } ?? ""))
+            }
+        }
+        if let selector = d.selector {
+            fields.append("`\(selector)` (" + (d.unique ? localizedText("unique") : localizedText("ambigu")) + ")")
+        }
+        if let ids = d.identifiers {
+            let hints = ids.keys.sorted().compactMap { key -> String? in
+                guard let id = ids[key], id != d.label, d.selector?.contains(id) != true else { return nil }
+                return "`\(key)=\(id)`"
+            }
+            fields += hints.prefix(compact ? 1 : 2)
+        }
+        if let scope = d.scopeLabel { fields.append(scope) }
+        if let context = d.context, !context.isEmpty {
+            let labels = context.filter { $0.text != d.label }.prefix(compact ? 2 : 4).map {
+                labeled($0.title, $0.text)
+            }
+            if let n = reference(page, marker.number, "context", labels) {
+                if relative == nil { fields.append(localizedText("libellés comme #%lld", n)) }
+            } else {
+                fields += labels
+            }
+        } else if !d.unique, d.tableCell == nil, let parents = d.ancestors, !parents.isEmpty {
+            fields.append(localizedText("dans") + " " + parents.reversed().joined(separator: " › "))
+        }
+        let paths = sources(web)
+        if let n = reference(page, marker.number, "sources", paths) {
+            detail.append(localizedText("sources comme #%lld", n))
+        } else {
+            detail += paths
+        }
+        detail.append(position(d.rectCssPx) + " px")
+        detail += appearance(web, comparedTo: relative)
+        if let e = d.evidence { detail += evidence(e) }
+    }
+
+    private func sources(_ web: WebObservation) -> [String] {
+        var result: [String] = []
+        if let framework = web.framework { result.append(framework.title) }
+        let components = web.components ?? []
+        if !components.isEmpty {
+            let names = components.map(\.name)
+            let relevant = components.enumerated().filter { i, c in
+                i == 0 || i == components.count - 1 || c.ownerCandidate == true
+                    || !["Transition", "KeepAlive", "Suspense", "RouterView", "Teleport", "BaseTransition"].contains(
+                        c.name)
+            }.map { $0.element.name }
+            result.append((relevant.count > 5 ? [names[0]] + relevant.suffix(4) : relevant).joined(separator: " > "))
+        }
+        if let slot = web.slot { result.append("slot `\(slot)`") }
+        var shown = Set<String>()
+        func location(_ path: String, _ label: String) {
+            if shown.insert(path).inserted { result.append("`\(path)` (\(label))") }
+        }
+        if let usage = web.usage { location(usage.display, localizedText("usage observé")) }
+        if let def = components.last?.definition { location(def.file, localizedText("définition")) }
+        if web.usage == nil {
+            if let template = web.template {
+                let label =
+                    template.via == "react-sentry"
+                    ? localizedText("fichier indiqué")
+                    : (web.framework == .react ? localizedText("JSX rendu") : "template")
+                location(template.display, label)
+            }
+            if let ancestor = web.ancestorAnnotation { location(ancestor.source.display, ancestor.label) }
+            if let owner = components.last(where: { $0.ownerCandidate == true })?.definition,
+                owner.file != web.template?.file
+            {
+                location(owner.file, localizedText("parent possible"))
+            }
+        }
+        for item in (web.vueStyles ?? []).filter({ $0.file != web.template?.file }).prefix(compact ? 1 : 2) {
+            location(item.file, item.label)
+        }
+        return result
+    }
+
+    private func appearance(_ web: WebObservation, comparedTo other: Marker?) -> [String] {
+        guard let css = web.css else { return [] }
+        var result: [String] = []
+        if !compact, let radius = css["borderRadius"], radius != "0px" {
+            result.append(localizedText("rayon") + " " + radius)
+        }
+        if let other, let old = other.web?.css, css["fontSize"] != nil, css["fontFamily"] != nil,
+            ["fontSize", "fontFamily", "fontWeight", "lineHeight"].allSatisfy({ css[$0] == old[$0] && css[$0] != nil })
+        {
+            result.append(localizedText("même typo que #%lld", other.number))
+        } else {
+            if let size = css["fontSize"] {
+                var font = size
+                if !compact, let line = css["lineHeight"], line != "normal" { font += "/" + line }
+                if let family = css["fontFamily"]?.split(separator: ",").first {
+                    let name = family.trimmingCharacters(in: CharacterSet(charactersIn: " \"'"))
+                    if !name.isEmpty && name.count <= 36 { font = name + " " + font }
+                }
+                result.append(font)
+            }
+            if let weight = css["fontWeight"] { result.append(localizedText("graisse") + " " + weight) }
+        }
+        if let color = css["color"] {
+            let key =
+                other?.web?.css?["color"].map { $0 != color } == true
+                ? localizedText("couleur différente") : localizedText("texte")
+            result.append(key + " " + color)
+        }
+        if !compact, let classes = web.dom?.textClasses, !classes.isEmpty {
+            result.append("`" + classes.joined(separator: " ") + "`")
+        }
+        if !compact, let color = css["backgroundColor"], !color.contains("0, 0, 0, 0") {
+            result.append(localizedText("fond") + " " + color)
+        }
+        return result
+    }
+    private func evidence(_ e: TextEvidence) -> [String] {
+        var result: [String] = []
+        var notes: [String] = []
+        for (axis, content, visible, overflow) in [
+            ("x", e.scrollWidth, e.clientWidth, e.overflowX), ("y", e.scrollHeight, e.clientHeight, e.overflowY),
+        ] {
+            if let content, let visible, visible > 0, content > visible {
+                notes.append(
+                    localizedText("débordement mesuré") + " \(axis) \(content)>\(visible) px"
+                        + (overflow.map { " (\($0))" } ?? ""))
+            }
+        }
+        if e.textOverflow == "ellipsis" { notes.append("CSS ellipsis") }
+        if let clamp = e.lineClamp { notes.append("CSS line-clamp \(clamp)") }
+        if !notes.isEmpty {
+            result.append(
+                ((e.depth ?? 0) > 0 ? localizedText("ancêtre DOM") + " · " : "") + notes.joined(separator: ", "))
+        }
+        if let hint = e.tooltip {
+            result.append(
+                (hint == "role=tooltip" ? localizedText("infobulle liée") : localizedText("indice d’infobulle"))
+                    + " (\(hint))")
+        }
+        return result
+    }
+}

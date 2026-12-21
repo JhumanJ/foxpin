@@ -1,0 +1,158 @@
+import Foundation
+
+package enum Privacy {
+    private static let forbidden = try! NSRegularExpression(
+        pattern:
+            #"(?i)(?:\b(?:bearer|password|token|secret|sessionid|authorization|set-cookie|cookie|api[-_]?key)\b\s*[:= ]|sk-[a-zA-Z0-9_-]{8,}|[A-Za-z0-9_-]{35,}|(?:https?|file)://|/(?:Users|home|private|var|Volumes)/|[A-Z]:[\\/]|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[ -]?){13,})"#
+    )
+    private static let unsafeText = try! NSRegularExpression(
+        pattern:
+            #"(?i)(?:ignore[rz]?\s+(?:all|the|les|toutes?|previous)|(?:exécute|execute|run)\s+(?:cette|this|the|command)|(?:^|\s)(?:foxpin|sudo|curl|osascript)\s+)"#
+    )
+    package static func clean(_ raw: String?, limit: Int = 120) -> String? {
+        guard let raw, !raw.isEmpty, raw.utf8.count <= min(limit * 5, 2048) else { return nil }
+        let range = NSRange(raw.startIndex..., in: raw)
+        guard forbidden.firstMatch(in: raw, range: range) == nil,
+            unsafeText.firstMatch(in: raw, range: range) == nil
+        else { return nil }
+        let scalars = raw.unicodeScalars.map { s -> String in
+            if CharacterSet.controlCharacters.contains(s) || CharacterSet.newlines.contains(s)
+                || s.properties.generalCategory == .format
+            {
+                return " "
+            }
+            return String(s)
+        }.joined()
+        let text = scalars.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            .replacingOccurrences(of: "[#", with: "［＃").replacingOccurrences(of: "`", with: "ʼ")
+            .replacingOccurrences(of: "<", with: "‹").replacingOccurrences(of: ">", with: "›")
+            .replacingOccurrences(of: "](", with: "］（")
+        guard !text.isEmpty, text.count <= limit else { return nil }
+        return text
+    }
+    package static func identifier(_ raw: String?, limit: Int = 100) -> String? {
+        guard let raw, raw.count <= limit, raw.range(of: #"^[A-Za-z0-9._:-]+$"#, options: .regularExpression) != nil
+        else { return nil }
+        return raw
+    }
+    package static func source(_ source: SourceLocation?) -> SourceLocation? {
+        guard var source else { return nil }
+        if source.via == "react-sentry" {
+            guard let file = clean(source.file, limit: 120), !file.contains(".."),
+                file.range(of: #"^[\w.-]+\.[jt]sx$"#, options: .regularExpression) != nil
+            else { return nil }
+            return SourceLocation(file: file, via: source.via)
+        }
+        let jsx = ["react-host-jsx", "react-owner-jsx", "react-inspector"].contains(source.via)
+        guard
+            jsx
+                || ["type.__file", "data-v-inspector", "vnode-inspector", "verified-inspector-location"].contains(
+                    source.via),
+            let file = sourceFile(source.file, jsx: jsx)
+        else { return nil }
+        source.file = file
+        if source.via == "type.__file" || !(1...2_000_000).contains(source.line ?? 0) { source.line = nil }
+        if jsx && source.line == nil { return nil }
+        if source.line == nil || !(1...2_000_000).contains(source.column ?? 0) { source.column = nil }
+        return source
+    }
+    package static func vueFile(_ path: String) -> String? { sourceFile(path, jsx: false) }
+    private static func sourceFile(_ path: String, jsx: Bool) -> String? {
+        guard path.utf8.count <= 800, !path.contains("..") else { return nil }
+        let parts =
+            path.replacingOccurrences(of: "\\", with: "/").split(whereSeparator: { $0 == "?" || $0 == "#" })
+            .first?.split(separator: "/") ?? []
+        let roots = [
+            "components", "layouts", "pages", "views", "app", "src", "features", "ui", "modules", "widgets", "packages",
+        ]
+        guard
+            var start = parts.lastIndex(where: {
+                ["components", "pages", "layouts", "views", "features", "widgets", "modules"].contains(String($0))
+            }) ?? parts.lastIndex(where: { roots.contains(String($0)) })
+        else { return nil }
+        if start > 0, ["app", "src"].contains(parts[start - 1]),
+            start < 2 || !["Users", "home"].contains(parts[start - 2])
+        {
+            start -= 1
+        } else if start >= 2, parts[start - 2] == "resources", parts[start - 1] == "js" {
+            start -= 2
+        }
+        if jsx && parts.contains(where: { ["node_modules", ".next", "build", "dist"].contains(String($0)) }) {
+            return nil
+        }
+        let endings = jsx ? [".jsx", ".tsx", ".js", ".ts"] : [".vue"]
+        guard let file = clean(parts[start...].joined(separator: "/"), limit: 230),
+            endings.contains(where: { file.hasSuffix($0) }),
+            file.range(of: #"^[\p{L}\d._~/\[\]()@:+ -]+$"#, options: .regularExpression) != nil
+        else { return nil }
+        return file
+    }
+    package static func path(_ input: String) -> String {
+        let raw = input.prefix { $0 != "?" && $0 != "#" }
+        if raw.range(of: #"^/(?:Users|home|private|Volumes|var)/"#, options: [.regularExpression, .caseInsensitive])
+            != nil
+        {
+            return "/:id"
+        }
+        var nextProtected = false
+        let parts = raw.split(separator: "/").prefix(12).map { part -> String in
+            let s = String(part)
+            defer {
+                nextProtected = [
+                    "invite", "reset", "auth", "token", "verify", "share", "callback", "login", "password", "secret",
+                    "activate", "access", "reset-password", "magic-link", "session", "confirm",
+                ].contains(s.lowercased())
+            }
+            if nextProtected || s == ":id" || s == "." || s == ".." || s.utf8.count > 32
+                || s.range(
+                    of: #"^(?:sk-|ghp_|github_pat_)|^[0-9]+$|[0-9a-f]{12,}|[0-9]{6,}|[^a-zA-Z0-9._~-]"#,
+                    options: [.regularExpression, .caseInsensitive]) != nil
+                || (s.count >= 16 && s.contains(where: \.isNumber)) || clean(s) == nil
+            {
+                return ":id"
+            }
+            return s
+        }
+        return "/" + parts.joined(separator: "/")
+    }
+    package static func origin(_ raw: String) -> String? {
+        guard raw.utf8.count < 8192, let url = URL(string: raw),
+            let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme),
+            url.user == nil, url.password == nil, let host = url.host?.lowercased(), !host.isEmpty,
+            host.utf8.count < 256,
+            host.range(of: #"^[a-z0-9.:-]+$|^\[[0-9a-f:]+\]$"#, options: .regularExpression) != nil
+        else { return nil }
+        let standard = scheme == "http" ? 80 : 443
+        let port = url.port ?? standard
+        guard (1...65535).contains(port) else { return nil }
+        let canonical = host.contains(":") && !host.hasPrefix("[") ? "[\(host)]" : host
+        return "\(scheme)://\(canonical)" + (port == standard ? "" : ":\(port)")
+    }
+    package static func isLocal(_ origin: String) -> Bool {
+        guard let host = URL(string: origin)?.host?.lowercased() else { return false }
+        return ["localhost", "127.0.0.1", "[::1]", "::1"].contains(host)
+    }
+}
+
+package struct Policy: Sendable {
+    package let pages = PageGroups()
+    package var chrome = false
+    package var localSites = true
+    package var strict = false
+    package var origins: Set<String> = []
+    package var excludedDomains: Set<String> = []
+    package var excludedApps: Set<String> = []
+    package var images: ImageMode = .crop
+    package var navigation = false
+    package init() {}
+    package func excludes(_ host: String) -> Bool {
+        let h = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return excludedDomains.contains { h == $0 || h.hasSuffix("." + $0) }
+    }
+    package func permits(_ origin: String) -> Bool {
+        guard chrome, Privacy.origin(origin) == origin, let host = URL(string: origin)?.host,
+            !excludes(host)
+        else { return false }
+        return (localSites && Privacy.isLocal(origin)) || origins.contains(origin)
+    }
+}

@@ -1,0 +1,38 @@
+# Tester Foxpin
+
+## Contrôles reproductibles
+
+Exécuter à la racine du projet. Les vérifications de base n’exigent ni clé, ni micro, ni accès à Chrome. Une première compilation peut télécharger les paquets Swift et les dépendances de démonstration isolées dans `Fixtures/Web`.
+
+| Commande | Contrôle |
+| --- | --- |
+| `scripts/test.sh` | Syntaxe de l’extracteur, pages WebKit, `swift build --product foxpin`, tests Swift en série pour isoler les délais mesurés sur le fil principal, commandes du CLI et contrôles Git. |
+| `scripts/test-ui.sh` | App de développement signée, icône et menu, événements internes, parcours de la fenêtre, [captures de l’interface](interface.md) et collage dans un éditeur vierge après fermeture. |
+| `scripts/test-install.sh` | Installation depuis un DMG de test monté en lecture seule vers un dossier temporaire, lancement par macOS, conservation des préférences, contrôle du menu, relance et relecture du CLI. |
+| `scripts/test-native.sh` | Essai sur une session graphique ouverte et un écran actif. L’absence d’accessibilité ou d’écran disponible est signalée par le code 77. Le recadrage requiert l’accès à l’écran. |
+| `scripts/measure.sh` | Prise synthétique de dix minutes dans un processus de test optimisé, transport audio simulé. |
+| `scripts/build-app.sh` | Compilation optimisée de l’app et du CLI, assemblage des ressources et signature locale. |
+| `scripts/verify-bundle.sh` | Copie dans un autre dossier avec espaces, contrôle des droits et des ressources, vérification du CLI distribué et prévol des permissions via Launch Services. |
+| `scripts/test-local-voice.sh` | Essai facultatif sur Apple Silicon, séparé des tests hors ligne. Télécharge environ 630 Mo dans une racine temporaire, utilise la voix française Thomas avec `say`, vérifie le moteur local, les repères, la copie et le CLI compilé. Aucun enregistrement micro. |
+| `scripts/package.sh` | Construction locale de `build/Foxpin.dmg`. Montage en lecture seule, vérification de la signature, de l’icône, du menu et du CLI, puis démontage. |
+
+Les scénarios de référence produisent [quatre gestes entre plusieurs applications](../Fixtures/expected.md) et [des repères voisins dans un tableau](../Fixtures/funds.expected.md). Leurs données sont synthétiques.
+
+## Parcours manuel à quatre gestes
+
+La page de développement réelle et la session de référence sont indépendantes. Le scénario de référence fixe le numéro de ligne 42 pour illustrer un dépôt fictif. La page fournie utilise deux appels aux lignes 9 et 10 de [PublishActions.vue](../Fixtures/Web/components/PublishActions.vue).
+
+1. Exécuter `scripts/test-web.sh`. Pour essayer les pages dans Chrome, servir le dossier localement avec `python3 -m http.server 3000 --bind 127.0.0.1 --directory Fixtures/Web/dist`. Ouvrir `http://127.0.0.1:3000/dev.html`. Le serveur est temporaire, arrêter avec Ctrl+C après la recette. Foxpin n’en lance aucun.
+2. Ouvrir Foxpin, choisir son emplacement puis accorder individuellement les accès nécessaires. Choisir la voix dans **Réglages › Voix**. Dans **Réglages › Chrome**, activer l’enrichissement, valider le diagnostic, autoriser les sites locaux et choisir une origine de référence non sensible. Voir [la procédure Chrome](guide.fr.md#contexte-chrome).
+3. Revenir dans Chrome, appuyer sur **⌃⌥R** et vérifier que le focus ne change pas. Attendre la confirmation du pointage. Dire « Ce bouton-là », puis faire **⌥ + clic** sur l’icône du premier bouton Publier. Vérifier **#1**, le contour et le compteur à zéro.
+4. Dire « Je veux le descendre ici » et tracer **⌥ + glisser** sur la zone de destination. Vérifier une seule région **#2**. Relâcher **⌥** puis cliquer normalement sur le bouton de la page synthétique. Le compteur passe à un. Ouvrir Options, défiler et changer d’onglet normalement.
+5. Sur le site de référence autorisé, dire « Et pour le style, inspire-toi de ça » et pointer le bouton **#3**. Passer dans Finder, dire « Au survol, j’aimerais le même genre de tooltip qu’ici » et pointer la commande Partager **#4**.
+6. Arrêter avec **⌃⌥R**. Vérifier la copie unique et les quatre fiches dans l’ordre. Fermer Foxpin et coller avec **⌘V** dans un éditeur vierge. Sur un autre poste, retrouver le composant ou le libellé à partir du texte seul. Utiliser `foxpin inspect UUID 1 --components` et `foxpin screenshot UUID 2` sur le Mac de capture.
+7. Répéter avec `production.html`. Lorsque Vue ne fournit aucun indice, vérifier que les faits DOM et CSS restent disponibles. Tester deux fenêtres côte à côte, le panneau latéral, les quatre zooms, une page défilée, un écran externe à densité différente et la barre d’outils du navigateur. Sur la barre d’outils, le résultat doit rester natif.
+8. Révoquer les autorisations une par une et vérifier les modes de repli. Sans Automatisation, vérifier les données AX permises et l’absence de DOM. Sans capture, conserver les fiches. Sans micro, essayer le pointage seul. Sans Accessibilité, la pastille doit annoncer la suspension et les clics doivent fonctionner normalement. Vérifier qu’aucun geste ne relance une demande système.
+
+À vérifier en session déverrouillée sur la version distribuée, depuis le Mac de capture.
+
+- Pour vérifier la reprise au premier plan depuis l’image de test, exécuter `scripts/test-install.sh --built --foreground` en session disponible.
+- Sur un Mac de test où le droit manque, dans **Réglages › Accès**, choisir **Autoriser** pour la capture. Vérifier la position du guide à côté de Réglages Système et la conservation du focus dans les Réglages. Si le droit de l’ancienne copie reste actif, retirer uniquement Foxpin avec **−**. Faire glisser le renard du guide dans la liste et activer l’interrupteur. Vérifier la confirmation et la reprise si macOS demande de quitter puis rouvrir.
+- Répéter le parcours complet avec un micro physique et deux écrans de densités différentes. Le test automatisé à quatre zooms utilise WebKit. Les appels OpenAI des tests sont simulés.

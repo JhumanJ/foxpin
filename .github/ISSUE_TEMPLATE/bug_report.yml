@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in Foxpin did not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use demo data and remove personal information.
+        [Report security or privacy vulnerabilities privately](https://github.com/JhumanJ/foxpin/security/advisories/new).
+  - type: input
+    id: versions
+    attributes:
+      label: Foxpin and macOS versions
+      placeholder: Foxpin 1.0.5 on macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the app or browser, transcription mode and relevant permissions if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

@@ -1,0 +1,160 @@
+import AppKit
+import FoxpinCore
+import SwiftUI
+
+@MainActor final class HUDState: ObservableObject {
+    enum State { case preparing, live, working, done, failure }
+    enum Action {
+        case none, voice, permissions, recover, copy, interrupt
+        var title: String {
+            switch self {
+            case .none: ""
+            case .voice: localizedText("Réglages")
+            case .permissions: localizedText("Accès")
+            case .recover: localizedText("Revoir")
+            case .copy: localizedText("Recopier")
+            case .interrupt: localizedText("Interrompre")
+            }
+        }
+    }
+    @Published var state = State.preparing
+    @Published var action = Action.none
+    @Published var title = ""
+    @Published var caption = ""
+    @Published var voice = true
+    @Published var recordShortcut = ShortcutAction.record.defaultBinding.label
+    @Published var undoShortcut = ShortcutAction.undo.defaultBinding.label
+    @Published var count = 0
+    @Published var elapsed = 0
+    @Published var pointing = false
+    @Published var levels: [Double] = .init(repeating: 0, count: 12)
+    var time: String { String(format: "%02d:%02d", elapsed / 60, elapsed % 60) }
+    func reset(voice: Bool) {
+        self.voice = voice
+        count = 0
+        elapsed = 0
+        levels = .init(repeating: 0, count: 12)
+        state = .preparing
+        action = .none
+        pointing = false
+    }
+    func addLevel(_ level: Double) { levels = Array(levels.dropFirst()) + [level] }
+}
+
+struct Pill: View {
+    @ObservedObject var hud: HUDState
+    let stop: () -> Void
+    let undo: () -> Void
+    let action: (HUDState.Action) -> Void
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    private var warn: Bool { hud.state == .failure || (hud.state == .live && !hud.pointing) }
+    private var icon: String {
+        switch hud.state {
+        case .live: hud.voice ? "mic.fill" : "cursorarrow.rays"
+        case .done: "checkmark"
+        case .failure: "exclamationmark.triangle.fill"
+        case .working, .preparing: "ellipsis"
+        }
+    }
+    var body: some View {
+        HStack(spacing: 12) {
+            if hud.state == .working || hud.state == .preparing {
+                ProgressView().controlSize(.small).colorScheme(.dark).frame(width: 28)
+            } else if hud.state == .live && hud.voice {
+                HStack(spacing: 2) {
+                    ForEach(0..<hud.levels.count, id: \.self) { i in
+                        Capsule().fill(Color.apricot).frame(
+                            width: 2, height: 4 + 24 * (reduceMotion ? hud.levels.last ?? 0 : hud.levels[i]))
+                    }
+                }.accessibilityLabel(localizedText("Microphone")).accessibilityValue(
+                    "\(Int((hud.levels.last ?? 0)*100)) %")
+            } else {
+                Image(systemName: icon).font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(warn ? Color.paper : Color.apricot).frame(width: 30, height: 30)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 7) {
+                    if hud.state == .live {
+                        Circle().fill(Color.mandarine).frame(width: 7, height: 7)
+                        Text(hud.time).monospacedDigit().fontWeight(.semibold)
+                        Text("·").foregroundStyle(.secondary)
+                        Text(markerCountText(hud.count)).foregroundStyle(Color.paper.opacity(0.92))
+                    } else {
+                        Text(hud.title).fontWeight(.semibold).lineLimit(1)
+                    }
+                }.font(.system(size: 13))
+                Text(hud.caption).font(.system(size: 11.5)).foregroundStyle(
+                    warn ? Color.apricot : Color.paper.opacity(0.86)
+                )
+                .lineLimit(1).truncationMode(.tail).help(hud.caption)
+            }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+            if hud.state == .live {
+                Button(action: undo) {
+                    Image(systemName: "arrow.uturn.backward").frame(width: 24, height: 28).contentShape(Rectangle())
+                }.disabled(hud.count == 0).opacity(hud.count == 0 ? 0.35 : 1)
+                    .help(localizedText("Annuler le dernier repère") + " · " + hud.undoShortcut).accessibilityLabel(
+                        localizedText("Annuler le dernier repère"))
+                Button(action: stop) {
+                    Image(systemName: "stop.fill").font(.system(size: 13)).foregroundStyle(Color.paper)
+                        .frame(width: 30, height: 30).background(Color.mandarine, in: Circle())
+                }.help(localizedText("Terminer et copier") + " · " + hud.recordShortcut).accessibilityLabel(
+                    localizedText("Terminer et copier"))
+            } else if hud.action != .none {
+                Button(hud.action.title) { action(hud.action) }.fontWeight(.semibold).foregroundStyle(Color.apricot)
+            }
+        }
+        .buttonStyle(.plain).foregroundStyle(Color.paper)
+        .padding(.leading, 19).padding(.trailing, 14)
+        .frame(width: 428, height: 62)
+        .background(
+            LinearGradient(
+                colors: [
+                    Color.ink, Color(nsColor: Brand.ink.blended(withFraction: 0.25, of: Brand.rust) ?? Brand.ink),
+                ],
+                startPoint: .leading, endPoint: .trailing), in: Capsule()
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 31, style: .circular).strokeBorder(Color.apricot.opacity(0.34), lineWidth: 1)
+        )
+        .compositingGroup()
+        .shadow(color: .black.opacity(0.23), radius: 9, y: 4)
+        .padding(12)
+    }
+}
+
+@MainActor final class PillController {
+    private var panel: FloatingPanel?
+    func show(_ studio: Studio) {
+        studio.hud.recordShortcut = studio.preferences.shortcut(.record).label
+        studio.hud.undoShortcut = studio.preferences.shortcut(.undo).label
+        if panel == nil {
+            let frame = CGRect(x: 0, y: 0, width: 452, height: 86)
+            let host = NSHostingView(
+                rootView: Pill(
+                    hud: studio.hud, stop: { [weak studio] in studio?.stop() },
+                    undo: { [weak studio] in studio?.undo() }, action: { [weak studio] a in studio?.hudAction(a) }))
+            let p = FloatingPanel(frame: frame, interactive: true)
+            p.contentView = host
+            panel = p
+        }
+        let visible =
+            (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame
+            ?? .zero
+        let frame = NSRect(x: visible.midX - 226, y: visible.minY + 16, width: 452, height: 86)
+        panel?.setFrame(frame, display: true)
+        let primary = NSScreen.screens.first?.frame.height ?? 0
+        studio.pointer.excludedFrame = NSRect(
+            x: frame.minX, y: primary - frame.maxY, width: frame.width, height: frame.height)
+        panel?.orderFrontRegardless()
+    }
+    func announce(_ value: String) {
+        guard NSWorkspace.shared.isVoiceOverEnabled, let view = panel?.contentView else { return }
+        NSAccessibility.post(
+            element: view, notification: .announcementRequested,
+            userInfo: [.announcement: value, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
+    func hide(_ studio: Studio) {
+        panel?.orderOut(nil)
+        studio.pointer.excludedFrame = nil
+    }
+}

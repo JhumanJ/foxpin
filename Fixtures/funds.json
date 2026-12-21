@@ -1,0 +1,377 @@
+[
+  {
+    "documentStarted": 1,
+    "nonce": "77777777-7777-4777-8777-777777777777",
+    "version": 1,
+    "web": {
+      "css": {
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(0, 0, 0)",
+        "borderRadius": "0px",
+        "borderStyle": "none",
+        "borderWidth": "0px",
+        "color": "rgb(0, 0, 0)",
+        "display": "block",
+        "flexDirection": "row",
+        "fontFamily": "monospace",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "gap": "normal",
+        "height": "14px",
+        "justifyContent": "normal",
+        "lineHeight": "normal",
+        "opacity": "1",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "paddingRight": "0px",
+        "paddingTop": "0px",
+        "textAlign": "left",
+        "width": "125px"
+      },
+      "dom": {
+        "ancestors": [
+          "th",
+          "tr",
+          "thead"
+        ],
+        "context": [
+          {
+            "kind": "table",
+            "text": "Supports"
+          },
+          {
+            "kind": "section",
+            "text": "Placements"
+          }
+        ],
+        "evidence": {
+          "clientHeight": 14,
+          "clientWidth": 125,
+          "depth": 0,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollHeight": 14,
+          "scrollWidth": 125,
+          "textOverflow": "clip",
+          "whiteSpace": "normal"
+        },
+        "label": "Support",
+        "labelSource": "text",
+        "leaf": "p",
+        "nodePath": [
+          2,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1
+        ],
+        "rectCssPx": {
+          "height": 14,
+          "width": 125,
+          "x": 27,
+          "y": 81.109375
+        },
+        "role": "p",
+        "scope": [],
+        "selector": "p",
+        "tag": "p",
+        "unique": false
+      },
+      "layout": {
+        "direction": "row",
+        "display": "table-cell",
+        "gap": "normal",
+        "parentCssPx": {
+          "height": 31,
+          "width": 138,
+          "x": 20.5,
+          "y": 72.609375
+        }
+      },
+      "origin": "http://localhost:3000",
+      "path": "/funds/supports",
+      "viewport": {
+        "devicePixelRatio": 2,
+        "height": 800,
+        "scale": 1,
+        "scrollX": 0,
+        "scrollY": 0,
+        "width": 1100
+      },
+      "vueStyles": [
+        {
+          "file": "app/components/DataTable.vue",
+          "relation": "ancestor"
+        },
+        {
+          "file": "app/components/PageShell.vue",
+          "relation": "ancestor"
+        }
+      ]
+    }
+  },
+  {
+    "documentStarted": 1,
+    "nonce": "77777777-7777-4777-8777-777777777777",
+    "version": 1,
+    "web": {
+      "css": {
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(23, 23, 23)",
+        "borderRadius": "0px",
+        "borderStyle": "none",
+        "borderWidth": "0px",
+        "color": "rgb(23, 23, 23)",
+        "display": "block",
+        "flexDirection": "row",
+        "fontFamily": "monospace",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "gap": "normal",
+        "height": "28px",
+        "justifyContent": "normal",
+        "lineHeight": "normal",
+        "opacity": "1",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "paddingRight": "0px",
+        "paddingTop": "0px",
+        "textAlign": "left",
+        "width": "125px"
+      },
+      "dom": {
+        "ancestors": [
+          "td",
+          "tr",
+          "tbody"
+        ],
+        "context": [
+          {
+            "kind": "table",
+            "text": "Supports"
+          },
+          {
+            "kind": "section",
+            "text": "Placements"
+          }
+        ],
+        "evidence": {
+          "clientHeight": 28,
+          "clientWidth": 125,
+          "depth": 0,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollHeight": 28,
+          "scrollWidth": 125,
+          "textOverflow": "clip",
+          "whiteSpace": "normal"
+        },
+        "leaf": "p",
+        "nodePath": [
+          2,
+          1,
+          2,
+          3,
+          1,
+          5,
+          1
+        ],
+        "rectCssPx": {
+          "height": 28,
+          "width": 125,
+          "x": 579,
+          "y": 114.109375
+        },
+        "role": "p",
+        "scope": [],
+        "selector": "p",
+        "tableCell": {
+          "column": 5,
+          "header": "Identifiant",
+          "row": 1,
+          "rowLabel": "Support démo",
+          "rowPath": [
+            2,
+            1,
+            2,
+            3,
+            1
+          ]
+        },
+        "tag": "p",
+        "textClasses": [
+          "font-mono",
+          "text-neutral-900"
+        ],
+        "unique": false
+      },
+      "layout": {
+        "direction": "row",
+        "display": "table-cell",
+        "gap": "normal",
+        "parentCssPx": {
+          "height": 49,
+          "width": 138,
+          "x": 572.5,
+          "y": 103.609375
+        }
+      },
+      "origin": "http://localhost:3000",
+      "path": "/funds/supports",
+      "viewport": {
+        "devicePixelRatio": 2,
+        "height": 800,
+        "scale": 1,
+        "scrollX": 0,
+        "scrollY": 0,
+        "width": 1100
+      },
+      "vueStyles": [
+        {
+          "file": "app/components/DataTable.vue",
+          "relation": "ancestor"
+        },
+        {
+          "file": "app/components/PageShell.vue",
+          "relation": "ancestor"
+        }
+      ]
+    }
+  },
+  {
+    "documentStarted": 1,
+    "nonce": "77777777-7777-4777-8777-777777777777",
+    "version": 1,
+    "web": {
+      "css": {
+        "alignItems": "normal",
+        "alignSelf": "auto",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(115, 115, 115)",
+        "borderRadius": "0px",
+        "borderStyle": "none",
+        "borderWidth": "0px",
+        "color": "rgb(115, 115, 115)",
+        "display": "block",
+        "flexDirection": "row",
+        "fontFamily": "monospace",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "gap": "normal",
+        "height": "14px",
+        "justifyContent": "normal",
+        "lineHeight": "normal",
+        "opacity": "1",
+        "paddingBottom": "0px",
+        "paddingLeft": "0px",
+        "paddingRight": "0px",
+        "paddingTop": "0px",
+        "textAlign": "left",
+        "width": "125px"
+      },
+      "dom": {
+        "ancestors": [
+          "td",
+          "tr",
+          "tbody"
+        ],
+        "context": [
+          {
+            "kind": "table",
+            "text": "Supports"
+          },
+          {
+            "kind": "section",
+            "text": "Placements"
+          }
+        ],
+        "evidence": {
+          "clientHeight": 14,
+          "clientWidth": 125,
+          "depth": 0,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "scrollHeight": 14,
+          "scrollWidth": 125,
+          "textOverflow": "clip",
+          "whiteSpace": "normal"
+        },
+        "leaf": "span",
+        "nodePath": [
+          2,
+          1,
+          2,
+          3,
+          1,
+          6,
+          1
+        ],
+        "rectCssPx": {
+          "height": 14,
+          "width": 125,
+          "x": 717,
+          "y": 121.109375
+        },
+        "role": "span",
+        "scope": [],
+        "selector": "span",
+        "tableCell": {
+          "column": 6,
+          "header": "BIC",
+          "row": 1,
+          "rowLabel": "Support démo",
+          "rowPath": [
+            2,
+            1,
+            2,
+            3,
+            1
+          ]
+        },
+        "tag": "span",
+        "textClasses": [
+          "font-mono",
+          "text-neutral-500"
+        ],
+        "unique": false
+      },
+      "layout": {
+        "direction": "row",
+        "display": "table-cell",
+        "gap": "normal",
+        "parentCssPx": {
+          "height": 49,
+          "width": 138,
+          "x": 710.5,
+          "y": 103.609375
+        }
+      },
+      "origin": "http://localhost:3000",
+      "path": "/funds/supports",
+      "viewport": {
+        "devicePixelRatio": 2,
+        "height": 800,
+        "scale": 1,
+        "scrollX": 0,
+        "scrollY": 0,
+        "width": 1100
+      },
+      "vueStyles": [
+        {
+          "file": "app/components/DataTable.vue",
+          "relation": "ancestor"
+        },
+        {
+          "file": "app/components/PageShell.vue",
+          "relation": "ancestor"
+        }
+      ]
+    }
+  }
+]

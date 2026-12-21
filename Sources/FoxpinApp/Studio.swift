@@ -1,0 +1,365 @@
+import AVFoundation
+import AppKit
+import Combine
+import FoxpinAudio
+import FoxpinCore
+import FoxpinMac
+
+@MainActor final class Studio: ObservableObject {
+    @Published var preferences: Preferences {
+        didSet {
+            guard preferences != oldValue else { return }
+            if preferences.interfaceLanguage != oldValue.interfaceLanguage {
+                AppLanguage.configure(preferences.interfaceLanguage)
+                languageChanged?()
+            }
+            if preferences.shortcutOverrides != oldValue.shortcutOverrides
+                || preferences.undoKey != oldValue.undoKey
+                || preferences.pointingModifiers != oldValue.pointingModifiers
+            {
+                configureKeys()
+                statusChanged?()
+            }
+            if preferences.retention != oldValue.retention { refreshHistory(prune: true) }
+            if preferences.origins != oldValue.origins || preferences.chrome != oldValue.chrome
+                || preferences.excludedApps != oldValue.excludedApps
+                || preferences.excludedDomains != oldValue.excludedDomains
+                || preferences.localSites != oldValue.localSites
+            {
+                siteIcons.synchronize(studio: self)
+            }
+            saveTask?.cancel()
+            saveTask = Task { [weak self] in
+                do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+                self?.flush()
+            }
+        }
+    }
+    @Published var phase = Phase.idle
+    @Published var screen = Screen.setup {
+        didSet {
+            if screen != oldValue {
+                stopShortcutCapture()
+                notice = nil
+            }
+        }
+    }
+    @Published var installing = false
+    @Published var useCurrentCopy = false
+    @Published var waitingFor: SystemAccess?
+    @Published var voiceOnlySetup = false
+    @Published var askedFor = Set<SystemAccess>()
+    @Published var requestingMic = false
+    @Published var installationError: String?
+    @Published var pendingReplacement: Data?
+    let installation: AppInstallation
+    let permissionGuide = PermissionGuide()
+    @Published var locationChoice: SystemAccess?
+    @Published var sessions: [Session] = []
+    @Published var selected: String?
+    @Published var preview = ""
+    @Published var notice: String?
+    @Published private var conflictingKeys: [Shortcuts.Action] = []
+    var conflicts: [String] { conflictingKeys.map { preferences.shortcut($0).label } }
+    @Published var capturingShortcut: ShortcutAction?
+    @Published var shortcutIssue: (action: ShortcutAction, message: String)?
+    var shortcutMonitor: Any?
+    @Published var hasKey = false
+    @Published var hasModel = false
+    @Published var downloading = false
+    @Published var downloadProgress: Double = 0
+    @Published var compilingModel = false
+    @Published var modelCheckFailed = false
+    @Published var access = Permissions.accessibility
+    @Published var screenAccess = Permissions.screen
+    @Published var micAccess = Permissions.microphone
+    @Published var report = ChromeReport()
+    @Published var diagnosing = false
+    @Published var pendingOrigin: String?
+    @Published var once = Set<String>() {
+        didSet {
+            if once != oldValue { siteIcons.synchronize(studio: self) }
+        }
+    }
+    @Published var agentState: [Agent: SkillInstaller.State] = [:]
+    @Published var installedCLI = false
+    @Published var failureID: String?
+    @Published var backup: Finalized?
+    @Published var oldReview: LegacyReview?
+
+    let siteIcons: SiteIcons
+    let archive: ArchiveStore
+    let finalizer: Finalizer
+    let mic = Microphone()
+    let keys = Shortcuts()
+    let pointer = PointerListener()
+    let delivery = Delivery()
+    let clipboard: NSPasteboard?
+    func copyText(_ text: String) -> Bool { Clipboard.write(text, to: clipboard ?? .general) }
+    let hud = HUDState()
+    let overlay = Overlay()
+    var openScreen: ((Screen) -> Void)?
+    var languageChanged: (() -> Void)?
+    var statusChanged: (() -> Void)?
+    var announce: ((String) -> Void)?
+    var showHUD: (() -> Void)?
+    var hideHUD: (() -> Void)?
+    var mode: TakeMode = .voice
+    var started: UInt64 = 0
+    var timeline: Timeline?
+    var activeEngine: (any TranscriptionEngine)?
+    var activePolicy = Policy() {
+        didSet {
+            // A grant can be removed during a take. Do not compare witnesses
+            // obtained under two different sets of permissions.
+            navigation.invalidate()
+        }
+    }
+    var recordKey = RecordKey()
+    var current: Inspection?
+    var anchor: Point?
+    var pinnedWindow: WindowAnchor?
+    var dragStarted = false
+    var inputInterrupted = false
+    var enrichments: [Inspection: Task<Void, Never>] = [:]
+    var navigation = NavigationWatch()
+    var appObservers: [NSObjectProtocol] = []
+    var ticker: Timer?
+    var processing: Task<Void, Never>?
+    var transient: Task<Void, Never>?
+    var dismissTask: Task<Void, Never>?
+    var sequence: UUID?
+    var stopAfterStart = false
+    var historyGeneration = UUID()
+    var expiryTask: Task<Void, Never>?
+    private var saveTask: Task<Void, Never>?
+    var historyLoaded = false
+    var initialPreference: Preferences
+    let settingsAvailable: Bool
+    var lastFailure: Reason?
+    var waitingForRegion = false
+
+    init(
+        settings: Preferences? = nil, root: URL = Product.home, clipboard: NSPasteboard? = nil,
+        installation: AppInstallation = AppInstallation(), siteIcons: SiteIcons? = nil
+    ) {
+        self.siteIcons = siteIcons ?? SiteIcons()
+        self.installation = installation
+        self.clipboard = clipboard
+        let loaded = settings ?? (try? Preferences.load(root: root, previous: Preferences.previousHome(for: root)))
+        settingsAvailable = loaded != nil
+        var setup = loaded ?? Preferences()
+        if loaded == nil {
+            setup.keepAudio = false
+            setup.navigation = false
+            setup.strict = true
+            setup.imageMode = .off
+        }
+        AppLanguage.configure(setup.interfaceLanguage)
+        preferences = setup
+        initialPreference = setup
+        archive = ArchiveStore(root: root)
+        finalizer = Finalizer(archive: archive, compress: { try RecordingFile.compressed($0) })
+    }
+
+    func launch(returnTo screen: Screen? = nil) {
+        keys.handle = { [weak self] action, down in self?.key(action, down) }
+        pointer.receive = { [weak self] input in self?.receive(input) }
+        mic.interrupted = { [weak self] in
+            guard let self, self.phase.live else { return }
+            self.inputInterrupted = true
+            self.stop()
+        }
+        configureKeys()
+        refreshPermissions()
+        refreshVoice()
+        refreshHistory(prune: true)
+        refreshAgents()
+        siteIcons.start(studio: self)
+        openGuide(returnTo: screen)
+    }
+
+    func openGuide(returnTo screen: Screen? = nil) {
+        let resume = preferences.resumeAccess.flatMap(SystemAccess.init(rawValue:))
+        if let resume {
+            askedFor.insert(resume)
+            // A restart can complete the mic grant after the user skipped pointing.
+            voiceOnlySetup = resume == .microphone && !access
+            if step(for: resume) != .granted && resume != .automation {
+                waitingFor = resume
+            } else {
+                finishAccessStep()
+            }
+        }
+        // Every explicit launch opens a usable window, even on an already configured Mac.
+        let next: Screen =
+            switch resume {
+            case .capture: .permissions
+            case .automation: .chrome
+            case .accessibility, .microphone: screen == .permissions ? .permissions : .setup
+            case nil: screen ?? .setup
+            }
+        openScreen?(needsInstallation ? .setup : next)
+        preferences.hasSeenGuide = true
+    }
+    func configureKeys() {
+        #if DEBUG
+            // A PID-scoped fixture must never register global shortcuts.
+            if pointer.fixturePID != nil { return }
+        #endif
+        guard capturingShortcut == nil else { return }
+        conflictingKeys = keys.configure(recording: phase.live || phase == .preparing, preferences: preferences)
+    }
+    func close() {
+        siteIcons.stop()
+        stopShortcutCapture()
+        permissionGuide.dismiss()
+        if phase.live || phase == .preparing { cancel() }
+        keys.remove()
+        flush()
+    }
+    func flush() {
+        guard settingsAvailable, preferences != initialPreference else { return }
+        do {
+            try preferences.save(root: archive.root)
+            initialPreference = preferences
+        } catch { notice = localizedText("Impossible d’enregistrer les réglages.") }
+    }
+    #if DEBUG
+        var fixedPreviewPermissions = false
+    #endif
+    func refreshPermissions() {
+        #if DEBUG
+            if fixedPreviewPermissions { return }
+        #endif
+        let trusted = Permissions.accessibility
+        let captured = Permissions.screen
+        let microphone = Permissions.microphone
+        if access != trusted {
+            access = trusted
+            if trusted { voiceOnlySetup = false }
+        }
+        if screenAccess != captured { screenAccess = captured }
+        if micAccess != microphone { micAccess = microphone }
+        let installed = !downloading && !modelCheckFailed && Parakeet.installed
+        if hasModel != installed { hasModel = installed }
+        if let waitingFor, step(for: waitingFor) == .granted { finishAccessStep() }
+    }
+    private var keyGeneration = UUID()
+    func refreshVoice() {
+        let request = UUID()
+        keyGeneration = request
+        Task {
+            let exists = await Task.detached { APIKey.exists(allowEnvironment: Self.development) }.value
+            if request == keyGeneration { hasKey = exists }
+        }
+    }
+    nonisolated static var development: Bool {
+        #if DEBUG
+            return true
+        #else
+            return false
+        #endif
+    }
+    func storeKey(_ value: String) {
+        do {
+            keyGeneration = UUID()
+            try APIKey.set(value)
+            hasKey = !value.isEmpty
+            notice =
+                hasKey
+                ? localizedText("Clé enregistrée dans le Trousseau.") : localizedText("Clé supprimée du Trousseau.")
+        } catch { notice = (error as? Reason)?.message ?? localizedText("Écriture dans le Trousseau impossible.") }
+    }
+    func downloadModel() {
+        guard !downloading else { return }
+        downloading = true
+        compilingModel = false
+        modelCheckFailed = false
+        downloadProgress = 0
+        Task {
+            defer {
+                downloading = false
+                refreshPermissions()
+            }
+            do {
+                try await Parakeet.download { value in
+                    Task { @MainActor in
+                        guard self.downloading else { return }
+                        switch value {
+                        case .transfer(let fraction): self.downloadProgress = max(self.downloadProgress, fraction)
+                        case .preparing: self.compilingModel = true
+                        }
+                    }
+                }
+                notice = localizedText("Modèle local prêt.")
+            } catch {
+                modelCheckFailed = Parakeet.installed
+                notice =
+                    modelCheckFailed
+                    ? localizedText(
+                        "Le modèle est présent mais ne peut pas être chargé. Réessayez ou vérifiez ses fichiers.")
+                    : localizedText("Téléchargement interrompu. Vérifiez la connexion et l’espace disponible.")
+            }
+        }
+    }
+    func diagnose(consent: Bool, expectedOrigin: String? = nil) {
+        guard !diagnosing, preferences.chrome else { return }
+        if consent && needsInstallation {
+            locationChoice = .automation
+            return
+        }
+        diagnosing = true
+        let policy = preferences.policy(once: once)
+        Task {
+            let outcome = await ChromeProvider.shared.diagnose(
+                policy: policy, consent: consent, expectedOrigin: expectedOrigin)
+            guard preferences.chrome else {
+                diagnosing = false
+                return
+            }
+            report = outcome
+            if waitingFor == .automation && outcome.automation != .denied { finishAccessStep() }
+            diagnosing = false
+            pendingOrigin = outcome.allowed == false ? outcome.origin : nil
+        }
+    }
+    func authorize(_ origin: String, always: Bool) {
+        guard Privacy.origin(origin) == origin else { return }
+        if always {
+            if !preferences.origins.contains(origin) { preferences.origins.append(origin) }
+        } else {
+            once.insert(origin)
+        }
+        if phase.live { activePolicy.origins.insert(origin) }
+        pendingOrigin = nil
+        notice =
+            always
+            ? localizedText("Origine autorisée. Pointez à nouveau la cible.")
+            : localizedText("Autorisation valable jusqu’à la fin de la prise.")
+    }
+    func refreshAgents() {
+        let installer = SkillInstaller()
+        for agent in Agent.allCases { agentState[agent] = installer.status(agent) }
+        let link = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin/foxpin")
+        installedCLI =
+            link.resolvingSymlinksInPath() == Resources.cli.resolvingSymlinksInPath()
+            && FileManager.default.isExecutableFile(atPath: link.path)
+    }
+    func installCLI() {
+        do {
+            let url = try Resources.installCLI()
+            notice = localizedText("CLI installé dans %@. Vérifiez votre PATH.", url.path)
+        } catch { notice = error.localizedDescription }
+        refreshAgents()
+    }
+    func manageSkill(_ agent: Agent, uninstall: Bool) {
+        do {
+            if uninstall { try SkillInstaller().uninstall(agent) } else { try SkillInstaller().install(agent) }
+            notice =
+                uninstall
+                ? localizedText("Skill retiré.") : localizedText("Skill installé. Rechargez l’agent si nécessaire.")
+        } catch { notice = error.localizedDescription }
+        refreshAgents()
+    }
+}

@@ -1,0 +1,160 @@
+import Foundation
+
+extension DOMContext {
+    static let kinds = ["section", "heading", "card", "dialog", "form", "label", "table", "neighbour"]
+    package var title: String {
+        switch kind {
+        case "section": localizedText("section")
+        case "heading": localizedText("titre")
+        case "card": localizedText("carte")
+        case "dialog": localizedText("dialogue")
+        case "form": localizedText("formulaire")
+        case "label": localizedText("libellé")
+        case "table": localizedText("tableau")
+        case "neighbour": localizedText("voisin")
+        default: localizedText("contexte")
+        }
+    }
+}
+
+extension TextEvidence {
+    func sanitized() -> TextEvidence? {
+        guard (0...2).contains(depth ?? 0) else { return nil }
+        func dimension(_ n: Int?) -> Int? {
+            n.flatMap { (0...1_000_000).contains($0) ? $0 : nil }
+        }
+        func choice(_ value: String?, _ choices: [String]) -> String? {
+            value.flatMap { choices.contains($0) ? $0 : nil }
+        }
+        let overflow = ["visible", "hidden", "clip", "auto", "scroll"]
+        var result = TextEvidence(
+            clientWidth: dimension(clientWidth), scrollWidth: dimension(scrollWidth),
+            clientHeight: dimension(clientHeight), scrollHeight: dimension(scrollHeight),
+            overflowX: choice(overflowX, overflow), overflowY: choice(overflowY, overflow),
+            textOverflow: choice(textOverflow, ["clip", "ellipsis"]),
+            whiteSpace: choice(whiteSpace, ["normal", "pre", "nowrap", "pre-wrap", "pre-line", "break-spaces"]),
+            lineClamp: lineClamp.flatMap { value in
+                guard let n = Int(value), (1...999).contains(n), value == String(n) else { return nil }
+                return value
+            },
+            tooltip: choice(tooltip, ["title", "aria-describedby", "role=tooltip", "data-tooltip"]))
+        guard result != TextEvidence() else { return nil }
+        result.depth = depth
+        return result
+    }
+}
+
+extension Sanitizer {
+    // Drop account numbers, IBANs, ISINs and BIC-like codes in local labels.
+    // Apply this also to fresh web and AX labels without changing older archives.
+    private static let privateValue = try! NSRegularExpression(
+        pattern:
+            #"\d{5}|(?:\d[ .-]?){6}|[?&][\w-]+=|\b(?i:[a-z]{2}\d{2}(?:[ -]?[a-z\d]){8,}|[a-z]{2}[a-z\d]{9}\d|(?:sk-|ghp_|github_pat_)[\w-]+)\b|\b[A-Z]{6}[A-Z\d]{2}(?:[A-Z\d]{3})?\b"#
+    )
+    package static func localLabel(_ input: String?, limit: Int = 60) -> String? {
+        guard let value = Privacy.clean(input, limit: limit),
+            privateValue.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)) == nil
+        else { return nil }
+        return value
+    }
+
+    private static func attribute(_ name: String, _ raw: String) -> String? {
+        if name == "aria-label" { return localLabel(raw, limit: 65) }
+        if name == "aria-haspopup" {
+            return ["true", "false", "menu", "listbox", "tree", "grid", "dialog"].contains(raw) ? raw : nil
+        }
+        guard
+            [
+                "id", "data-testid", "data-test", "data-cy", "data-qa", "aria-labelledby", "aria-describedby",
+                "aria-controls",
+            ].contains(name), localLabel(raw, limit: 80) == raw,
+            raw.range(of: #"^[a-zA-Z_][a-zA-Z0-9_.:-]{0,79}$"#, options: .regularExpression) != nil,
+            raw.range(of: #"(?i)[0-9a-f]{9}|^(?:radix-|headlessui-|reka-|v-\d)"#, options: .regularExpression) == nil
+        else { return nil }
+        return raw
+    }
+
+    static func context(_ d: inout DOMTarget) {
+        let items = d.context?.prefix(5).compactMap { item -> DOMContext? in
+            guard DOMContext.kinds.contains(item.kind), let text = localLabel(item.text) else { return nil }
+            return DOMContext(kind: item.kind, text: text)
+        }
+        d.context = items?.isEmpty == false ? items : nil
+        var kept = [String: String]()
+        if let attributes = d.identifiers, attributes.count <= 6 {
+            for (name, value) in attributes { kept[name] = attribute(name, value) }
+        }
+        d.identifiers = kept.isEmpty ? nil : kept
+        d.evidence = d.evidence?.sanitized()
+        if let path = d.nodePath,
+            d.scope?.isEmpty == false || !(1...48).contains(path.count) || !path.allSatisfy({ (1...8192).contains($0) })
+        {
+            d.nodePath = nil
+        }
+        if var cell = d.tableCell {
+            cell.rowLabel = localLabel(cell.rowLabel)
+            if let row = cell.rowPath, let path = d.nodePath, !row.isEmpty, row.count < path.count,
+                path.starts(with: row)
+            {
+                cell.rowPath = row
+            } else {
+                cell.rowPath = nil
+            }
+            d.tableCell = cell
+        }
+    }
+
+    static func slot(_ web: WebObservation) -> String? {
+        guard web.framework == .vue, web.dom != nil, web.components?.isEmpty == false,
+            let slot = localLabel(web.slot, limit: 40),
+            slot.range(of: #"^[a-zA-Z][a-zA-Z0-9_-]{0,39}$"#, options: .regularExpression) != nil
+        else { return nil }
+        return slot
+    }
+
+    private static func sensitiveColumn(_ d: DOMTarget) -> Bool {
+        guard let header = d.tableCell?.header,
+            !["button", "link", "menuitem", "tab", "switch", "checkbox"].contains(d.role ?? d.tag)
+        else { return false }
+        return header.range(
+            of:
+                #"(?i)\b(?:identifiant|iban|bic|swift|isin|numéro|compte|téléphone|e-?mail|courriel|mot de passe|token|password|account|adresse)\b"#,
+            options: .regularExpression) != nil
+    }
+
+    // Filter only new observations. An existing archive must keep its original rendition.
+    package static func observedPath(_ path: String) -> String {
+        "/"
+            + Privacy.path(path).split(separator: "/").map { part in
+                let value = String(part)
+                return localLabel(value) == value ? value : ":id"
+            }.joined(separator: "/")
+    }
+
+    static func capturedLabels(_ web: inout WebObservation) {
+        web.path = observedPath(web.path)
+        guard var d = web.dom else { return }
+        if let header = d.tableCell?.header { d.tableCell?.header = localLabel(header) }
+        d.label = localLabel(d.label, limit: 120)
+        let restricted = sensitiveColumn(d)
+        if restricted {
+            if d.label != d.tableCell?.header { d.label = nil }
+            d.identifiers?["aria-label"] = nil
+            if d.identifiers?.isEmpty == true { d.identifiers = nil }
+        }
+        if d.label == nil { d.labelSource = nil }
+        if restricted && d.selector?.contains("[aria-label") == true || localLabel(d.selector, limit: 240) == nil {
+            d.selector = nil
+            d.unique = false
+        }
+        web.dom = d
+    }
+
+    /// AX can contain the very value discarded by the DOM extractor.
+    package static func capturedAX(_ input: AXTarget?, web: WebObservation?) -> AXTarget? {
+        guard var target = input, let dom = web?.dom else { return input }
+        target.label = sensitiveColumn(dom) ? nil : localLabel(target.label, limit: 120)
+        target.identifier = localLabel(target.identifier, limit: 80)
+        return target
+    }
+}

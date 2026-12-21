@@ -1,0 +1,112 @@
+{
+  "documentStarted" : 1797799141232,
+  "nonce" : "77777777-7777-4777-8777-777777777777",
+  "version" : 1,
+  "web" : {
+    "components" : [
+      {
+        "name" : "ReactEditor",
+        "ownerCandidate" : false,
+        "via" : "react-fiber"
+      },
+      {
+        "name" : "PublishToolbar",
+        "ownerCandidate" : true,
+        "via" : "react-fiber"
+      },
+      {
+        "name" : "PublishButton",
+        "ownerCandidate" : false,
+        "via" : "react-fiber"
+      }
+    ],
+    "css" : {
+      "alignItems" : "center",
+      "alignSelf" : "auto",
+      "backgroundColor" : "rgb(192, 192, 192)",
+      "borderColor" : "rgba(0, 0, 0, 0.847)",
+      "borderRadius" : "10px",
+      "borderStyle" : "none",
+      "borderWidth" : "0px",
+      "color" : "rgba(0, 0, 0, 0.847)",
+      "display" : "flex",
+      "flexDirection" : "row",
+      "fontFamily" : "system-ui",
+      "fontSize" : "11px",
+      "fontWeight" : "600",
+      "gap" : "8px",
+      "height" : "44px",
+      "justifyContent" : "normal",
+      "lineHeight" : "normal",
+      "opacity" : "1",
+      "paddingBottom" : "12px",
+      "paddingLeft" : "12px",
+      "paddingRight" : "12px",
+      "paddingTop" : "12px",
+      "textAlign" : "center",
+      "width" : "90.6875px"
+    },
+    "dom" : {
+      "ancestors" : [
+        "section",
+        "main",
+        "div#root"
+      ],
+      "label" : "Publier",
+      "labelSource" : "aria-label",
+      "leaf" : "path",
+      "rectCssPx" : {
+        "height" : 44,
+        "width" : 90.6875,
+        "x" : 80,
+        "y" : 80
+      },
+      "role" : "button",
+      "scope" : [
+
+      ],
+      "selector" : "[data-testid=\"publish\"]",
+      "tag" : "button",
+      "unique" : true
+    },
+    "framework" : "react",
+    "layout" : {
+      "direction" : "row",
+      "display" : "flex",
+      "gap" : "12px",
+      "nextGapPx" : 12,
+      "parentCssPx" : {
+        "height" : 44,
+        "width" : 990,
+        "x" : 80,
+        "y" : 80
+      }
+    },
+    "leafComponent" : {
+      "name" : "PublishGlyph",
+      "via" : "react-fiber"
+    },
+    "origin" : "http://localhost:3000",
+    "path" : "/forms/:id/edit",
+    "template" : {
+      "column" : 10,
+      "file" : "components/PublishButton.tsx",
+      "line" : 4,
+      "via" : "react-host-jsx"
+    },
+    "usage" : {
+      "column" : 5,
+      "file" : "components/PublishToolbar.tsx",
+      "line" : 8,
+      "via" : "react-owner-jsx"
+    },
+    "viewport" : {
+      "devicePixelRatio" : 2,
+      "height" : 960,
+      "scale" : 1,
+      "scrollX" : 0,
+      "scrollY" : 0,
+      "width" : 1150
+    }
+  }
+}

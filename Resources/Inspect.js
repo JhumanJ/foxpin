@@ -1,0 +1,877 @@
+// Called once, with a JSON-encoded argument, in the identified Chrome tab.
+// The function has no side effects. All coordinates in the output are top-level CSS pixels.
+(function inspect(request) {
+  "use strict";
+  const { origin, path, nonce, u, v, region } = request;
+  const reply = (body) => {
+    const encode = (value) => JSON.stringify({ version: 1, nonce, ...value });
+    const text = encode(body);
+    return new TextEncoder().encode(text).length <= 32768
+      ? text : encode({ reason: "invalidResponse" });
+  };
+  if (location.origin !== origin || location.pathname !== path ||
+      !/^https?:\/\//.test(origin) || window !== window.top) return reply({reason: "targetChanged"});
+  if (request.since && performance.timeOrigin > request.since + 30) return reply({reason: "targetChanged"});
+  const vv = window.visualViewport;
+  const viewport = { width: innerWidth, height: innerHeight, scrollX, scrollY,
+    devicePixelRatio, scale: vv?.scale ?? 1 };
+  const fraction = (n) => Number.isFinite(n) && n >= 0 && n < 1;
+  if (!fraction(u) || !fraction(v) || !innerWidth || !innerHeight ||
+      (vv && (Math.abs(vv.scale - 1) > 0.01 || Math.abs(vv.offsetLeft) > 1 || Math.abs(vv.offsetTop) > 1))) {
+    return reply({reason: "uncertainGeometry"});
+  }
+  // An editable target is deliberately opaque. Never read a field's value or a parent form's text.
+  const protectedSelector = 'input,textarea,select,option,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[data-foxpin-private]';
+  const interactive = 'button,a[href],summary,label,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="switch"],[role="checkbox"],[role="radio"]';
+  const safe = (x, max = 120) => {
+    if (typeof x !== "string" || x.length > max * 2 || /(?:https?:\/\/|file:|\/(?:Users|home)\/|[\w.-]+@[\w.-]+\.\w+|(?:password|bearer|cookie|secret|token|key)\s*[:= ]|[a-z0-9_-]{35,})/i.test(x)) return;
+    const value = x.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").trim().replace(/\s+/g," ");
+    if (value && value.length <= max) return value;
+  };
+  // Never treat a bank reference, an account number or a long token as a caption.
+  function caption(value,max=60) {
+    const text=safe(value,max);
+    if (!text || /(?:\d{5}|(?:\d[ .-]?){6}|\b[A-Z]{6}[A-Z\d]{2}(?:[A-Z\d]{3})?\b)/.test(text)) return;
+    if (/\b(?:[a-z]{2}\d{2}(?:[ -]?[a-z\d]){8,}|[a-z]{2}[a-z\d]{9}\d)\b/i.test(text)) return;
+    if (/[?&][\w-]+=|\b(?:sk-|ghp_|github_pat_)[\w-]+|\/(?:private|var|Volumes)\//i.test(text)) return;
+    if (/(?:token|bearer|password|secret|api[-_]?key|cookie|authorization)\s*[:= ]/i.test(text)) return;
+    return text;
+  }
+  function visible(el, forText = true) {
+    if (!el || el.hidden || (forText && el.closest('[aria-hidden="true"],[hidden]'))) return false;
+    if (typeof el.checkVisibility === "function" &&
+        !el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) return false;
+    const css = el.ownerDocument.defaultView.getComputedStyle(el);
+    return css.display !== "none" && css.visibility === "visible" && Number(css.opacity) > 0 && !!el.getClientRects().length;
+  }
+  function plain(el) {
+    if (!visible(el) || el.closest(protectedSelector) || el.isContentEditable) return;
+    let budget = 32;
+    const chunks = [];
+    function walk(node, depth) {
+      if (depth > 4 || budget <= 0) return;
+      for (let child = node.firstChild; child && --budget >= 0; child = child.nextSibling) {
+        if (child.nodeType === 3 && child.data.length < 180) chunks.push(child.data);
+        if (child.nodeType === 1 && !child.matches(protectedSelector+",script,style,svg,[hidden]") && visible(child)) walk(child,depth+1);
+      }
+    }
+    walk(el,0);
+    return safe(chunks.join(" "));
+  }
+  function reference(el,id) {
+    if (!stable(id)) return;
+    const root=el.getRootNode();
+    const linked=root.getElementById(id);
+    if (linked && !linked.closest(protectedSelector) &&
+        root.querySelectorAll("#"+CSS.escape(id)).length===1) return linked;
+  }
+  // Restrict indirect reads to short, visible, non-editable captions.
+  function titleText(el) {
+    if (!el || el.matches("body,main,form,table,tbody,tr,td,output") ||
+        el.closest("td,output,"+protectedSelector) || el.querySelector(protectedSelector+",output,form,table")) return;
+    return caption(plain(el));
+  }
+  function labelled(el) {
+    const ids=safe(el.getAttribute("aria-labelledby"));
+    if (!ids) return;
+    const parts=ids.split(" ");
+    if (parts.length>3) return;
+    const labels=parts.map(id=>titleText(reference(el,id)));
+    if (labels.every(Boolean)) return caption(labels.join(" "),120);
+  }
+  function labelOf(el) {
+    const aria = caption(el.getAttribute("aria-label"),120);
+    if (aria) return {label:aria,labelSource:"aria-label"};
+    const label=labelled(el);
+    if (label) return {label,labelSource:"aria-labelledby"};
+    if (el.matches("button,a,summary,label,span,p,h1,h2,h3,h4,h5,h6,li,th,td,[role]")) {
+      const text = caption(plain(el),120);
+      if (text) return {label:text,labelSource:"text"};
+    }
+    for (const attr of ["alt","title"]) {
+      const label = caption(el.getAttribute(attr),120);
+      if (label) return {label,labelSource:attr};
+    }
+    return {};
+  }
+  const semantic = (leaf) => {
+    let candidate = leaf;
+    for (let i=0; candidate && i<7; i++,candidate=candidate.parentElement) {
+      if (candidate.matches(interactive)) return candidate;
+    }
+    return leaf;
+  };
+  const tag = el => el.localName.toLowerCase();
+  const role = el => safe(el.getAttribute("role"),40) || ({button:"button",a:"link",img:"img",summary:"button"})[tag(el)] || tag(el);
+  const stable = s => caption(s,80) && /^[a-zA-Z_][\w.:-]{0,79}$/.test(s) && !/(?:\d{5}|[0-9a-f]{9}|^(?:radix-|headlessui-|reka-|v-\d|:r\d))/i.test(s);
+  function selectors(el,allowLabel=true) {
+    const items = [];
+    for (const name of ["data-testid","data-test","data-cy","data-qa"]) {
+      const s = el.getAttribute(name);
+      if (stable(s)) items.push('['+name+'="'+CSS.escape(s)+'"]');
+    }
+    if (stable(el.id)) items.push("#"+CSS.escape(el.id));
+    const label = allowLabel && caption(el.getAttribute("aria-label"),65);
+    if (label && /^[\p{L}\d _.-]+$/u.test(label)) items.push(tag(el)+'[aria-label="'+label+'"]');
+    if (stable(el.getAttribute("role"))) items.push('[role="'+CSS.escape(el.getAttribute("role"))+'"]');
+    return items;
+  }
+  function locate(el,allowLabel) {
+    const root = el.getRootNode(), options = [...selectors(el,allowLabel),tag(el)];
+    function unique(s) {
+      if (s.length > 240) return false;
+      try {
+        const found = root.querySelectorAll(s);
+        return found.length === 1 && found[0] === el;
+      } catch { return false; }
+    }
+    for (const option of options) if (unique(option)) return {selector:option,unique:true};
+    let parent = el.parentElement;
+    for (let depth=0; parent && depth<4; depth++,parent=parent.parentElement) {
+      for (const base of selectors(parent,allowLabel).slice(0,2)) {
+        for (const option of options.slice(0,3)) {
+          const s = base+' '+option;
+          if (unique(s)) return {selector:s,unique:true};
+        }
+      }
+    }
+    return {selector:options[0],unique:false};
+  }
+  // Only own data descriptors. In particular do not enumerate a Vue proxy or evaluate computed props.
+  function own(object,key) {
+    if (!object || (typeof object !== "object" && typeof object !== "function")) return;
+    try { return Object.getOwnPropertyDescriptor(object,key)?.value; } catch { return; }
+  }
+  function source(value, via) {
+    if (typeof value !== "string" || value.length > 1024 || value.includes("..")) return;
+    const clean = value.replace(/\\/g,"/").split(/[?#]/)[0];
+    const jsx = via === "react-host-jsx" || via === "react-owner-jsx" || via === "react-inspector";
+    if (jsx && /(?:^|\/)(?:node_modules|\.next|dist|build)\//.test(clean)) return;
+    const m = jsx ? clean.match(/^(.*\.[jt]sx?)$/) : clean.match(/^(.*\.vue)(?::(\d+)(?::(\d+))?)?$/i);
+    if (!m) return;
+    const pieces = m[1].split("/");
+    let at = pieces.findLastIndex(p=>["pages","components","layouts","views","features","modules","widgets"].includes(p));
+    if (at < 0) at = pieces.findLastIndex(p=>["app","src","ui","packages"].includes(p));
+    if (at < 0) return;
+    // Keep an immediately enclosing source root. Nuxt can contain both app/components
+    // and components. Never retain the workstation, user's name or checkout prefix.
+    if (["app","src"].includes(pieces[at-1]) && !["Users","home"].includes(pieces[at-2])) at--;
+    else if (pieces[at-2]==="resources" && pieces[at-1]==="js") at-=2;
+    const file = safe(pieces.slice(at).join("/"),230);
+    if (!file) return;
+    const s = {file,via};
+    if (via !== "type.__file" && m[2]) {
+      s.line = Number(m[2]);
+      if (m[3]) s.column = Number(m[3]);
+    }
+    return s;
+  }
+  const wrapper = /^(?:NuxtRoot|NuxtPage|NuxtLayout|NuxtLayoutProvider|Transition|BaseTransition|Suspense|KeepAlive|RouterView|AsyncComponentWrapper|ClientOnly|Teleport|Fragment|Anonymous|ComponentLoader)$/i;
+  function instanceOf(el) {
+    const vnode=own(el,"__vnode");
+    return own(el,"__vueParentComponent") || own(vnode,"ctx") || own(vnode,"component");
+  }
+  // Apple Events may see DOM attributes but no JavaScript objects from Vue.
+  // Match a scoped style only by the exact ID attached to the target, its
+  // icon, or a nearby ancestor. Never read a stylesheet body or fetch a file.
+  const styleMaps=new Map();
+  function styleMap(doc) {
+    if (styleMaps.has(doc)) return styleMaps.get(doc);
+    const index=new Map();
+    styleMaps.set(doc,index);
+    const styles=doc.head?.querySelectorAll("style[data-vite-dev-id]");
+    if (!styles || styles.length>1024) return index;
+    for (const style of styles) {
+      const id=style.getAttribute("data-vite-dev-id");
+      if (!id || id.length>1600) continue;
+      const at=id.indexOf("?");
+      if (at<0) continue;
+      const file=id.slice(0,at);
+      if (!file.endsWith(".vue")) continue;
+      const args=new URLSearchParams(id.slice(at+1));
+      const flags=args.getAll("vue"), types=args.getAll("type"), scopes=args.getAll("scoped");
+      if (flags.length!==1 || !["","true"].includes(flags[0]) ||
+          types.length!==1 || types[0]!=="style" ||
+          scopes.length!==1 || !/^[a-f0-9]{6,12}$/.test(scopes[0])) continue;
+      const attr="data-v-"+scopes[0];
+      // Conflicting module IDs provide no reliable association.
+      index.set(attr,!index.has(attr) || index.get(attr)===file ? file : null);
+    }
+    return index;
+  }
+  function scopedStyles(leaf,target) {
+    const evidence=[], seen=new Set();
+    function collect(el,relation) {
+      const names=el.getAttributeNames();
+      if (names.length>128) return;
+      for (const key of names) {
+        if (!/^data-v-[a-f0-9]{6,12}$/.test(key) || el.getAttribute(key)!=="") continue;
+        const id=styleMap(el.ownerDocument).get(key);
+        const file=source(id,"vite-scoped-style")?.file;
+        if (!file || seen.has(file)) continue;
+        seen.add(file);
+        evidence.push({file,relation});
+      }
+    }
+    collect(target,"element");
+    if (leaf!==target) collect(leaf,"leaf");
+    for (let node=target.parentElement,i=0; node && i<16; node=node.parentElement,i++) collect(node,"ancestor");
+    if (!evidence.length) return;
+    if (evidence.length<=4) return evidence;
+    const page=evidence.slice(3).find(entry=>/(^|\/)pages\//.test(entry.file));
+    return [...evidence.slice(0,3),page||evidence[3]];
+  }
+  // Some builds only attach the Vue root to its mount element. Follow rendered
+  // nodes on the path to this exact element. Never enumerate an app, a proxy,
+  // slots, state or props. A nearby component is not proof of ownership.
+  function mountOf(el) {
+    for (let node=el, i=0; node && i<64; node=node.parentElement,i++) {
+      const app=own(node,"__vue_app__");
+      if (app && own(app,"_container")===node && /^3\./.test(safe(own(app,"version"),36)||"")) return node;
+    }
+  }
+  function renderedOwner(mount, target) {
+    const seen=new Set(), ElementType=target.ownerDocument.defaultView.Element;
+    let budget=640;
+    function descend(node, owner, depth) {
+      if (--budget<0 || depth>96 || !node || own(node,"__v_isVNode")!==true || seen.has(node)) return;
+      seen.add(node);
+      const el=own(node,"el");
+      // A fragment can begin with a text anchor. Its element children will
+      // still be checked individually. Prune unrelated element subtrees.
+      if (el instanceof ElementType && el!==target && !ElementType.prototype.contains.call(el,target)) return;
+      const instance=own(node,"component");
+      if (instance) {
+        if (own(instance,"isUnmounted")===true || own(instance,"vnode")!==node) return;
+        return descend(own(instance,"subTree"),instance,depth+1);
+      }
+      const branch=own(own(node,"suspense"),"activeBranch");
+      if (branch) return descend(branch,owner,depth+1);
+      if (el===target && typeof own(node,"type")==="string" && own(node,"type").toLowerCase()===tag(target)) return owner;
+      // Only array children holding actual rendered VNodes are eligible.
+      if (!(Number.isInteger(own(node,"shapeFlag")) && (own(node,"shapeFlag")&16))) return;
+      const children=own(node,"children");
+      if (!Array.isArray(children)) return;
+      const count=own(children,"length");
+      if (!Number.isSafeInteger(count)) return;
+      for (let i=0; i<count && budget>0; i++) {
+        const match=descend(own(children,String(i)),owner,depth+1);
+        if (match) return match;
+      }
+    }
+    return descend(own(mount,"_vnode"),undefined,0);
+  }
+  function ownerOf(el) {
+    const direct=instanceOf(el);
+    if (direct) return {instance:direct, via:"vueNode"};
+    const mount=mountOf(el);
+    if (mount) return {instance:renderedOwner(mount,el), via:"vnode.el", mount:true};
+    return {};
+  }
+  function componentOf(inst) {
+    const type = own(inst,"type"), definition = source(own(type,"__file"),"type.__file");
+    const explicit = safe(own(type,"name"),80) || safe(own(type,"__name"),80);
+    const name = explicit || definition?.file.split("/").pop()?.slice(0,-4);
+    if (!name || !/^[\w.-]+$/.test(name) || wrapper.test(name)) return;
+    return {name,definition,via:explicit ? "vueNode" : "file-name"};
+  }
+  // Vue's renderSlot emits a fragment keyed "_name". Require a rendered
+  // child from the caller containing the leaf as well as that fragment.
+  // Never read a slot function, user props or an arbitrary vnode key.
+  function renderedSlot(instance,leaf) {
+    const caller=own(own(instance,"vnode"),"ctx");
+    if (!caller || caller===instance) return;
+    const ElementType=leaf.ownerDocument.defaultView.Element;
+    let budget=96;
+    function descend(node,depth) {
+      if (--budget<0 || depth>12 || own(node,"__v_isVNode")!==true) return;
+      const el=own(node,"el");
+      const contains=el instanceof ElementType && ElementType.prototype.contains.call(el,leaf);
+      if (el instanceof ElementType && !contains) return;
+      const type=own(node,"type");
+      if (typeof type==="symbol" && Symbol.keyFor(type)==="v-fgt" && own(node,"ctx")===instance &&
+          [64,-2].includes(own(node,"patchFlag"))) {
+        const key=own(node,"key");
+        if (typeof key==="string" && /^_[a-zA-Z][\w-]{0,39}$/.test(key) && !key.endsWith("_fb") &&
+            stable(key.slice(1))) {
+          const content=own(node,"children");
+          if (!Array.isArray(content)) return;
+          const count=own(content,"length");
+          if (!Number.isSafeInteger(count) || count>budget) return;
+          for (let i=0;i<count && --budget>=0;i++) {
+            const child=own(content,String(i)),inner=own(child,"el");
+            if (own(child,"__v_isVNode")===true && own(child,"ctx")===caller &&
+                inner instanceof ElementType && ElementType.prototype.contains.call(inner,leaf)) return key.slice(1);
+          }
+        }
+      }
+      if (!Number.isInteger(own(node,"shapeFlag")) || !(own(node,"shapeFlag")&16)) return;
+      const children=own(node,"children");
+      if (!Array.isArray(children)) return;
+      const count=own(children,"length");
+      if (!Number.isSafeInteger(count)) return;
+      for (let i=0;i<count && budget>0;i++) {
+        const slot=descend(own(children,String(i)),depth+1);
+        if (slot) return slot;
+      }
+    }
+    return descend(own(instance,"subTree"),0);
+  }
+  function vue(leaf, target) {
+    // A slotted icon may have a different render owner than its enclosing button.
+    // Use the button's own vnode to locate the call site. Record the icon separately.
+    const candidate=ownerOf(target), targetInstance=candidate.instance;
+    const glyph=leaf!==target ? ownerOf(leaf) : {}, leafInstance=glyph.instance;
+    // A component attached to a DOM ancestor may only own a wrapper or a
+    // slot outlet. Only an exact node match can establish the rendered owner.
+    // Separate enclosing annotations and scoped styles remain available.
+    const initial=targetInstance;
+    let owner;
+    const template = source(target.getAttribute("data-v-inspector"),"data-v-inspector");
+    const seen = new Set(), chain = [];
+    let usage;
+    for (let inst=initial; inst && seen.size<24 && !seen.has(inst); inst=own(inst,"parent")) {
+      seen.add(inst);
+      const component = componentOf(inst);
+      const vnode = own(inst,"vnode"), ctx = own(vnode,"ctx");
+      if (inst === initial) {
+        owner = ctx || own(inst,"parent");
+        // An inspector location on the rendered element alone is only a template hint.
+        const passed = source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector");
+        const from = componentOf(ctx)?.definition;
+        const def = component?.definition;
+        if (targetInstance && passed?.line && from?.file === passed.file && ctx !== inst &&
+            def?.file && def.file !== passed.file) usage = passed;
+      }
+      if (!component) continue;
+      if (inst===targetInstance && component.via==="vueNode") component.via=candidate.via;
+      if (component.via !== "file-name" && inst!==initial)
+        component.via = inst===own(own(initial,"vnode"),"ctx") ? "vnode.ctx" : "parent";
+      chain.push({...component,ownerCandidate:inst===owner && inst!==initial});
+    }
+    if (owner && !seen.has(owner)) {
+      const component = componentOf(owner);
+      if (component) chain.splice(1,0,{...component,ownerCandidate:true,via:"vnode.ctx"});
+    }
+    const leafComponent = leaf!==target && leafInstance && !seen.has(leafInstance) && leafInstance!==owner
+      ? componentOf(leafInstance) : undefined;
+    if (leafComponent && leafComponent.via==="vueNode") leafComponent.via=glyph.via;
+    const limit = leafComponent ? 7 : 8;
+    const kept = chain.length<=limit ? chain : [...chain.slice(0,limit-2),
+      ...chain.slice(limit-2).filter(c=>/(^|\/)(pages|layouts)\//.test(c.definition?.file||"")).slice(-2)];
+    const slot=leaf!==target && targetInstance ? renderedSlot(targetInstance,leaf) : undefined;
+    return {components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot};
+  }
+
+  // React DOM 18/19 attaches a host Fiber using a per-renderer suffix. Do not
+  // inspect props, hooks, user state, refs, stack traces or the DevTools hook.
+  function reactPath(el) {
+    if (!el) return;
+    const keys = Object.getOwnPropertyNames(el);
+    if (keys.length > 128) return;
+    const links = keys.filter(k=>/^__reactFiber\$[a-z0-9]{1,32}$/.test(k));
+    if (links.length !== 1) return;
+    const original = own(el,links[0]);
+    // The host may point at the previous render. Only accept a branch leading
+    // to the current root, including portals whose DOM parent is elsewhere.
+    for (const host of [original, own(original,"alternate")]) {
+      if (!host || own(host,"stateNode") !== el || ![5,26,27].includes(own(host,"tag")) ||
+          own(host,"type") !== el.localName) continue;
+      const seen = new Set(), path = [];
+      for (let f=host; f && path.length<80 && !seen.has(f); f=own(f,"return")) {
+        seen.add(f);
+        if (own(f,"tag") === 3) {
+          if (own(own(f,"stateNode"),"current") === f) return path;
+          break;
+        }
+        path.push(f);
+      }
+    }
+  }
+  function reactName(f) {
+    if (![0,1,11,14,15,16].includes(own(f,"tag"))) return;
+    const type = own(f,"type"), original = own(f,"elementType");
+    for (const t of [original,type,own(type,"render"),own(type,"type")]) {
+      const explicit = safe(own(t,"displayName"),80);
+      const name = explicit || safe(own(t,"name"),80);
+      if (!name || !/^[A-Z][A-Za-z0-9_]{2,79}$/.test(name) ||
+          (!explicit && !/[a-z]{2}/.test(name)) ||
+          /^(Fragment|Suspense|StrictMode|Profiler|Anonymous|Memo|ForwardRef|Provider|Consumer|Context|Router|RouterProvider|AppRouter|LayoutRouter|InnerLayoutRouter|OuterLayoutRouter|ErrorBoundary|RedirectBoundary|SuspenseBoundary|RenderFromTemplateContext|NotFoundBoundary|LoadingBoundary|ScrollAndFocusHandler|InnerScrollAndFocusHandler|HotReload|ReactDevOverlay|ClientPageRoot|ClientSegmentRoot|SegmentViewNode)$/.test(name)) continue;
+      return name;
+    }
+  }
+  function reactSource(f,via) {
+    // React 18's JSX development transform carries the original source.
+    // A React 19 bundle stack generally points to generated code. Omit it.
+    const position = own(f,"_debugSource");
+    const line = own(position,"lineNumber"), column = own(position,"columnNumber");
+    if (!Number.isSafeInteger(line) || line<1 || line>2000000) return;
+    const result = source(own(position,"fileName"),via);
+    if (!result) return;
+    result.line = line;
+    if (Number.isSafeInteger(column) && column>0 && column<=2000000) result.column = column;
+    return result;
+  }
+  function sameFiber(a,b) {
+    return !!a && !!b && (a===b || (own(a,"alternate")===b && own(b,"alternate")===a));
+  }
+  function react(leaf,target,path) {
+    const host = path[0], chain = [];
+    let child, owner, usage;
+    for (const f of path) {
+      const name = reactName(f);
+      if (!name) continue;
+      if (!child) {
+        child = f;
+        owner = own(f,"_debugOwner");
+      }
+      const candidate = f!==child && sameFiber(f,owner);
+      const entry = {name,via:"react-fiber",ownerCandidate:candidate};
+      // A memo wrapper and its wrapped implementation can have the same name.
+      const last = chain.at(-1);
+      if (last && last.name === name && own(f,"tag") === 14) continue;
+      chain.push(entry);
+      if (candidate && chain.length === 2 && sameFiber(own(host,"_debugOwner"),child)) {
+        usage = reactSource(child,"react-owner-jsx");
+      }
+      if (chain.length===8) break;
+    }
+    let leafComponent;
+    if (leaf !== target) {
+      const inner = reactPath(leaf);
+      const cutoff = inner?.findIndex(f=>sameFiber(host,f));
+      if (cutoff>0) {
+        for (const f of inner.slice(0,cutoff)) {
+          const name = reactName(f);
+          if (name) { leafComponent = {name,via:"react-fiber"}; break; }
+        }
+      }
+    }
+    const template = reactSource(host,"react-host-jsx");
+    const kept = chain.slice(0,leafComponent ? 7 : 8);
+    return {framework:"react",components:kept.length ? kept.reverse() : undefined,leafComponent,usage,template};
+  }
+  // Attributes survive isolated-world execution. These are annotations of
+  // the rendered DOM, not evidence of where a parent called its component.
+  function reactAttributes(leaf,target) {
+    function annotation(el) {
+      const file = safe(el.getAttribute("data-sentry-source-file"),120);
+      if (!file || !/^[\w.-]+\.[jt]sx$/.test(file) || file.includes("..")) return;
+      const name = safe(el.getAttribute("data-sentry-component"),80);
+      if (!name || !/^[A-Z][\w.]{1,79}$/.test(name)) return;
+      return {component:{name,via:"react-sentry"},file};
+    }
+    const here = annotation(target);
+    const line=target.getAttribute("data-inspector-line"), column=target.getAttribute("data-inspector-column");
+    const file=target.getAttribute("data-inspector-relative-path");
+    let template;
+    if (/^[1-9]\d{0,6}$/.test(line||"") && /^\d{1,7}$/.test(column||"") &&
+        Number(line)<=2000000 && Number(column)<2000000 && /\.[jt]sx$/.test(file||"")) {
+      const position=source(file,"react-inspector");
+      if (position) template={...position,line:Number(line),column:Number(column)+1};
+    }
+    if (!template && !here) return;
+    if (!template) template={file:here.file,via:"react-sentry"};
+    const components=here ? [here.component] : [];
+    for (let p=target.parentElement,i=0; here && p && i<6 && components.length<7; p=p.parentElement,i++) {
+      if (p.matches("[data-v-app],[data-v-inspector]") || instanceOf(p)) break;
+      const parent=annotation(p);
+      if (parent && parent.component.name!==components.at(-1)?.name) components.push(parent.component);
+    }
+    const part=leaf!==target && annotation(leaf);
+    const leafComponent=part && part.component.name!==here?.component.name ? part.component : undefined;
+    return {framework:"react",template,components:components.length ? components.reverse() : undefined,leafComponent};
+  }
+  // A wrapper may be the only annotated node. Record its own position separately,
+  // never as the selected element's component, definition or call site.
+  function enclosingAnnotation(target,expected) {
+    for (let p=target.parentElement,depth=1; p && depth<=3; p=p.parentElement,depth++) {
+      if (p.matches("body,html,[data-v-app],"+protectedSelector)) break;
+      const vueFile=source(p.getAttribute("data-v-inspector"),"data-v-inspector");
+      const reactInfo=reactAttributes(p,p);
+      if (vueFile && reactInfo) break;
+      if (vueFile || reactInfo) {
+        const framework=vueFile ? "vue" : "react";
+        if (expected && expected!==framework) break;
+        return {framework,ancestorAnnotation:{
+          depth,source:vueFile || reactInfo.template,name:reactInfo?.components?.at(-1)?.name
+        }};
+      }
+    }
+  }
+  function componentsFor(leaf,target) {
+    const path = reactPath(target);
+    // Never mix the component chain of a nested renderer with the parent app.
+    if (path) {
+      if (instanceOf(target)) return {};
+      const details=react(leaf,target,path);
+      const attributes=reactAttributes(leaf,target);
+      if (!details.components && attributes?.components) return attributes;
+      if (!details.template && attributes?.template) details.template=attributes.template;
+      if (!details.components && !details.template) Object.assign(details,enclosingAnnotation(target,"react"));
+      return details;
+    }
+    const attributes=reactAttributes(leaf,target);
+    if (attributes && !instanceOf(target) && !target.hasAttribute("data-v-inspector")) return attributes;
+    const info = vue(leaf,target);
+    if (info.components || info.leafComponent || info.template || instanceOf(target)) info.framework="vue";
+    if (!info.components && !info.template && !info.leafComponent) {
+      const expected=info.framework || (target.closest("[data-v-app]") || scopedStyles(leaf,target)?.length ? "vue" : undefined);
+      Object.assign(info,enclosingAnnotation(target,expected));
+    }
+    return info;
+  }
+
+  function hit(x,y) {
+    let root = document, left=0, top=0, leaf, isolated=false;
+    const scope = [];
+    for (let depth=0;depth<6;depth++) {
+      const current = root.elementFromPoint(x-left,y-top);
+      if (!current || current === leaf) break;
+      leaf = current;
+      if (leaf.closest(protectedSelector) || leaf.isContentEditable) return {sensitive:true};
+      if (leaf.shadowRoot && typeof leaf.shadowRoot.elementFromPoint === "function") {
+        scope.push("shadow "+tag(leaf)); root=leaf.shadowRoot; continue;
+      }
+      if (tag(leaf) === "iframe") {
+        let doc, same = false;
+        try { doc = leaf.contentDocument; same = doc?.defaultView?.origin === origin; } catch { /* isolated */ }
+        if (!same) { isolated=true; scope.push("iframe isolée"); break; }
+        const rect = leaf.getBoundingClientRect();
+        const styles = leaf.ownerDocument.defaultView.getComputedStyle(leaf);
+        if (styles.transform !== "none" || Math.abs(rect.width-leaf.offsetWidth)>1 || Math.abs(rect.height-leaf.offsetHeight)>1) {
+          return {reason:"uncertainGeometry"};
+        }
+        left+=rect.left+leaf.clientLeft; top+=rect.top+leaf.clientTop;
+        scope.push("iframe "+(selectors(leaf)[0] || "même origine"));
+        root=doc; continue;
+      }
+      break;
+    }
+    // Decorative SVG often has aria-hidden. It can still be the exact hit inside a button.
+    if (!leaf || !visible(leaf,false)) return {reason:"noElement"};
+    const target = isolated ? leaf : semantic(leaf);
+    if (target.closest(protectedSelector) || target.matches("label") && target.control) return {sensitive:true};
+    const box = el => {
+      const r=el.getBoundingClientRect();
+      return {x:r.x+left,y:r.y+top,width:r.width,height:r.height};
+    };
+    return {leaf,target,scope,isolated,box};
+  }
+  // A bounded, verified position among *element* children, never a DOM dump.
+  // This is local to one observed document. A later render can replace a node.
+  function nodePath(el) {
+    if (el.getRootNode()!==document) return;
+    const path=[];
+    let budget=8192;
+    for (let node=el; node!==document.documentElement; node=node.parentElement) {
+      if (!node.parentElement || path.length===48) return;
+      let index=1;
+      for (let s=node.previousElementSibling; s; s=s.previousElementSibling) {
+        if (--budget<=0) return;
+        index++;
+      }
+      if (node.parentElement.children[index-1]!==node) return;
+      path.push(index);
+    }
+    return path.length ? path.reverse() : undefined;
+  }
+  // An explicit row heading is a caption. Other cells, including the first
+  // ordinary data cell, are never used as labels for neighbouring targets.
+  function tableCell(el,path) {
+    const cell=el.closest("td"), row=cell?.parentElement, body=row?.parentElement;
+    if (!cell || !body?.matches("tbody") || !row.matches("tr") || cell.cellIndex<0 ||
+        row.sectionRowIndex<0 || row.cells.length>96) return;
+    const table=body.parentElement;
+    if (!table?.matches("table")) return;
+    const position={row:row.sectionRowIndex+1,column:cell.cellIndex+1};
+    if (table.tBodies.length>1 || body.querySelector(':scope > tr > [rowspan]:not([rowspan="1"])')) return;
+    for (const c of row.cells) if (c.colSpan!==1) return;
+    if (path) {
+      let depth=0;
+      for (let node=el; node!==row; node=node.parentElement) depth++;
+      position.rowPath=path.slice(0,-depth);
+    }
+    const headings=Array.from(row.cells).filter(c=>c.matches('th[scope="row"]'));
+    if (headings.length===1) position.rowLabel=titleText(headings[0]);
+    if (!position.rowLabel && visible(row)) position.rowLabel=caption(row.getAttribute("aria-label"));
+    const head=table.tHead;
+    if (!head || head.rows.length!==1) return position;
+    const labels=head.rows[0];
+    if (labels.cells.length!==row.cells.length) return position;
+    for (const c of labels.cells) if (c.rowSpan!==1 || c.colSpan!==1) return position;
+    const header=labels.cells[cell.cellIndex];
+    if (header?.matches('th:not([scope="row"]):not([scope="rowgroup"])') &&
+        !header.closest(protectedSelector) && !header.querySelector(protectedSelector)) {
+      position.header=titleText(header);
+    }
+    return position;
+  }
+  function identifiers(el,allowLabel) {
+    const out={};
+    for (const key of ["data-testid","id","data-test","data-cy","data-qa"]) {
+      const value=el.getAttribute(key);
+      if (stable(value)) out[key]=value;
+    }
+    const aria=allowLabel && caption(el.getAttribute("aria-label"),65);
+    if (aria) out["aria-label"]=aria;
+    for (const key of ["aria-labelledby","aria-describedby","aria-controls","aria-haspopup"]) {
+      if (Object.keys(out).length===6) break;
+      const value=el.getAttribute(key);
+      if (key==="aria-haspopup" ? /^(true|dialog|grid|listbox|menu|tree)$/.test(value||"") : reference(el,value))
+        out[key]=value;
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
+  function contextFor(el,label,allowLabel) {
+    const result=[], used=new Set([label]), kinds=new Set();
+    function add(kind,text) {
+      text=caption(text);
+      if (!text || used.has(text) || kinds.has(kind) || result.length===5) return;
+      used.add(text); kinds.add(kind); result.push({kind,text});
+    }
+    const heading='h1,h2,h3,h4,h5,h6,[role="heading"]';
+    function title(container,kind) {
+      if (!visible(container)) return;
+      const aria=caption(container.getAttribute("aria-label")) || labelled(container);
+      if (aria) return aria;
+      if (kind==="table") return titleText(container.caption);
+      // Do not pick a heading belonging to a nested card, form or dialog.
+      const accepted=heading+',legend,[data-slot="card-title"]';
+      let budget=16;
+      for (let item=container.firstElementChild; item && --budget>=0; item=item.nextElementSibling) {
+        if (item===el || item.contains(el)) break;
+        if (item.matches(accepted)) return titleText(item);
+        if (item.matches('header,[data-slot="card-header"]')) {
+          for (let child=item.firstElementChild; child && --budget>=0; child=child.nextElementSibling)
+            if (child.matches(accepted)) return titleText(child);
+        }
+      }
+    }
+    if (allowLabel) {
+      // Only a native button can have a label here. Other labelable fields
+      // are protected. Avoid evaluating a component's own labels getter.
+      if (el.matches("button")) {
+        const proto=el.ownerDocument.defaultView.HTMLButtonElement.prototype;
+        const labels=Object.getOwnPropertyDescriptor(proto,"labels")?.get?.call(el);
+        if (labels?.length===1 && !labels[0].contains(el)) add("label",titleText(labels[0]));
+      }
+      add("label",labelled(el));
+    }
+    let nearest, insideTable=false;
+    for (let p=el.parentElement,i=0; p && i<14 && result.length<5; p=p.parentElement,i++) {
+      if (p.matches("html,body,"+protectedSelector)) break;
+      const kind=p.matches('table,[role="grid"],[role="table"]') ? "table" :
+        p.matches('dialog,[role="dialog"],[role="alertdialog"]') ? "dialog" :
+        p.matches('form,fieldset,[role="form"]') ? "form" :
+        p.matches('article,[role="article"],.card,[data-slot="card"]') ? "card" :
+        p.matches('section,[role="region"]') ? "section" : undefined;
+      if (kind==="table") insideTable=true;
+      if (kind && !kinds.has(kind)) add(kind,title(p,kind));
+      if (!nearest && !kind && !insideTable && i<3 && p.previousElementSibling?.matches(heading))
+        nearest=p.previousElementSibling;
+    }
+    if (el.previousElementSibling?.matches(heading)) nearest=el.previousElementSibling;
+    if (nearest && !insideTable) add("heading",titleText(nearest));
+    // One immediately adjacent control in the same toolbar can disambiguate
+    // repeated actions. Do not copy adjacent values, rows or field contents.
+    if (!insideTable && el.matches(interactive) && !el.closest("form,fieldset")) {
+      for (const other of [el.previousElementSibling,el.nextElementSibling]) {
+        if (!other?.matches(interactive) || !visible(other) || other.closest(protectedSelector) ||
+            other.querySelector(protectedSelector) || other.matches("label")) continue;
+        add("neighbour",caption(other.getAttribute("aria-label")) || titleText(other));
+      }
+    }
+    return result.length ? result : undefined;
+  }
+  // Record the relationship, never the description or tooltip body.
+  function tooltip(el) {
+    const ids=safe(el.getAttribute("aria-describedby"))?.split(" ").slice(0,3) || [];
+    const linked=ids.map(id=>reference(el,id)).filter(Boolean);
+    if (linked.some(item=>item.getAttribute("role")==="tooltip")) return "role=tooltip";
+    if (el.getAttribute("title")?.trim()) return "title";
+    if (el.hasAttribute("data-tooltip")) return "data-tooltip";
+    if (linked.length) return "aria-describedby";
+  }
+  function textEvidence(el) {
+    const tip=tooltip(el), view=el.ownerDocument.defaultView;
+    let fallback;
+    // Inline text often gets clipped by its immediate block. Only attribute
+    // ancestor measurements when this is the sole, uninterrupted text branch.
+    for (let node=el,depth=0; node && depth<=2; node=node.parentElement,depth++) {
+      if (depth && (node.childElementCount!==1 || node.matches("body,html,form,table,tr") ||
+          node.childNodes.length>8 || Array.from(node.childNodes).some(n=>n.nodeType===3 && n.data.trim()))) break;
+      const css=view.getComputedStyle(node);
+      const measured={depth,clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,
+        clientHeight:node.clientHeight,scrollHeight:node.scrollHeight};
+      if (!Object.values(measured).every(n=>Number.isSafeInteger(n) && n>=0 && n<=1000000)) break;
+      for (const key of ["overflowX","overflowY","textOverflow","whiteSpace"]) {
+        const value=css[key];
+        if (/^(visible|hidden|clip|auto|scroll|ellipsis|normal|pre|nowrap|pre-wrap|pre-line|break-spaces)$/.test(value))
+          measured[key]=value;
+      }
+      const clamp=css.webkitLineClamp || css.lineClamp;
+      if (/^[1-9]\d{0,2}$/.test(clamp||"")) measured.lineClamp=clamp;
+      if (tip) measured.tooltip=tip;
+      if (!depth) fallback=measured;
+      const clipped=axis=>["clip","hidden"].includes(axis);
+      if (measured.lineClamp || measured.textOverflow==="ellipsis" ||
+          (clipped(measured.overflowX) && measured.scrollWidth>measured.clientWidth) ||
+          (clipped(measured.overflowY) && measured.scrollHeight>measured.clientHeight)) return measured;
+    }
+    return fallback || (tip ? {tooltip:tip} : undefined);
+  }
+  function typography(el) {
+    const hints=[];
+    for (let i=0; i<Math.min(el.classList.length,40) && hints.length<4; i++) {
+      const token=el.classList.item(i);
+      if (/^(?:text-(?:[2-9]?xl|xs|sm|base|lg|(?:muted-|primary-|secondary-)?foreground|primary|secondary|muted|destructive|black|white|(?:neutral|gray|zinc|slate|stone|red|blue|green)-(?:[1-9]00|50|950))|font-(?:mono|sans|serif|light|normal|medium|semibold|bold)|leading-(?:\d{1,2}|none|tight|normal|relaxed)|tabular-nums)$/.test(token)) hints.push(token);
+    }
+    return hints.length ? hints : undefined;
+  }
+  function stylesFor(el,box) {
+    const view = el.ownerDocument.defaultView;
+    const computed = view.getComputedStyle(el), css = {};
+    for (const key of ["width","height","color","backgroundColor","fontFamily","fontSize","fontWeight","lineHeight",
+      "paddingTop","paddingRight","paddingBottom","paddingLeft","borderRadius","borderWidth","borderColor",
+      "borderStyle","opacity","display","alignItems","alignSelf","justifyContent","gap","flexDirection","textAlign"]) {
+      const value = safe(computed[key],100);
+      if (value && !/url\s*\(/i.test(value)) css[key] = value;
+    }
+    const p = el.parentElement;
+    if (!p || !visible(p)) return {css};
+    const c=view.getComputedStyle(p), r=box(el);
+    const layout = {parentCssPx:box(p),display:c.display,gap:c.gap,direction:c.flexDirection};
+    if (c.display.includes("flex") || c.display.includes("grid")) {
+      function gap(sibling) {
+        if (!visible(sibling)) return;
+        const b=box(sibling);
+        if (b.y < r.y+r.height && r.y < b.y+b.height) return Math.max(b.x-r.x-r.width,r.x-b.x-b.width,0);
+        if (b.x < r.x+r.width && r.x < b.x+b.width) return Math.max(b.y-r.y-r.height,r.y-b.y-b.height,0);
+      }
+      layout.previousGapPx = gap(el.previousElementSibling);
+      layout.nextGapPx = gap(el.nextElementSibling);
+    }
+    return {css,layout};
+  }
+  // A diagnostic returns only technical states. No label, selector, style,
+  // component name, route, or other page content crosses the bridge.
+  function diagnose() {
+    const center=hit(innerWidth/2,innerHeight/2);
+    if (center.sensitive) return reply({reason:"sensitive"});
+    if (center.reason) return reply({reason:center.reason});
+    if (center.isolated) return reply({reason:"crossOrigin"});
+    const visited = new Set(), found = {vue:"unseen"};
+    const named = state=>state==="center" || state==="nearby";
+    function probe(sample,position) {
+      const {leaf,target}=sample;
+      if (!target || sample.isolated || sample.sensitive || visited.has(leaf)) return;
+      visited.add(leaf);
+      try {
+        const info=componentsFor(leaf,target);
+        const kind=info.framework;
+        if (kind && !named(found[kind]) && !["template","styles"].includes(found[kind])) {
+          if (info.components?.length || info.leafComponent) found[kind]=position;
+          else if (info.template || info.ancestorAnnotation) found[kind]="template";
+          else if (!found[kind] || found[kind]==="unseen") found[kind]="runtime";
+        }
+        if (!kind && found.vue==="unseen" && (mountOf(target) || instanceOf(leaf) || target.closest("[data-v-app]"))) found.vue="runtime";
+        if (kind!=="react" && ["unseen","runtime"].includes(found.vue) && scopedStyles(leaf,target)?.length) {
+          found.vue=position==="center" ? "styles" : "nearbyStyles";
+        }
+      } catch { /* Optional metadata can be absent or inaccessible. */ }
+    }
+    probe(center,"center");
+    // Only the explicit diagnostic tries other visible, unprotected points.
+    // These are never used as evidence for a user's marker.
+    for (const [x,y] of [[.25,.25],[.75,.25],[.25,.75],[.75,.75],[.5,.2],[.5,.8],[.15,.5],[.85,.5]]) {
+      if (named(found.react) && named(found.vue)) break;
+      probe(hit(x*innerWidth,y*innerHeight),"nearby");
+    }
+    // A small island can be outside every sample. An ID alone proves nothing.
+    if (!found.react) {
+      for (const id of ["root","__next","app"]) {
+        const el=document.getElementById(id);
+        if (!el || el.closest(protectedSelector)) continue;
+        const keys=Object.getOwnPropertyNames(el);
+        if (keys.length>128) continue;
+        for (const key of keys) {
+          if (!/^__reactContainer\$[a-z0-9]{1,32}$/.test(key)) continue;
+          const root=own(el,key);
+          if (own(root,"tag")===3 && own(own(root,"stateNode"),"containerInfo")===el) found.react="runtime";
+        }
+      }
+    }
+    if (!found.react && document.querySelector('script[src*="/_next/static/"]') &&
+        document.querySelector('next-route-announcer,#__next-route-announcer__,script#__NEXT_DATA__[type="application/json"]')) {
+      found.react="runtime";
+    }
+    const mount=document.getElementById("__nuxt");
+    if (found.vue==="unseen" && !found.react && (document.readyState==="loading" ||
+        (mount && !mount.childElementCount && !own(mount,"__vue_app__")))) found.vue="loading";
+    return reply({diagnostic:{dom:true,...found}});
+  }
+  function normalizedPath() {
+    let hide = false;
+    if (/^\/(?:Users|home|private|Volumes|var)\//i.test(location.pathname)) return "/:id";
+    return "/" + location.pathname.split("/").filter(Boolean).slice(0,12).map(s => {
+      const redacted = hide || s.length > 32 || /^(?:\d+)$|[a-f0-9]{12,}|\d{6,}|[^a-zA-Z0-9._~-]/i.test(s) ||
+        (s.length >= 16 && /\d/.test(s)) || /^(?:sk-|ghp_|github_pat_)/i.test(s) || !safe(s);
+      hide = /^(?:invite|reset|auth|token|verify|share|callback|login|password|secret|activate|access|reset-password|magic-link|session|confirm)$/i.test(s);
+      return redacted ? ":id" : s;
+    }).join("/");
+  }
+  try {
+    if (request.diagnostic===true) return diagnose();
+    const web = {origin,path:normalizedPath(),viewport};
+    if (region) {
+      if (![region.x,region.y,region.width,region.height].every(Number.isFinite) ||
+          region.x<0 || region.y<0 || region.width<=0 || region.height<=0 ||
+          region.x+region.width>1.00001 || region.y+region.height>1.00001) return reply({reason:"uncertainGeometry"});
+      const r = {x:region.x*innerWidth,y:region.y*innerHeight,width:region.width*innerWidth,height:region.height*innerHeight};
+      const found = new Set();
+      for (const fx of [0.1,0.5,0.9]) for (const fy of [0.1,0.5,0.9]) {
+        const sample = hit(r.x+fx*r.width,r.y+fy*r.height);
+        if (sample.sensitive) return reply({reason:"sensitive"});
+        if (sample.target?.matches(interactive) && !sample.isolated) {
+          const label = labelOf(sample.target).label;
+          if (label) found.add(role(sample.target)+" "+label);
+        }
+      }
+      web.regionCssPx=r; web.intersects=[...found].slice(0,5);
+      return reply({web,documentStarted:performance.timeOrigin});
+    }
+    const sample = hit(u*innerWidth,v*innerHeight);
+    if (sample.sensitive) return reply({reason:"sensitive"});
+    if (sample.reason) return reply({reason:sample.reason});
+    const {target,leaf,box,scope,isolated} = sample;
+    const ancestors = [];
+    for (let p=target.parentElement; p && ancestors.length<3 && tag(p)!=="html"; p=p.parentElement) {
+      ancestors.push(tag(p)+(stable(p.id) ? "#"+p.id : ""));
+    }
+    const dom = {tag:tag(target),role:role(target),leaf:tag(leaf),scope,ancestors,
+      rectCssPx:box(target)};
+    if (!isolated) {
+      if (!scope.length) dom.nodePath=nodePath(target);
+      dom.tableCell=tableCell(target,dom.nodePath);
+      const dataColumn=/\b(identifiant|iban|swift|bic|isin|numéro|compte|téléphone|mot de passe|token|password|account|adresse|e-?mail|courriel)\b/i;
+      const allowLabel=!target.closest('[aria-hidden="true"]') &&
+        (target.matches(interactive) || !dataColumn.test(dom.tableCell?.header||""));
+      Object.assign(dom,locate(target,allowLabel));
+      if (allowLabel) Object.assign(dom,labelOf(target));
+      dom.identifiers=identifiers(target,allowLabel);
+      dom.context=contextFor(target,dom.label,allowLabel);
+      dom.evidence=textEvidence(target);
+      if (target.hasAttribute("disabled") || target.getAttribute("aria-disabled")==="true") dom.disabled=true;
+      if (target.getAttribute("aria-selected")==="true") dom.selected=true;
+      Object.assign(web,stylesFor(target,box));
+      dom.textClasses=typography(target);
+      try { Object.assign(web,componentsFor(leaf,target)); } catch { /* Renderer internals are optional. */ }
+      if (web.framework!=="react" && !web.components?.length && !web.usage) {
+        try { web.vueStyles=scopedStyles(leaf,target); } catch { /* Optional, independent of the DOM hit. */ }
+      }
+    } else Object.assign(dom,locate(target,false));
+    web.dom = dom;
+    return reply({web,documentStarted:performance.timeOrigin,reason:isolated?"crossOrigin":undefined});
+  } catch { return reply({reason:"invalidResponse"}); }
+})

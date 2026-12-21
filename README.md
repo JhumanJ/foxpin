@@ -1,0 +1,60 @@
+<p align="center">
+  <a href="https://getfoxpin.com/"><img src="Resources/Brand/icone.png" width="100" alt="Foxpin website"></a>
+</p>
+<h1 align="center">Foxpin</h1>
+<p align="center"><strong>Point at your screen. Say what should change. Paste it into your coding agent.</strong></p>
+<p align="center">
+  <a href="https://getfoxpin.com/">Website</a> ·
+  <a href="docs/example.md">Example prompt</a> ·
+  <a href="#build-from-source">Build for Mac</a> ·
+  <a href="docs/guide.fr.md">Guide en français</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+Foxpin is a native Mac app that links your words to the buttons, menus and regions you point at. One recording can span a web app, a reference site and Finder.
+
+> Move this button [#1] down to the empty space. [#2] Match the style of this one. [#3] On hover, show a tooltip like this. [#4]
+
+<p align="center">
+  <a href="docs/example.md"><img src="docs/screens/history-en.png" width="800" alt="Foxpin history showing four markers for the Publish button, a destination area, a reference button and Finder’s Share control"></a>
+</p>
+
+In this [example prompt](docs/example.md), **#1** points to the Publish button in `PublishActions.vue:42`. **#2** gives its new position. The other two markers show which style and tooltip to borrow.
+
+## Make your first recording
+
+1. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> and describe a change.
+2. Hold <kbd>Option</kbd> and click an element or drag over an area. Release it to interact normally.
+3. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> again, then paste with <kbd>⌘</kbd> <kbd>V</kbd> in Codex, Claude Code or any chat.
+
+You can also mark elements without a microphone. On sites you allow in Chrome, Foxpin can include selectors, computed styles and React or Vue source locations when the page exposes them.
+
+<details>
+<summary>See the setup screen and permissions</summary>
+
+<p align="center"><img src="docs/screens/welcome-en.png" width="680" alt="Foxpin welcome screen with the three default shortcuts and installation options"></p>
+
+Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, enable Automation and JavaScript from Apple Events, then choose which sites Foxpin may inspect.
+
+</details>
+
+## Build from source
+
+Use an Apple silicon Mac running macOS 14 or later, full Xcode with Swift 6.2 or newer, and Python 3.
+
+```sh
+git clone https://github.com/JhumanJ/foxpin.git
+cd foxpin
+scripts/build-app.sh
+open build/Foxpin.app
+```
+
+## What stays on your Mac
+
+Foxpin puts only text on the clipboard. Screenshots and the activity timeline stay in local history. Navigation logging is on by default during recordings. You can turn it off in **Settings → Pointing**.
+
+Use Parakeet for on-device dictation, or choose OpenAI to send audio and transcription settings using your own key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
+
+Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker, open its saved crop or check the timeline.
+
+[MIT license](LICENSE) · [Credits](NOTICE.md) · [Report a security issue](SECURITY.md)

@@ -1,0 +1,139 @@
+# Foxpin à l’écran
+
+Ces vues proviennent des composants SwiftUI de l’app compilée. Le contrôle utilise une fenêtre AppKit avec des données de démonstration et des états d’autorisation simulés. Il ne capture ni document personnel ni boîte de dialogue macOS. Les boutons de fenêtre fournis par le système restent hors de l’image.
+
+## Installer et retrouver Foxpin
+
+L’écran d’accueil montre l’icône choisie et les trois gestes usuels. **Installer Foxpin** copie l’app dans le dossier Applications de votre compte. Quand la copie est prête, la fenêtre revient au premier plan. Rouvrir la même image disque redirige vers l’app déjà installée si les signatures et le contenu concordent. Pour un essai à l’emplacement actuel, choisissez **Continuer sans installer**.
+
+Après fermeture de la fenêtre, cliquez sur le renard du Dock pour retrouver la rubrique en cours. Un clic droit donne accès à l’historique, aux réglages et à la copie ouverte dans le Finder. **⌘0** ramène à l’accueil. Si vous avez quitté l’app, ouvrez Foxpin dans Spotlight avec **⌘Espace**.
+
+<img src="screens/sparkles.png" width="820" alt="Accueil de Foxpin avec le bouton Installer Foxpin et les raccourcis pour parler, pointer et coller">
+
+## Activer le pointage avant la dictée
+
+Cliquez sur **Autoriser le pointage**. La ligne illustrée montre l’interrupteur à activer dans **Réglages Système › Accessibilité**. Si vous souhaitez uniquement dicter, choisissez **Continuer sans le pointage**.
+
+<img src="screens/onboarding.png" width="820" alt="Guide de mise en route et autorisations indépendantes">
+
+**Ouvrir Accessibilité** affiche le bon panneau de macOS. Une petite fenêtre de Foxpin se place à côté de Réglages Système. Si Foxpin manque, glissez le renard de cette fenêtre dans la liste. Activez ensuite l’interrupteur. Le fichier transmis est l’application ouverte.
+
+<img src="screens/drag-ax.png" width="276" alt="Guide flottant Accessibilité avec le renard à faire glisser">
+<img src="screens/drag-capture.png" width="276" alt="Guide flottant de capture d’écran et flèche vers la liste">
+
+Le guide se resserre quand l’espace manque. La flèche reste fixe avec **Réduire les animations**. **Plus tard** ferme le guide. Quand macOS confirme le droit, la coche verte apparaît et **Revenir à Foxpin** rouvre la configuration.
+
+<img src="screens/drag-compact.png" width="198" alt="Guide compact en apparence sombre">
+<img src="screens/drag-success.png" width="276" alt="Capture d’écran autorisée et bouton Revenir à Foxpin">
+
+<img src="screens/access-help.png" width="820" alt="Pointage en attente avec accès au panneau Accessibilité">
+
+<details>
+<summary>Foxpin manque dans la liste ou le droit semble déjà accordé</summary>
+
+Si l’interrupteur est bleu et que l’accès reste refusé, cliquez sur **Déjà activé mais ça ne marche pas ?**. Retirez uniquement l’ancienne entrée Foxpin avec **−**, déposez le renard dans la liste et activez son interrupteur. Si macOS demande de quitter l’app, choisissez **Quitter et rouvrir**. Foxpin vérifie le droit au prochain lancement.
+
+<img src="screens/drag-repair.png" width="276" alt="Remplacer l’ancienne entrée Foxpin sans modifier les autres applications">
+
+Sans glisser-déposer, ouvrez **Ajouter Foxpin avec le bouton +**. Le chemin de la copie en cours et l’accès au Finder sont disponibles dans cette aide.
+
+<img src="screens/access-missing.png" width="820" alt="Ajouter l’application absente de la liste des autorisations">
+
+<img src="screens/access-recovery.png" width="820" alt="Retrouver la copie autorisée lorsque l’interrupteur semble déjà activé">
+
+<img src="screens/capture-restart.png" width="820" alt="Rouvrir Foxpin lorsque macOS le demande pour la capture d’écran">
+
+</details>
+
+## Avec ou sans micro
+
+Cliquez sur **Autoriser le micro** pour enregistrer la voix. **Annoter sans micro** permet de faire un essai sans clé ni téléchargement.
+
+<img src="screens/microphone-setup.png" width="820" alt="Étape du micro après validation du pointage">
+
+Lorsque l’accessibilité est autorisée, **Annoter sans micro** fonctionne même si le micro a été refusé. Attendez l’indication de pointage sur la pastille avant de viser un bouton. L’app vérifie l’interception au début de chaque prise.
+
+<img src="screens/silent.png" width="820" alt="L’accessibilité est autorisée et le bouton Annoter sans micro est accessible malgré le refus du micro">
+
+## Choisir un moteur
+
+Choisissez **OpenAI** pour utiliser votre clé ou **Parakeet sur ce Mac** pour transcrire localement. La dernière étape du guide permet de configurer le moteur sur place. L’accueil indique ensuite le moteur actif. Vous pouvez en changer dans **Réglages › Voix**.
+
+<img src="screens/engine-setup.png" width="820" alt="Configurer une clé OpenAI dans le guide de démarrage">
+
+<img src="screens/engine-local.png" width="820" alt="Préparer le moteur local sur le Mac">
+
+<img src="screens/waveform.png" width="820" alt="Réglages de la voix, choix du moteur, langue et micro">
+
+Pour Parakeet, Foxpin affiche le pourcentage du téléchargement, puis indique quand le Mac prépare le modèle. Le guide affiche l’état prêt une fois le chargement vérifié.
+
+<img src="screens/preparing.png" width="820" alt="Préparation du modèle de transcription local dans les réglages de la voix">
+
+<img src="screens/ready-dark.png" width="820" alt="Accueil en apparence sombre lorsque les accès pour la voix et le pointage sont disponibles">
+
+## Langues et confidentialité
+
+**Réglages › Voix** distingue la langue des menus, la langue parlée et celle des indications pour l’agent. Dans **Réglages › Confidentialité**, la désactivation de la sauvegarde audio masque son délai et laisse accessible celui de l’historique.
+
+Les deux blocs sont réunis ci-dessous pour vérifier les durées et les langues sur une configuration de démonstration. La transcription est en allemand et les indications pour l’agent en anglais.
+
+<img src="screens/settings-fr.png" width="650" alt="Choix indépendants des trois langues et des délais audio et historique">
+
+## Annoter Foxpin
+
+Lancez une prise et utilisez le même geste dans la fenêtre courante, le guide des autorisations ou un menu ouvert. La pastille reste utilisable. Les contours colorés appartiennent à l’outil de pointage et ne deviennent jamais la cible d’un repère. Pour viser une autre application, passez dans sa fenêtre normalement.
+
+## Pointage et navigation
+
+Dans **Réglages › Pointage**, la navigation locale peut être activée ou désactivée entre deux prises. Les clics ordinaires, défilements et changements d’app restent consultables avec **Copier la commande timeline** dans l’historique. La dictée et les repères volontaires restent les seuls éléments décrits dans le texte copié.
+
+<img src="screens/shortcuts.png" width="820" alt="Choix du geste de pointage, de la navigation locale et des raccourcis">
+
+## Vérifier une page Chrome
+
+Dans **Réglages › Chrome**, le diagnostic affiche seulement les contrôles réalisés et propose la prochaine action utile. L’accès à un site inclut le protocole et le port.
+
+<img src="screens/chrome-origin.png" width="820" alt="Autoriser le site affiché pour la prise ou de façon permanente">
+
+Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du site à côté de son adresse. Les vignettes enregistrées sont disponibles hors ligne. Une initiale colorée remplace les images indisponibles. **Retirer** révoque l’autorisation et efface l’icône.
+
+<img src="screens/site-icons.png" width="650" alt="Autorisations de sites avec vignette locale, initiale et bouton Retirer">
+
+**Fichiers Vue détectés** indique que les styles de la page ont pu être reliés à des fichiers Vue. Le lien précis avec la cible est déterminé à chaque geste. Un fichier de style seul ne donne pas la ligne d’appel du composant.
+
+<img src="screens/chrome-vue.png" width="820" alt="Élément du centre identifié, fichiers Vue retrouvés à partir des styles">
+
+<details>
+<summary>Autres résultats du diagnostic</summary>
+
+<img src="screens/chrome-window.png" width="820" alt="Aide lorsqu’aucune fenêtre Chrome ne peut être vérifiée">
+
+<img src="screens/chrome-runtime.png" width="820" alt="Framework présent, noms de composants indisponibles">
+
+<img src="screens/chrome-mixed.png" width="820" alt="Composants Vue et React détectés dans la même fenêtre">
+
+</details>
+
+## Reconnaître la prise en cours
+
+L’icône du menu s’adapte à l’apparence de macOS. Ouvrez ce menu pour commencer, terminer, retrouver l’historique ou revoir les accès.
+
+<img src="screens/menu.png" width="312" alt="Icône orange de Foxpin et symbole monochrome de la barre des menus sur fonds clair et sombre">
+
+Pendant la prise, la pastille affiche le temps, le nombre de repères et la cible du dernier geste. La flèche retire le dernier repère. Le carré termine la prise. Dans cet exemple d’affichage, le quatrième geste désigne le bouton Publier.
+
+<img src="screens/pill.png" width="452" alt="Pastille en cours de dictée avec quatre repères et une cible Vue">
+
+Lorsque le pointage est suspendu, **vos clics atteignent l’application**. La voix peut continuer. Revenez dans **Réglages › Accès** pour vérifier l’accessibilité.
+
+<img src="screens/warning.png" width="452" alt="Pastille signalant que le pointage est suspendu">
+
+## Revoir les repères
+
+Chaque repère conserve son heure et sa précision dans l’historique. La recopie d’un nouvel export ne répète aucune heure. Les commandes de consultation sont accessibles en dépliant une cible. **Texte à coller** affiche ce que recevra l’agent. La dictée ouvre le texte. Sans voix, les repères apparaissent en premier. **Recopier** conserve exactement le texte enregistré, y compris pour les anciennes prises.
+
+<img src="screens/clock.arrow.circlepath.png" width="820" alt="Historique avec quatre repères et le bouton Recopier">
+
+## Reproduire les captures
+
+La commande `scripts/test-ui.sh` régénère les rendus courants dans `build/checks`. Le test vérifie la fenêtre standard et la largeur minimale de 900 points, les apparences claire et sombre, le refus du micro, le pointage sans micro, l’accès restreint, la reprise d’une transcription interrompue, la pastille et le symbole du menu. Les boutons sont actionnés dans la fenêtre de test uniquement lorsque le processus peut utiliser l’accessibilité.

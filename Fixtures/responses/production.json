@@ -1,0 +1,95 @@
+{
+  "documentStarted" : 1700000000000,
+  "nonce" : "77777777-7777-4777-8777-777777777777",
+  "version" : 1,
+  "web" : {
+    "components" : [
+      {
+        "name" : "FormEditor",
+        "ownerCandidate" : false,
+        "via" : "parent"
+      },
+      {
+        "name" : "PublishActions",
+        "ownerCandidate" : true,
+        "via" : "vnode.ctx"
+      },
+      {
+        "name" : "BaseButton",
+        "ownerCandidate" : false,
+        "via" : "vnode.el"
+      }
+    ],
+    "css" : {
+      "alignItems" : "center",
+      "alignSelf" : "auto",
+      "backgroundColor" : "rgb(169, 36, 8)",
+      "borderColor" : "rgb(255, 255, 255)",
+      "borderRadius" : "10px",
+      "borderStyle" : "none",
+      "borderWidth" : "0px",
+      "color" : "rgb(255, 255, 255)",
+      "display" : "flex",
+      "flexDirection" : "row",
+      "fontFamily" : "-apple-system, sans-serif",
+      "fontSize" : "15px",
+      "fontWeight" : "600",
+      "gap" : "8px",
+      "height" : "44px",
+      "justifyContent" : "normal",
+      "lineHeight" : "normal",
+      "opacity" : "1",
+      "paddingBottom" : "0px",
+      "paddingLeft" : "16px",
+      "paddingRight" : "16px",
+      "paddingTop" : "0px",
+      "textAlign" : "center",
+      "width" : "114.5px"
+    },
+    "dom" : {
+      "ancestors" : [
+        "section#actions",
+        "main",
+        "div#app"
+      ],
+      "label" : "Publier",
+      "labelSource" : "aria-label",
+      "leaf" : "path",
+      "rectCssPx" : {
+        "height" : 44,
+        "width" : 114.5,
+        "x" : 177,
+        "y" : 207.1875
+      },
+      "role" : "button",
+      "scope" : [
+
+      ],
+      "selector" : "[data-testid=\"publish\"]",
+      "tag" : "button",
+      "unique" : true
+    },
+    "layout" : {
+      "direction" : "row",
+      "display" : "flex",
+      "gap" : "14px",
+      "nextGapPx" : 14,
+      "parentCssPx" : {
+        "height" : 44,
+        "width" : 796,
+        "x" : 177,
+        "y" : 207.1875
+      }
+    },
+    "origin" : "http://localhost:3000",
+    "path" : "/forms/:id/edit",
+    "viewport" : {
+      "devicePixelRatio" : 2,
+      "height" : 960,
+      "scale" : 1,
+      "scrollX" : 0,
+      "scrollY" : 0,
+      "width" : 1150
+    }
+  }
+}

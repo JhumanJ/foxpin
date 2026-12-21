@@ -1,0 +1,180 @@
+import FoxpinCore
+
+extension ChromeReport {
+    package var hasResult: Bool { automation != .untested || reason != nil }
+
+    package var detected: [WebFramework] {
+        WebFramework.allCases.filter { evidence(for: $0)?.identified == true }
+    }
+    package func evidence(for framework: WebFramework) -> Detection? {
+        framework == .react ? react : vue
+    }
+
+    /// Show the first actionable cause. A skipped probe is not a failed probe.
+    package var guidance: (title: String, detail: String) {
+        if let reason {
+            switch reason {
+            case .noWindow:
+                return (
+                    localizedText("Aucune fenêtre Chrome trouvée"),
+                    localizedText("Ouvrez une page web dans une fenêtre Chrome, puis vérifiez à nouveau.")
+                )
+            case .privateWindow, .unknownPrivacy:
+                return (
+                    localizedText("Utilisez une fenêtre normale"),
+                    localizedText("Foxpin n’inspecte pas les fenêtres privées ni celles dont le mode est inconnu.")
+                )
+            case .targetChanged, .ambiguousWindow, .uncertainGeometry:
+                return (
+                    localizedText("Fenêtre ou onglet à confirmer"),
+                    localizedText(
+                        "Placez la page à tester au premier plan dans Chrome. Revenez dans Foxpin et vérifiez à nouveau."
+                    )
+                )
+            case .excluded:
+                return (
+                    localizedText("Cette page est exclue"),
+                    localizedText(
+                        "Utilisez une page HTTP ou HTTPS autorisable. Les pages internes, fichiers et sites exclus sont ignorés."
+                    )
+                )
+            case .originDenied:
+                return (
+                    localizedText("Autorisez ce site pour continuer"),
+                    localizedText("Le navigateur est connecté. Choisissez la durée d’accès pour vérifier la page.")
+                )
+            case .jsDisabled:
+                return (
+                    localizedText("Activez JavaScript dans Chrome"),
+                    localizedText("Suivez les indications ci-dessous, puis vérifiez à nouveau.")
+                )
+            case .busy, .timeout:
+                return (
+                    localizedText("Chrome n’a pas répondu à temps"),
+                    localizedText("Attendez que la page soit chargée, puis vérifiez à nouveau.")
+                )
+            case .crossOrigin:
+                return (
+                    localizedText("Contenu intégré à un autre site"),
+                    localizedText(
+                        "Le centre de la page affiche un cadre isolé. Pointez un élément en dehors du cadre pendant une prise."
+                    )
+                )
+            case .sensitive:
+                return (
+                    localizedText("Zone protégée"),
+                    localizedText("Le centre de la page contient un champ sensible. Essayez sur une autre page.")
+                )
+            case .noMetadata: break
+            default: return (reason.message, localizedText("Vérifiez que la page est disponible, puis réessayez."))
+            }
+        }
+        switch automation {
+        case .untested:
+            return (
+                localizedText("Testez une page ouverte dans Chrome"),
+                localizedText("Foxpin vérifie l’accès au site avant de lire l’élément au centre de la page.")
+            )
+        case .notRunning:
+            return (
+                localizedText("Ouvrez Google Chrome"),
+                localizedText("Affichez la page à tester puis lancez le diagnostic.")
+            )
+        case .denied:
+            return (
+                localizedText("Autorisez le contrôle de Chrome"),
+                localizedText("Dans Automatisation, dépliez Foxpin puis activez Google Chrome.")
+            )
+        case .consentRequired:
+            return (
+                localizedText("Autorisation nécessaire"),
+                localizedText("Lancez le diagnostic pour demander à macOS l’accès à Chrome.")
+            )
+        case .unavailable:
+            return (
+                localizedText("Chrome indisponible"),
+                localizedText("Vérifiez que Google Chrome est ouvert et réessayez.")
+            )
+        case .authorized:
+            if dom == true {
+                if detected.count > 1 {
+                    return (
+                        localizedText("React et Vue détectés"),
+                        localizedText("Chaque repère conserve uniquement les composants associés à l’élément pointé.")
+                    )
+                }
+                let framework = detected.first ?? .vue
+                let name = framework.title
+                switch evidence(for: framework) {
+                case .center:
+                    return (
+                        localizedText("Chrome et %@ sont prêts", name),
+                        localizedText(
+                            "Foxpin a trouvé des composants au centre. Pendant une prise, chaque repère vérifie sa propre cible."
+                        )
+                    )
+                case .nearby:
+                    return (
+                        localizedText("Chrome et %@ sont prêts", name),
+                        localizedText(
+                            "Un composant a été trouvé ailleurs dans la fenêtre. Pointez l’élément voulu pendant une prise."
+                        )
+                    )
+                case .styles:
+                    return (
+                        localizedText("Fichiers Vue détectés"),
+                        localizedText(
+                            "Les styles de l’élément central ou de ses parents indiquent des fichiers .vue. Chaque repère précise le lien trouvé."
+                        )
+                    )
+                case .nearbyStyles:
+                    return (
+                        localizedText("Fichiers Vue détectés"),
+                        localizedText(
+                            "Des styles liés à des fichiers .vue sont visibles ailleurs dans la fenêtre. Pointez directement l’élément à commenter."
+                        )
+                    )
+                case .runtime:
+                    return (
+                        localizedText("%@ détecté", name),
+                        localizedText(
+                            "Les éléments testés n’exposent aucun nom de composant. Essayez de pointer un bouton dans la version de développement."
+                        )
+                    )
+                case .template:
+                    return (
+                        localizedText("Fichier %@ détecté", name),
+                        localizedText(
+                            "Un fichier source est indiqué sur l’élément ou un parent. Chaque repère précise le lien trouvé."
+                        )
+                    )
+                case .loading:
+                    return (
+                        localizedText("La page se charge encore"),
+                        localizedText("Attendez que le contenu apparaisse dans Chrome, puis vérifiez à nouveau.")
+                    )
+                case .unseen, nil:
+                    return (
+                        localizedText("Chrome est prêt"),
+                        localizedText(
+                            "Aucun composant React ou Vue repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles."
+                        )
+                    )
+                }
+            }
+            return (
+                localizedText("Aucun élément identifié"),
+                localizedText("Ouvrez une page web chargée avec du contenu au centre, puis vérifiez à nouveau.")
+            )
+        }
+    }
+}
+
+extension ChromeReport.Detection {
+    fileprivate var identified: Bool {
+        switch self {
+        case .center, .nearby, .styles, .nearbyStyles, .runtime, .template: true
+        case .unseen, .loading: false
+        }
+    }
+}
