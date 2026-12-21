@@ -39,19 +39,26 @@ struct GuideView: View {
 private struct ContextShortcuts: View {
     @ObservedObject var studio: Studio
     var body: some View {
-        HStack(spacing: 12) {
-            shortcut(
-                .capture, title: localizedText("Capture d’écran"), symbol: "rectangle.dashed",
-                label: localizedText("Configurer les captures d’écran"),
-                ready: studio.screenAccess && studio.preferences.imageMode != .off)
-            shortcut(
-                .chrome, title: "Google Chrome", symbol: "globe", label: localizedText("Configurer Chrome"),
-                ready: studio.preferences.chrome && studio.report.dom == true)
-        }.frame(maxWidth: 514).disabled(studio.phase.busy || studio.requestingMic || studio.diagnosing)
+        let capture = !studio.screenAccess || studio.preferences.imageMode == .off
+        let chrome = !studio.preferences.chromeSetupComplete
+        if capture || chrome {
+            HStack(spacing: 12) {
+                if capture {
+                    shortcut(
+                        .capture, title: localizedText("Capture d’écran"), symbol: "rectangle.dashed",
+                        label: localizedText("Configurer les captures d’écran"))
+                }
+                if chrome {
+                    shortcut(
+                        .chrome, title: "Google Chrome", symbol: "globe", label: localizedText("Configurer Chrome"))
+                }
+            }.frame(maxWidth: capture && chrome ? 514 : 251)
+                .disabled(studio.phase.busy || studio.requestingMic || studio.diagnosing)
+        }
     }
 
     private func shortcut(
-        _ step: Preferences.ContextStep, title: String, symbol: String, label: String, ready: Bool
+        _ step: Preferences.ContextStep, title: String, symbol: String, label: String
     ) -> some View {
         Button {
             studio.revisitContext(step)
@@ -61,15 +68,10 @@ private struct ContextShortcuts: View {
                     .frame(width: 26)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.system(size: 13, weight: .semibold))
-                    if ready {
-                        Readiness(
-                            step == .capture ? localizedText("Autorisée") : localizedText("Chrome est prêt"), true)
-                    } else {
-                        Text(
-                            step == .chrome && studio.preferences.chrome
-                                ? localizedText("Vérifier la configuration") : localizedText("Configurer")
-                        ).font(.system(size: 12)).foregroundStyle(Color.rust)
-                    }
+                    Text(
+                        step == .chrome && studio.preferences.chrome
+                            ? localizedText("Vérifier la configuration") : localizedText("Configurer")
+                    ).font(.system(size: 12)).foregroundStyle(Color.rust)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.muted)

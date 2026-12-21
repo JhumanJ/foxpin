@@ -92,6 +92,56 @@ struct PreferencesTests {
         #expect(resumed == original)
     }
 
+    @Test func chromeHomeShortcutRemembersSetupUntilIntegrationIsTurnedOff() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        var settings = Preferences()
+        settings.hasSeenGuide = true
+        settings.chrome = true
+        try settings.save(root: home)
+        #expect(try !Preferences.load(root: home).chromeSetupComplete)
+
+        settings.chromeSetupComplete = true
+        try settings.save(root: home)
+        var reopened = try Preferences.load(root: home)
+        #expect(reopened.chromeSetupComplete && reopened.origins.isEmpty)
+        reopened.chrome = false
+        #expect(!reopened.chromeSetupComplete)
+        reopened.chrome = true
+        try reopened.save(root: home)
+        #expect(try !Preferences.load(root: home).chromeSetupComplete)
+    }
+
+    @Test func legacyChromeShortcutDoesNotRepeatFinishedSetupOrSkipPendingSteps() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let file = home.appendingPathComponent("preferences.json")
+        var legacy = Preferences()
+        legacy.chrome = true
+        legacy.localSites = false
+        legacy.hasSeenGuide = true
+        func migrate(_ settings: Preferences) throws -> Preferences {
+            var json = try #require(
+                JSONSerialization.jsonObject(with: Coding.encoder.encode(settings)) as? [String: Any])
+            json.removeValue(forKey: "didCompleteChromeSetup")
+            let original = try JSONSerialization.data(withJSONObject: json)
+            try original.write(to: file)
+            let loaded = try Preferences.load(root: home)
+            #expect(try Data(contentsOf: file) == original)
+            #expect(!loaded.localSites && loaded.origins.isEmpty)
+            return loaded
+        }
+        #expect(try migrate(legacy).chromeSetupComplete)
+        legacy.resumeAccess = "Automation"
+        #expect(try !migrate(legacy).chromeSetupComplete)
+        legacy.resumeAccess = nil
+        legacy.contextStep = .chrome
+        #expect(try !migrate(legacy).chromeSetupComplete)
+        legacy.contextStep = nil
+        legacy.hasSeenGuide = false
+        #expect(try !migrate(legacy).chromeSetupComplete)
+    }
+
     @Test func resumingOnePermissionDoesNotRestartCompletedGuide() {
         for request in ["ScreenCapture", "Automation"] {
             var old = Preferences()

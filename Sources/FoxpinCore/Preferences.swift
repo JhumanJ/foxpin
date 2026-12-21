@@ -19,7 +19,17 @@ package struct Preferences: Codable, Equatable, Sendable {
     package var keepAudio = true
     package var audioRetention = 1
     package var retention = 7
-    package var chrome = false
+    package var chrome = false {
+        didSet {
+            if oldValue != chrome { chromeSetupComplete = false }
+        }
+    }
+    // Home shortcut visibility only. Never use this as a permission or a live diagnostic.
+    private var didCompleteChromeSetup: Bool?
+    package var chromeSetupComplete: Bool {
+        get { chrome && didCompleteChromeSetup == true }
+        set { didCompleteChromeSetup = chrome ? newValue : nil }
+    }
     package var localSites = true
     package var strict = false
     package var origins: [String] = []
@@ -66,11 +76,17 @@ package struct Preferences: Codable, Equatable, Sendable {
                 object["audioRetention"] = object["audioRetention"] ?? 1
             }
             guard let migrated = try? JSONSerialization.data(withJSONObject: object),
-                let settings = try? JSONDecoder().decode(Self.self, from: migrated),
+                var settings = try? JSONDecoder().decode(Self.self, from: migrated),
                 [1, 3, 7].contains(settings.audioRetention),
                 settings.engine != .none, ["Z", "U", "B"].contains(settings.undoKey),
                 [1, 7, 14, 30, 90].contains(settings.retention)
             else { throw ArchiveError.invalid }
+            // Older versions kept the result in memory. Don't ask users with
+            // Chrome already enabled and onboarding finished to repeat setup.
+            if settings.chrome && settings.didCompleteChromeSetup == nil {
+                settings.chromeSetupComplete =
+                    settings.hasSeenGuide && settings.contextStep == nil && settings.resumeAccess != "Automation"
+            }
             return settings
         }
         do { return try read(root) } catch ArchiveError.missing {
@@ -86,6 +102,7 @@ package struct Preferences: Codable, Equatable, Sendable {
             }
             // The new bundle ID requires its own setup, TCC grants and Keychain item.
             settings.hasSeenGuide = false
+            settings.chromeSetupComplete = false
             settings.resumeAccess = nil
             settings.contextStep = nil
             settings.resumeInGuide = nil

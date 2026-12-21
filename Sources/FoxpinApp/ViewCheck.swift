@@ -831,6 +831,19 @@
         }
 
         static func checkContextGuide(_ studio: Studio, host: NSView, folder: URL) async throws {
+            func checkCards(_ view: NSView, _ name: String, capture: Bool, chrome: Bool) async throws {
+                try await render(view, to: folder.appendingPathComponent("\(name).png"))
+                guard Permissions.accessibility else { return }
+                let actions = buttons(view)
+                guard actions["Réglages"] != nil,
+                    (actions["Configurer les captures d’écran"] != nil) == capture,
+                    (actions["Configurer Chrome"] != nil) == chrome
+                else {
+                    print("Raccourcis d’accueil", name, actions.keys)
+                    throw ArchiveError.invalid
+                }
+            }
+
             func action(_ label: String) async throws {
                 if Permissions.accessibility {
                     let controls = buttons(host)
@@ -891,16 +904,21 @@
             studio.report.origin = "https://example.org"
             studio.report.allowed = false
             try await render(host, to: folder.appendingPathComponent("setup-chrome-site.png"))
-            studio.report = ChromeReport(reason: .jsDisabled)
-            studio.report.automation = .authorized
-            studio.report.javaScript = false
+            var disabled = ChromeReport(reason: .jsDisabled)
+            disabled.automation = .authorized
+            disabled.javaScript = false
+            studio.applyChromeReport(disabled)
             try await render(host, to: folder.appendingPathComponent("setup-chrome-js.png"))
             try await action("Plus tard")
             guard studio.preferences.contextStep == nil, !studio.diagnosing, studio.preferences.chrome else {
                 throw ArchiveError.invalid
             }
+            let completed = studio.preferences
+            guard !completed.chromeSetupComplete else { throw ArchiveError.invalid }
+            try await checkCards(host, "setup-chrome-only", capture: false, chrome: true)
             studio.preferences.contextStep = .chrome
-            studio.report = styleDiagnostic
+            studio.applyChromeReport(styleDiagnostic)
+            guard studio.preferences.chromeSetupComplete else { throw ArchiveError.invalid }
             try await render(host, to: folder.appendingPathComponent("setup-chrome-styles.png"))
             if Permissions.accessibility {
                 let actions = buttons(host)
@@ -916,12 +934,34 @@
             guard studio.preferences.contextStep == nil, studio.preferences.chrome, !studio.diagnosing,
                 studio.preferences.origins == original.origins
             else { throw ArchiveError.invalid }
+            // A partial Vue result is enough. A new app instance has no in-memory report.
+            studio.flush()
+            let reopened = Studio(root: studio.archive.root)
+            reopened.fixedPreviewPermissions = true
+            reopened.useCurrentCopy = true
+            reopened.access = true
+            reopened.screenAccess = true
+            reopened.micAccess = .authorized
+            reopened.hasKey = true
+            reopened.modelState = .installed
+            reopened.openGuide()
+            guard reopened.voiceReady, reopened.preferences.chromeSetupComplete,
+                reopened.contextStep == nil, !reopened.report.hasResult, !reopened.diagnosing
+            else { throw ArchiveError.invalid }
+            let window = WorkspaceWindow.make(studio: reopened, origin: NSPoint(x: -30000, y: -30000))
+            window.appearance = NSAppearance(named: .aqua)
+            guard let home = window.contentView else { throw ArchiveError.invalid }
+            try await checkCards(home, "setup-configured", capture: false, chrome: false)
+            window.close()
+            studio.screenAccess = false
+            try await checkCards(host, "setup-capture-only", capture: true, chrome: false)
+
+            // A skipped Chrome test and missing screen access leave both shortcuts available.
+            studio.preferences = completed
             studio.report = ChromeReport()
-            let completed = studio.preferences
-            // Existing installation, Chrome enabled without a diagnostic and screen already granted.
             studio.openGuide()
             guard studio.contextStep == nil, !studio.diagnosing else { throw ArchiveError.invalid }
-            try await render(host, to: folder.appendingPathComponent("setup-revisit.png"))
+            try await checkCards(host, "setup-revisit", capture: true, chrome: true)
             if Permissions.accessibility {
                 try await action("Configurer Chrome")
             } else {
@@ -938,6 +978,7 @@
             } else {
                 studio.revisitContext(.capture)
             }
+            studio.screenAccess = true
             try await render(host, to: folder.appendingPathComponent("setup-screen-existing.png"))
             guard studio.contextStep == .capture, studio.waitingFor == nil else { throw ArchiveError.invalid }
             if Permissions.accessibility { try await action("Continuer") } else { studio.advanceContext(.capture) }

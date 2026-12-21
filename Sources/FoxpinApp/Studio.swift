@@ -439,15 +439,22 @@ import FoxpinMac
         Task {
             let outcome = await ChromeProvider.shared.diagnose(
                 policy: policy, consent: consent, expectedOrigin: expectedOrigin)
-            guard preferences.chrome else {
-                diagnosing = false
-                return
-            }
-            report = outcome
-            if waitingFor == .automation && outcome.automation != .denied { finishAccessStep() }
-            diagnosing = false
-            pendingOrigin = outcome.allowed == false ? outcome.origin : nil
+            applyChromeReport(outcome)
         }
+    }
+
+    func applyChromeReport(_ outcome: ChromeReport) {
+        defer { diagnosing = false }
+        guard preferences.chrome else { return }
+        report = outcome
+        // A closed window or a different site's consent prompt doesn't undo setup.
+        if outcome.automation == .denied || outcome.javaScript == false || outcome.reason == .permissionDenied {
+            preferences.chromeSetupComplete = false
+        } else if outcome.dom == true {
+            preferences.chromeSetupComplete = true
+        }
+        if waitingFor == .automation && outcome.automation != .denied { finishAccessStep() }
+        pendingOrigin = outcome.allowed == false ? outcome.origin : nil
     }
     func authorize(_ origin: String, always: Bool) {
         guard Privacy.origin(origin) == origin else { return }

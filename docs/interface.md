@@ -55,9 +55,13 @@ Le second propose de tester l’onglet actif de Chrome. Les sites locaux sont un
 
 <img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome et choix des sites locaux">
 
-Après la configuration, les raccourcis **Capture d’écran** et **Google Chrome** de l’accueil rouvrent chaque étape séparément. Activer Chrome dans Foxpin ne garantit pas que JavaScript est disponible. **Vérifier la configuration** permet de retrouver le schéma et de lancer le diagnostic.
+L’accueil permet de reprendre les étapes passées avec **Plus tard**. Le raccourci **Capture d’écran** disparaît quand les captures sont activées et autorisées. **Google Chrome** disparaît après un diagnostic réussi, même si les informations Vue sont partielles.
 
-<img src="screens/setup-revisit.png" width="820" alt="Raccourcis d’accueil pour revoir les captures et vérifier Chrome">
+<img src="screens/setup-revisit.png" width="820" alt="Deux étapes facultatives restent à configurer">
+
+Une fois les deux options configurées, l’accueil se concentre sur la prise. Les réglages restent accessibles dans **Confidentialité** pour les captures et **Chrome** pour le navigateur.
+
+<img src="screens/setup-configured.png" width="820" alt="Accueil sans raccourcis de configuration après réouverture de Foxpin">
 
 ## Avec ou sans micro
 
