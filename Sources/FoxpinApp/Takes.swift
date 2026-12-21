@@ -103,17 +103,21 @@ extension Studio {
                 failStart(.localModel)
                 return
             }
-            if engine == .openAI {
-                let key = await Task.detached { APIKey.read(allowEnvironment: Self.development) }.value
-                guard sequence == id else { return }
-                hasKey = !key.isEmpty
-                if key.isEmpty {
-                    failStart(.missingKey)
-                    return
-                }
-                activeEngine = OpenAIEngine(key: key, language: setup.dictationLanguage, glossary: setup.glossary)
-            } else {
-                activeEngine = Parakeet(language: setup.dictationLanguage)
+            let provider = await Task.detached {
+                try Engines.prepare(
+                    engine, language: setup.dictationLanguage, glossary: setup.glossary,
+                    environment: Self.development)
+            }.result
+            guard sequence == id else { return }
+            switch provider {
+            case .success(let value):
+                if engine == .openAI { hasKey = true }
+                activeEngine = value
+            case .failure(let error):
+                let reason = error as? Reason ?? .unavailable
+                if reason == .missingKey { hasKey = false }
+                failStart(reason)
+                return
             }
             let allowed =
                 Permissions.microphone == .notDetermined
@@ -127,6 +131,9 @@ extension Studio {
             do { try mic.start() } catch {
                 failStart(.audioInterrupted)
                 return
+            }
+            if engine == .local {
+                Task.detached(priority: .utility) { await Parakeet.preload() }
             }
             begin(id: id)
         }

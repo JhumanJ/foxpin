@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { version } from "react";
 import { createApp, h } from "vue";
 import { PublishToolbar } from "../components/PublishToolbar";
+import { PublishButton } from "../components/PublishButton";
 import { AccountNumber } from "../components/AccountNumber";
 import { BankCell } from "../components/BankCell";
 
@@ -30,3 +31,14 @@ window.mountTable = () => flushSync(() => root.render(
     <tbody>{[1,2].map(n => <tr key={n}><td><AccountNumber /></td><td><BankCell /></td></tr>)}</tbody>
   </table>
 ));
+
+// Four separate renderings of one JSX call. Only two have a section name.
+function RepeatedActions() {
+  return <main>{["Brouillons", "Publications", null, null].map((title, index) =>
+    <section key={index}>
+      {title && <h2>{title}</h2>}
+      <PublishButton id="repeat" />
+    </section>
+  )}</main>;
+}
+window.mountRepeated = () => flushSync(() => root.render(<RepeatedActions />));

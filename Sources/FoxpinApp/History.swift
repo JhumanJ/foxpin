@@ -42,7 +42,7 @@ extension Studio {
                     hud.caption = localizedText("Le texte est dans l’historique")
                     hud.action = .copy
                 } else {
-                    lastFailure = session.speech.compactMap(\.failure).first ?? session.warnings.first
+                    lastFailure = session.speechFailure ?? session.warnings.first
                     hud.title = lastFailure?.message ?? localizedText("Prise incomplète")
                     hud.caption =
                         session.hasContent
@@ -209,8 +209,8 @@ extension Studio {
         let settings = preferences
         processing = Task {
             do {
-                let provider = await Task.detached {
-                    Engines.get(
+                let provider = try await Task.detached {
+                    try Engines.prepare(
                         session.engine, language: settings.dictationLanguage, glossary: settings.glossary,
                         environment: Self.development)
                 }.value
@@ -226,7 +226,7 @@ extension Studio {
                 failureID = session.id
                 notice = (error as? Reason)?.message ?? localizedText("L’audio de cette prise est indisponible.")
                 hud.state = .failure
-                hud.title = localizedText("Réessai impossible")
+                hud.title = (error as? Reason)?.message ?? localizedText("Réessai impossible")
                 hud.caption = localizedText("L’archive précédente est conservée")
                 hud.action = .recover
                 dismissLater(5)

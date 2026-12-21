@@ -44,6 +44,15 @@ enum Command {
                 text += "\n  --dom           " + localizedText("Contexte local, sélecteur, ligne, colonne et géométrie")
                 text += "\n  --css           " + localizedText("Styles calculés, disposition et indices de troncature")
                 text += "\n  --ax            " + localizedText("Accessibilité macOS")
+                text += "\n\n  foxpin inspect \(exampleID) 2 --components --dom --json\n"
+                text += localizedText(
+                    "Croisez la route, les identifiants des parents et le contexte avec le dépôt. Un identifiant unique dans le DOM peut correspondre à plusieurs appels."
+                )
+                text +=
+                    "\n"
+                    + localizedText(
+                        "Storybook et les annotations de source sont des indices. Le skill vérifie les candidats Nuxt et Storybook dans le dépôt ouvert."
+                    )
             case "screenshot":
                 text +=
                     "\n\n\(photoHelp)\n" + localizedText("Sans --json, seule la ligne du chemin est écrite sur stdout.")
@@ -99,7 +108,7 @@ enum Command {
                 "rootStatus": rootStatus,
                 "executable": Resources.executable.path,
                 "permissions": structured ? "non testées · voir l’app" : localizedText("non testées · voir l’app"),
-                "skillResource": FileManager.default.isReadableFile(atPath: Resources.skill.path)
+                "skillResource": installer.available
                     ? "ok" : (structured ? "absente" : localizedText("absente")),
             ]
             for agent in Agent.allCases {

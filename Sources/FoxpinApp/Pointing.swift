@@ -164,6 +164,8 @@ extension Studio {
                 (page.components ?? []).isEmpty
                 && (page.vueStyles != nil || page.template != nil || page.ancestorAnnotation != nil)
             hint += " · " + (file ? localizedText("Fichier") + " " : "") + title
+        } else if let annotation = m.web?.sourceAnnotations?.first {
+            hint += " · " + annotation.label
         } else if m.web != nil {
             hint += " · DOM"
         } else if result.offeredOrigin != nil {

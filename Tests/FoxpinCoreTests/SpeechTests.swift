@@ -78,6 +78,108 @@ struct SpeechTests {
         #expect(!String(decoding: await automatic.requests[0].httpBody!, as: UTF8.self).contains("languages"))
     }
 
+    @Test func connectionTestOnlySendsGeneratedSilence() async throws {
+        let blank = HTTPReply(200, Data(#"{"text":""}"#.utf8))
+        let stub = TransportStub([.response(blank), .response(blank)])
+        try await stub.engine().testConnection()
+        let requests = await stub.requests
+        #expect(requests.count == 1)
+        let request = try #require(requests.first)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.absoluteString == "https://api.openai.com/v1/audio/transcriptions")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer fake")
+        #expect(request.timeoutInterval == 15)
+        let body = try #require(request.httpBody)
+        let silence = try PCM.wav(ArraySlice(repeating: 0, count: 16_000))
+        let range = try #require(body.range(of: silence))
+        let fields = String(decoding: body[..<range.lowerBound], as: UTF8.self)
+        #expect(fields.contains("gpt-transcribe"))
+        #expect(fields.contains("audio/wav"))
+        #expect(fields.contains("json"))
+        #expect(fields.components(separatedBy: "Content-Disposition: form-data").count == 4)
+        for forbidden in ["keywords", "languages", "Vue", "Nuxt", "RayDocs", "fake"] {
+            #expect(!fields.contains(forbidden))
+        }
+        let contentType = try #require(request.value(forHTTPHeaderField: "Content-Type"))
+        let boundary = try #require(contentType.components(separatedBy: "boundary=").last)
+        #expect(String(decoding: body[range.upperBound...], as: UTF8.self) == "\r\n--\(boundary)--\r\n")
+        // The same reply must still fail actual dictation.
+        await #expect(throws: Reason.noSpeech) { try await stub.engine().recognize([0.3][...]) }
+    }
+
+    @Test func connectionTestValidatesLocallyAndNeverRetries() async throws {
+        let unused = TransportStub([])
+        for (key, reason) in [(" ", Reason.missingKey), ("bad\nkey", .rejectedKey)] {
+            let engine = OpenAIEngine(key: key, transport: { try await unused.send($0) })
+            await #expect(throws: reason) { try await engine.testConnection() }
+        }
+        #expect(await unused.requests.isEmpty)
+
+        let cases: [(TransportStub.Step, Reason)] = [
+            (.timeout, .timeout), (.response(HTTPReply(408)), .timeout), (.response(HTTPReply(500)), .server),
+            (.response(HTTPReply(429, retryAfter: "1")), .rateLimit), (.response(HTTPReply(302)), .invalidResponse),
+            (.response(HTTPReply(204)), .emptyResponse), (.response(HTTPReply(200, Data("{}".utf8))), .invalidResponse),
+            (.response(HTTPReply(200, Data(#"{"text":123}"#.utf8))), .invalidResponse),
+            (.response(HTTPReply(200, Data(#"{"text":"\u001b"}"#.utf8))), .invalidResponse),
+        ]
+        for (step, reason) in cases {
+            let stub = TransportStub([step, .response(good)])
+            await #expect(throws: reason) { try await stub.engine().testConnection() }
+            #expect(await stub.requests.count == 1)
+            #expect(await stub.delays.isEmpty)
+        }
+        let cancelled = OpenAIEngine(key: "fake", transport: { _ in throw URLError(.cancelled) })
+        await #expect(throws: CancellationError.self) { try await cancelled.testConnection() }
+        let offline = OpenAIEngine(key: "fake", transport: { _ in throw URLError(.notConnectedToInternet) })
+        await #expect(throws: Reason.network) { try await offline.testConnection() }
+    }
+
+    @Test func onlyKnownStructuredErrorsExplainAnOpenAIRefusal() async throws {
+        let cases: [(Int, String, Reason)] = [
+            (401, "{}", .rejectedKey), (403, "{}", .openAIPermission),
+            (403, #"{"code":"invalid_api_key"}"#, .rejectedKey),
+            (403, #"{"type":"insufficient_permissions"}"#, .openAIPermission),
+            (404, #"{"type":"invalid_request_error","code":"model_not_found"}"#, .openAIModel),
+            (429, #"{"code":"credit_balance_exhausted","type":"insufficient_quota"}"#, .openAICredits),
+            (429, #"{"type":"insufficient_quota","code":null}"#, .openAIQuota),
+            (429, #"{"code":"organization_usage_limit_exceeded"}"#, .openAIQuota),
+            (429, #"{"code":"organization_spend_limit_exceeded"}"#, .openAISpendingLimit),
+            (429, #"{"code":"project_spend_limit_exceeded"}"#, .openAISpendingLimit),
+            (429, #"{"code":"api_key_spend_limit_exceeded","type":"rate_limit_error"}"#, .openAISpendingLimit),
+            (400, #"{"code":"billing_hard_limit_reached"}"#, .openAISpendingLimit),
+            (400, #"{"message":"insufficient_quota sk-private","code":"unknown"}"#, .transcriptionRefused),
+        ]
+        for (status, error, expected) in cases {
+            let reply = HTTPReply(status, Data(#"{"error":\#(error)}"#.utf8))
+            let stub = TransportStub([.response(reply), .response(reply), .response(good)])
+            await #expect(throws: expected) { try await stub.engine().testConnection() }
+            await #expect(throws: expected) { try await stub.engine().recognize([0.2][...]) }
+            #expect(await stub.requests.count == 2)
+            #expect(await stub.delays.isEmpty)
+        }
+        let limited = HTTPReply(429, Data(#"{"error":{"code":"rate_limit_exceeded"}}"#.utf8), retryAfter: "3")
+        let stub = TransportStub([.response(limited), .response(good)])
+        let result = try await stub.engine().recognize([0.2][...])
+        #expect(!result.text.isEmpty)
+        #expect(await stub.delays == [3])
+    }
+
+    @Test func showActionableFailureAcrossConcurrentRequests() throws {
+        var take = Session(engine: .openAI)
+        take.finish([
+            SpeechSpan(0, 1000, failure: .noSpeech), SpeechSpan(1000, 2000, text: "Bonjour"),
+            SpeechSpan(2000, 3000, failure: .openAICredits),
+        ])
+        let restored = try JSONDecoder().decode(Session.self, from: JSONEncoder().encode(take))
+        #expect(restored.speechFailure == .openAICredits)
+        #expect(restored.speech.first?.failure == .noSpeech)
+        #expect(restored.transcript == "Bonjour")
+        #expect(restored.status == .partial)
+        let feedback = Composer.render(restored)
+        #expect(feedback.contains("Bonjour ⟦Transcription incomplète⟧"))
+        #expect(!feedback.contains("OpenAI"))
+    }
+
     @Test func failureContracts() async {
         for (code, reason, limit) in [
             (401, Reason.rejectedKey, 1), (413, .tooLarge, 1), (429, .rateLimit, 3), (500, .server, 3),
@@ -143,14 +245,29 @@ extension SpeechTests {
             segments.append((1100, 0.2))
             segments.append((300, 0))
         }
-        let network = TransportStub(Array(repeating: .response(HTTPReply(401)), count: 8))
-        let results = await Transcriber.run(
-            samples: pcm(segments), anchors: (0..<7).map { $0 * 1400 + 1250 },
-            engine: network.engine())
-        #expect(results.count == 8)
-        #expect(results.allSatisfy { $0.failure == .rejectedKey })
-        #expect(await network.requests.count <= 3)
-        #expect(await network.delays.isEmpty)
+        let cases: [(Int, String, Reason)] = [
+            (401, "", .rejectedKey), (403, "", .openAIPermission), (404, "model_not_found", .openAIModel),
+            (429, "insufficient_quota", .openAIQuota), (429, "credit_balance_exhausted", .openAICredits),
+            (429, "project_spend_limit_exceeded", .openAISpendingLimit),
+        ]
+        for (status, code, reason) in cases {
+            let reply = HTTPReply(status, Data(#"{"error":{"code":"\#(code)"}}"#.utf8))
+            let network = TransportStub(Array(repeating: .response(reply), count: 8))
+            let results = await Transcriber.run(
+                samples: pcm(segments), anchors: (0..<7).map { $0 * 1400 + 1250 },
+                engine: network.engine())
+            #expect(results.count == 8)
+            #expect(results.allSatisfy { $0.failure == reason })
+            #expect(await network.requests.count <= 3)
+            #expect(await network.delays.isEmpty)
+            let restored = try JSONDecoder().decode([SpeechSpan].self, from: JSONEncoder().encode(results))
+            let retry = TransportStub(Array(repeating: .response(good), count: 8))
+            let fixed = await Transcriber.run(
+                samples: pcm(segments), anchors: [], engine: retry.engine(), retry: restored)
+            #expect(fixed.map(\.startMs) == results.map(\.startMs))
+            #expect(fixed.map(\.endMs) == results.map(\.endMs))
+            #expect(fixed.allSatisfy { $0.failure == nil && !$0.text.isEmpty })
+        }
     }
 
     @Test func placementPreservesOriginalSpelling() {

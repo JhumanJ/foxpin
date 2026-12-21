@@ -12,5 +12,6 @@ swift test --no-parallel
 python3 scripts/test-model-cancellation.py
 bin=$(swift build --show-bin-path)
 python3 scripts/cli_test.py "$bin/foxpin" "$FOXPIN_FIXTURE_ROOT"
+node Fixtures/Web/CheckSkill.cjs "$bin/foxpin"
 git diff --check
 git diff --cached --check

@@ -14,6 +14,15 @@ swift scripts/check-paste.swift "$prompt"
 for name in shortcuts shortcut-conflict shortcuts-edited clock.arrow.circlepath cursorarrow.rays dark globe lock.shield pill sparkles terminal waveform partial warning processing menu lock.open onboarding access-help capture-help capture-granted drag-ax drag-capture drag-repair drag-repair-compact drag-manual drag-success drag-compact silent ready ready-dark welcome-dark access-dark preparing model-connecting model-downloading model-resume model-installed microphone-setup engine-setup engine-local chrome-window chrome-origin chrome-ready chrome-react chrome-mixed chrome-nuxt setup-capture setup-capture-help setup-chrome setup-chrome-site setup-chrome-js setup-chrome-ready chrome-devtools chrome-vue chrome-runtime site-icons; do
   test -s "build/checks/$name.png"
 done
+for name in openai-quota openai-success openai-history engine-unsupported; do
+  test -s "build/checks/$name.png"
+done
+for name in chrome-inspector chrome-annotation chrome-js-guide setup-revisit setup-chrome-existing setup-screen-existing setup-screen-voice; do
+  test -s "build/checks/$name.png"
+done
 for language in fr en es de zh-Hans ja pt-BR it ko ru; do
   test -s "build/checks/settings-$language.png"
+  test -s "build/checks/openai-$language.png"
+  test -s "build/checks/parakeet-$language.png"
+  test -s "build/checks/chrome-guide-$language.png"
 done

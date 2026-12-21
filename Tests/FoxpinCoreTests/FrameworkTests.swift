@@ -294,6 +294,13 @@ struct FrameworkTests {
         #expect(mixed.evidenceLabel(for: .nuxt)?.contains("ailleurs") == true)
         #expect(mixed.evidenceLabel(for: .react)?.contains("centre") == true)
         let fallback = try report(#""vue":"nearbyTemplate","nuxt":"nearbyTemplate""#)
+        #expect(fallback.evidenceLabel(for: .vue)?.contains("Partiel") == true)
+        #expect(mixed.evidenceLabel(for: .vue)?.contains("Composant confirmé") == true)
+        let panel = try report(#""vue":"template","nuxt":"inspector""#)
+        #expect(panel.sourceName(for: .nuxt) == "Nuxt DevTools")
+        #expect(panel.evidenceLabel(for: .nuxt)?.contains("Partiel") == true)
+        #expect(throws: Reason.invalidResponse) { try report(#""vue":"inspector""#) }
+        #expect(throws: Reason.invalidResponse) { try report(#""vue":"styles","nuxt":"nearbyInspector""#) }
         #expect(fallback.detected == [.vue, .nuxt])
         #expect(fallback.sourceName(for: .nuxt) == "Nuxt")
         #expect(fallback.evidenceLabel(for: .nuxt)?.contains("Template ailleurs") == true)

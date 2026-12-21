@@ -24,11 +24,11 @@ struct ContextEvidenceTests {
             dom: dom, framework: .vue, components: [.init(name: "SupportCell")], slot: "identifier")
     }
 
-    private func ingest(_ web: WebObservation, reason: Reason? = nil) throws -> WebObservation {
+    private func ingest(_ web: WebObservation, reason: Reason? = nil, query: String = "") throws -> WebObservation {
         var policy = Policy()
         policy.chrome = true
         let req = try WebRequest(
-            url: web.address, policy: policy, surface: surface, point: point,
+            url: web.address + query, policy: policy, surface: surface, point: point,
             region: nil, since: Date())
         struct Reply: Encodable {
             let version = 1
@@ -40,6 +40,129 @@ struct ContextEvidenceTests {
         return try WebResult.decode(
             data, request: req, surface: surface, point: point, ax: nil, region: nil, displayScale: 2
         ).web
+    }
+
+    @Test func storySelectionIsBoundToTheCurrentDocumentAndNeverCarriesArguments() throws {
+        let query = "?path=%2Fstory%2Ftableaux--actions&args=private:DO-NOT-EXPORT#secret"
+        var web = sample()
+        web.path = "/"
+        let selection = StorybookSelection(id: "tableaux--actions", context: .iframe)
+        web.storybook = selection
+        #expect(try ingest(web, query: query).storybook == nil)
+        web.dom?.scope = ["iframe #storybook-preview-iframe"]
+        let hit = try ingest(web, query: query)
+        #expect(hit.storybook == selection)
+        #expect(try ingest(web, reason: .crossOrigin, query: query).storybook == nil)
+        for invalid in [
+            "", "?path=/story/autre--story", query.replacingOccurrences(of: "&args", with: "&id=x&args"),
+            "?path=/story/tableaux--actions&path=/story/tableaux--actions", "?path=/docs/tableaux--actions",
+        ] {
+            #expect(try ingest(web, query: invalid).storybook == nil)
+        }
+        var policy = Policy()
+        policy.chrome = true
+        let request = try WebRequest(
+            url: web.address + query, policy: policy, surface: surface, point: point,
+            region: nil, since: Date())
+        let payload = try request.program(source: "fixture")
+        #expect(!payload.contains(selection.id) && !payload.contains("DO-NOT-EXPORT"))
+        web.dom?.scope = []
+        web.storybook = .init(id: selection.id, context: .manager)
+        #expect(try ingest(web, query: query).storybook?.context == .manager)
+        web.path = "/demo/iframe.html"
+        web.storybook = .init(id: selection.id, context: .preview)
+        let preview = "?id=tableaux--actions&viewMode=story&args=DO-NOT-EXPORT"
+        #expect(try ingest(web, query: preview).storybook?.context == .preview)
+        #expect(try ingest(web, query: preview + "&viewMode=docs").storybook == nil)
+        #expect(try ingest(web, query: "?id=tableaux--actions").storybook == nil)
+        for id in [
+            "tableaux--secret", "a--b/c", "login--12345678", "tableaux--actions?args=1", "a--sk-aaaa",
+            "tableaux--abc123def", "a--" + String(repeating: "x", count: 32),
+        ] {
+            web.storybook = .init(id: id, context: .preview)
+            #expect(Sanitizer.web(web)?.storybook == nil)
+        }
+    }
+
+    @Test func storyAndAnnotationsRemainLocalToTheSelectedMarker() throws {
+        var web = sample()
+        web.framework = nil
+        web.components = nil
+        web.slot = nil
+        let tsd = SourceAnnotation(
+            depth: 0,
+            source: .init(file: "src/components/Action.tsx", line: 42, column: 7, via: "data-tsd-source"))
+        let insp = SourceAnnotation(
+            depth: 2,
+            source: .init(file: "domains/demo/components/Table.vue", line: 34, column: 11, via: "data-insp-path"))
+        web.sourceAnnotations = [tsd, insp]
+        web.storybook = .init(id: "tableaux--actions", context: .manager)
+        var marker = Marker(number: 7, offsetMs: 480, point: point)
+        marker.web = try ingest(web, query: "?path=/story/tableaux--actions&args=DO-NOT-EXPORT")
+        let detail = Detail(marker, sections: [.components])
+        #expect(detail.sourceAnnotations == [tsd, insp])
+        #expect(detail.framework == nil && detail.usage == nil && detail.components == nil)
+        #expect(detail.storybook == web.storybook && detail.missing.isEmpty)
+        #expect(Detail(marker, sections: [.dom]).storybook == web.storybook)
+        #expect(Detail(marker, sections: [.css]).storybook == nil)
+        #expect(Detail(marker, sections: [.ax]).sourceAnnotations == nil)
+        let text = Composer.card(marker)
+        #expect(text.contains("Interface Storybook · sélection tableaux--actions"))
+        #expect(text.contains("Action.tsx:42:7") && text.contains("Annotation du parent DOM +2"))
+        #expect(!text.contains("React") && !text.contains("DO-NOT-EXPORT"))
+        let root = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: root) }
+        var session = Session(engine: .none)
+        session.markers = [marker]
+        session.durationMs = 900
+        session.finish([])
+        let store = ArchiveStore(root: root)
+        try store.save(Snapshot(session))
+        let saved = try store.reader(session.id)
+        #expect(try saved.marker(7).web == marker.web)
+        #expect(try !saved.prompt().contains("DO-NOT-EXPORT"))
+        let id = String(repeating: "0", count: 32)
+        marker.web?.pageGroup = id
+        var next = Marker(number: 9, offsetMs: 590, point: point)
+        next.web = marker.web
+        next.web?.storybook = .init(id: "tableaux--other", context: .manager)
+        session.markers = [marker, next]
+        let output = Composer.render(session)
+        #expect(output.contains("tableaux--other") && !output.contains("même cible"))
+        marker.warnings = [.crossOrigin]
+        #expect(Sanitizer.marker(marker).web?.sourceAnnotations == nil)
+        #expect(Sanitizer.marker(marker).web?.storybook == nil)
+        marker.warnings = [.sensitive]
+        #expect(Sanitizer.marker(marker).web == nil)
+    }
+
+    @Test func annotationRevalidationRejectsUntrustedOrAmbiguousLocations() throws {
+        var web = sample()
+        func check(
+            _ file: String, depth: Int = 0, line: Int = 1, col: Int = 1,
+            via: String = "data-tsd-source"
+        ) throws -> [SourceAnnotation]? {
+            web.sourceAnnotations = [.init(depth: depth, source: .init(file: file, line: line, column: col, via: via))]
+            return try ingest(web).sourceAnnotations
+        }
+        for path in [
+            "src/Key.vue", "src/Token.tsx", "/Users/name/src/Nav.tsx", "src/../Nav.tsx",
+            "src/Nav.tsx?cookie", "src/ghp_x.tsx", "src/node_modules/Name.tsx", "src/.env/Name.tsx",
+            "https://example.com/src/App.tsx", "src/App.tsx:21", "src/123456.tsx", "src/Name.swift",
+        ] {
+            #expect(try check(path) == nil)
+        }
+        #expect(try check("src/Name.tsx", depth: 4) == nil)
+        #expect(try check("src/Name.tsx", line: 0) == nil)
+        #expect(try check("src/Name.tsx", col: 2_000_001) == nil)
+        #expect(try check("src/Name.tsx", via: "type.__file") == nil)
+        let good = try #require(try check("src/Name.tsx")?.first)
+        web.sourceAnnotations = [good, good]
+        #expect(try ingest(web).sourceAnnotations == nil)
+        web.sourceAnnotations = [good]
+        #expect(try ingest(web, reason: .crossOrigin).sourceAnnotations == nil)
+        web.sourceAnnotations = [good, good, good]
+        #expect(throws: Reason.invalidResponse) { try ingest(web) }
     }
 
     @Test func contextSurvivesFiltersAndSerialization() throws {
@@ -174,6 +297,103 @@ struct ContextEvidenceTests {
         input.dom?.ancestorTestIDs = parents + ["extra"]
         #expect(throws: Reason.invalidResponse) { try ingest(input) }
         #expect(Sanitizer.web(input)?.dom?.ancestorTestIDs == nil)
+    }
+
+    @Test func repeatedIDsKeepTheirRootAndRowInTheArchive() throws {
+        let parent = "workspace-update-product-preferences-panel"
+        var input = testButton("grid-row")
+        input.dom?.tag = "tr"
+        input.dom?.tableRow = 3
+        input.dom?.identifierMatches = ["data-testid": 5]
+        input.dom?.ancestorTestIDs = [parent, "grid"]
+        input.dom?.ancestorTestIDMatches = [1, 2]
+        input.dom?.context = [.init(kind: "table", text: "Articles")]
+        let web = try ingest(input)
+        #expect(web.dom?.unique == false)
+        var first = Marker(number: 1, offsetMs: 200, point: point)
+        first.web = web
+        first.web?.pageGroup = String(repeating: "a", count: 32)
+        first.web?.dom?.nodePath = [1, 3, 1, 3]
+        var second = Marker(number: 3, offsetMs: 300, point: point)
+        second.web = first.web
+        second.web?.dom?.tableRow = 4
+        second.web?.dom?.nodePath = [1, 3, 1, 4]
+        let card = Composer.card(first, compact: true)
+        for value in [parent, "unique", "grid", "Articles", "ligne 3", "×5", "×2", "ambigu"] {
+            #expect(card.contains(value))
+        }
+        var session = Session(engine: .none)
+        session.markers = [first, second]
+        session.durationMs = 500
+        session.finish([])
+        let temp = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let store = ArchiveStore(root: temp)
+        let saved = try store.save(Snapshot(session))
+        let reader = try store.reader(session.id)
+        #expect(try reader.prompt() == saved.prompt)
+        #expect(saved.prompt.contains("ligne 4") && !saved.prompt.contains("même cible"))
+        let marker = try reader.marker(3)
+        #expect(marker.web?.dom == second.web?.dom)
+        let detail = Detail(marker, sections: [.dom])
+        #expect(detail.human(marker, sections: [.dom]).contains("data-testid=grid-row (×5)"))
+        #expect(Detail(marker, sections: [.components]).dom == nil)
+        let isolated = try ingest(input, reason: .crossOrigin)
+        #expect(isolated.dom?.tableRow == nil && isolated.dom?.identifierMatches == nil)
+        #expect(isolated.dom?.ancestorTestIDMatches == nil)
+    }
+
+    @Test func untrustedCountsAreNotCopiedToNewObservations() throws {
+        var input = testButton("edit")
+        input.dom?.tableRow = 2
+        input.dom?.ancestorTestIDs = ["grid", "row"]
+        input.dom?.identifierMatches = ["other": 1, "id": 1, "data-testid": 0]
+        input.dom?.ancestorTestIDMatches = [1]
+        let first = try ingest(input)
+        #expect(first.dom?.tableRow == nil && first.dom?.identifierMatches == nil)
+        #expect(first.dom?.ancestorTestIDMatches == nil)
+        input.dom?.ancestorTestIDMatches = [1, 8193]
+        input.dom?.identifierMatches = ["data-testid": 8193]
+        let second = try ingest(input)
+        #expect(second.dom?.ancestorTestIDMatches == nil && second.dom?.identifierMatches == nil)
+        input.dom?.ancestorTestIDMatches = [1, 1, 1, 1, 1]
+        #expect(throws: Reason.invalidResponse) { try ingest(input) }
+        var restricted = sample()
+        restricted.dom?.identifierMatches = ["data-testid": 3]
+        restricted.dom?.ancestorTestIDs = ["grid"]
+        restricted.dom?.ancestorTestIDMatches = [1]
+        let clean = try ingest(restricted)
+        #expect(clean.dom?.identifierMatches == nil && clean.dom?.ancestorTestIDMatches == nil)
+    }
+
+    @Test func passiveNuxtNeverCreatesAnUnverifiedUsage() throws {
+        var input = testButton("tab-blue")
+        input.components = nil
+        input.slot = nil
+        let pos = SourceLocation(
+            file: "domains/demo/components/Toolbar.vue", line: 14, column: 6, via: "data-v-inspector")
+        input.template = pos
+        input.nuxtInspector = NuxtInspection(via: .overlay, source: pos)
+        let current = try ingest(input)
+        var marker = Marker(number: 1, offsetMs: 200, point: point)
+        marker.web = current
+        let components = Detail(marker, sections: [.components])
+        #expect(components.nuxtInspector == input.nuxtInspector && components.usage == nil)
+        #expect(components.components == nil && Detail(marker, sections: [.dom]).nuxtInspector == nil)
+        let card = Composer.card(marker)
+        #expect(card.contains("Survol Nuxt") && card.components(separatedBy: pos.display).count == 2)
+        #expect(try ingest(input, reason: .crossOrigin).nuxtInspector == nil)
+        input.dom?.scope = ["iframe même origine"]
+        #expect(try ingest(input).nuxtInspector == nil)
+        input.dom?.scope = nil
+        input.template?.line = 22
+        #expect(try ingest(input).nuxtInspector == nil)
+        input.template = nil
+        input.vueStyles = [.init(file: pos.file, relation: .element)]
+        #expect(try ingest(input).nuxtInspector == nil)
+        input.components = [.init(name: "Tab")]
+        input.usage = pos
+        #expect(try ingest(input).nuxtInspector == nil)
     }
 
     @Test func vueTracerUsageRequiresVerifiedOwner() throws {

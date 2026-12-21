@@ -188,6 +188,26 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     manifest = folder / "session.json"
     original_manifest = manifest.read_bytes()
     session = json.loads(original_manifest)
+    test = json.loads(original_manifest)
+    web = test["markers"][0]["web"]
+    web["path"] = "/iframe.html"
+    web["dom"]["scope"] = []
+    web["storybook"] = {"id": "tableaux--actions", "context": "preview"}
+    web["sourceAnnotations"] = [
+        {"depth": 0, "source": {"file": "src/Action.tsx", "line": 7, "column": 3, "via": "data-tsd-source"}},
+        {"depth": 2, "source": {"file": "src/View.tsx", "line": 9, "column": 1, "via": "data-insp-path"}}
+    ]
+    manifest.write_text(json.dumps(test))
+    sources = run("inspect", sid, "1", "--components", "--json")
+    assert sources["storybook"] == web["storybook"] and sources["sourceAnnotations"] == web["sourceAnnotations"]
+    assert "dom" not in sources
+    observation = run("inspect", sid, "1", "--components", "--dom", "--json")
+    assert run("inspect", sid, "1", "--dom", "--json")["storybook"] == web["storybook"]
+    assert "storybook" not in run("inspect", sid, "1", "--css", "--json")
+    details = run("inspect", sid, "1", "--components").decode()
+    assert all(s in details for s in ("tableaux--actions", "data-insp-path", "Action.tsx:7:3", "parent DOM +2"))
+    assert "Storybook" in run("inspect", "--help").decode() and run("show", sid) == exported
+    manifest.write_bytes(original_manifest)
     for previous in (
         f"## Feedback UI · {sid}\n\nAncien retour [#1 à 00:02.140]\n\n`foxpin inspect {sid} N`",
         f"Ancien retour [#1]\n\n## Détails locaux facultatifs\n`foxpin inspect {sid} {placeholder}`"
@@ -214,17 +234,27 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert run("inspect", sid, "1", "--dom", "--json")["dom"] == old_dom
     action = "funds-workspace-create-support-button"
     dom = dict(old_dom, identifiers={"data-testid": action}, selector=f'[data-testid="{action}"]',
-               ancestorTestIDs=["funds-workspace-page"])
+               identifierMatches={"data-testid": 1}, ancestorTestIDs=["funds-workspace-page", "toolbar"],
+               ancestorTestIDMatches=[1, 3])
     owner = "domains/funds/components/FundsWorkspaceScreen.vue"
     components = [dict(name="FundsWorkspaceScreen", definition=dict(file=owner, via="type.__file"),
                        ownerCandidate=True), dict(one["web"]["components"][-1], via="vueDevTools")]
     usage = dict(file=owner, line=14, column=6, via="vue-tracer")
-    use_markers(dict(one, web=dict(one["web"], framework="vue", dom=dom, components=components, usage=usage)))
+    panel = dict(via="nuxt-devtools-inspect-panel", source=usage)
+    use_markers(dict(one, web=dict(one["web"], framework="vue", dom=dom, components=components,
+                                  usage=usage, nuxtInspector=panel)))
     detail = run("inspect", sid, "1", "--components", "--dom", "--json")
     assert detail["dom"] == dom and detail["usage"] == usage and detail["components"] == components
+    assert detail["nuxtInspector"] == panel
+    assert "nuxtInspector" not in run("inspect", sid, "1", "--dom", "--json")
+    dom_text = run("inspect", sid, "1", "--dom").decode()
+    assert '[data-testid="toolbar"] (×3)' in dom_text and action + " (unique)" in dom_text
+    assert "Panneau Nuxt" not in dom_text
+    assert "--components --dom --json" in run("inspect", "--help").decode()
     human = run("inspect", sid, "1", "--components").decode()
     assert "Vue DevTools" in human and owner + ":14:6 (vue-tracer)" in human and action not in human
     assert "funds-workspace-page" not in human
+    assert "Panneau Nuxt" in human and run("show", sid) == exported
 
     use_markers(one, four)
     assert b"Partager" not in run("inspect", sid, "1")
@@ -283,9 +313,40 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert "aucun repère" in hint and sid not in hint
     manifest.write_bytes(original_manifest)
     assert not skills.exists()
+    project = base / "Projet exemple"
+    (project / "src").mkdir(parents=True)
+    (project / "src/Action.tsx").write_text("\n" * 6 + "  <button />\n")
+    (project / "json.py").write_text("raise RuntimeError('workspace code must not run')")
     for agent, dirname in (("codex", ".agents"), ("claude", ".claude")):
         name = skills / dirname / "skills" / "foxpin-feedback" / "SKILL.md"
         run("skill", "install", "--agent", agent)
+        helper = name.with_name("sources.py")
+        managed = name.with_name(".foxpin-managed")
+        tool = helper.read_bytes()
+        assert tool and b"sources.py" in name.read_bytes() and helper.stat().st_mode & 0o777 == 0o600
+        assert managed.read_bytes().startswith(b"foxpin/2 ")
+        resolved = subprocess.run(
+            [sys.executable, "-I", "-S", str(helper)], input=json.dumps(observation).encode(),
+            env=env, cwd=project, capture_output=True, timeout=10, check=True,
+        )
+        matches = json.loads(resolved.stdout)["tagCandidates"]
+        assert len(matches) == 1 and matches[0]["file"] == "src/Action.tsx"
+        assert matches[0]["line"] == 7 and matches[0]["via"] == ["targetAnnotation"]
+        helper.write_bytes(tool + b"\n# local changes")
+        assert run("skill", "status", "--agent", agent, "--json")["state"] == "modified"
+        run("skill", "install", "--agent", agent, expected=7)
+        run("skill", "uninstall", "--agent", agent, expected=7)
+        assert helper.read_bytes().endswith(b"# local changes")
+        # A previous installation owns only the guide. Never overwrite an unrelated file.
+        managed.write_text("foxpin/1 " + hashlib.sha256(name.read_bytes()).hexdigest())
+        run("skill", "install", "--agent", agent, expected=7)
+        helper.unlink()
+        helper.symlink_to(name)
+        run("skill", "install", "--agent", agent, expected=7)
+        helper.unlink()
+        assert run("skill", "status", "--agent", agent, "--json")["state"] == "outdated"
+        run("skill", "install", "--agent", agent)
+        assert helper.read_bytes() == tool
         stamp = name.stat().st_mtime_ns
         run("skill", "install", "--agent", agent)
         assert stamp == name.stat().st_mtime_ns
@@ -305,7 +366,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
         foreign = name.parent / "notes"
         foreign.write_text("outside")
         run("skill", "uninstall", "--agent", agent)
-        assert foreign.exists() and not name.exists()
+        assert foreign.exists() and not name.exists() and not helper.exists() and not managed.exists()
         run("skill", "install", "--agent", agent, expected=7)
     userbin = base / "Local bin"
     run("install-cli", "--bin", str(userbin))

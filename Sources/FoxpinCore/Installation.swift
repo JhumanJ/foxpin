@@ -72,48 +72,85 @@ package struct SkillInstaller {
         self.source = source
     }
     private let file = "SKILL.md"
+    private let helper = "sources.py"
     private let receipt = ".foxpin-managed"
     package func folder(_ agent: Agent) -> URL { home.appendingPathComponent("\(agent.base)/skills/\(Product.skill)") }
-    private func expected() throws -> Data {
-        guard let data = try? Data(contentsOf: source), data.count < 65536,
-            String(decoding: data, as: UTF8.self).hasPrefix("---\nname: \(Product.skill)\n")
-        else { throw ArchiveError.unavailable }
-        return data
+
+    private struct Files: Equatable {
+        let guide: Data
+        let tool: Data?
+        var record: Data {
+            if let tool { return Data("foxpin/2 \(guide.digest) \(tool.digest)".utf8) }
+            return Data("foxpin/1 \(guide.digest)".utf8)
+        }
     }
-    package func status(_ agent: Agent) -> State {
+
+    private func expected() throws -> Files {
+        guard let directory = try? SafeDirectory(source.deletingLastPathComponent()),
+            let guide = try? directory.data(source.lastPathComponent, limit: 65536),
+            String(decoding: guide, as: UTF8.self).hasPrefix("---\nname: \(Product.skill)\n"),
+            let tool = try? directory.data(helper, limit: 65536), !tool.isEmpty
+        else { throw ArchiveError.unavailable }
+        return Files(guide: guide, tool: tool)
+    }
+    package var available: Bool { (try? expected()) != nil }
+
+    private func inspect(_ agent: Agent) -> (State, Files?) {
         let url = folder(agent)
         var st = stat()
-        guard lstat(url.path, &st) == 0 else { return errno == ENOENT ? .absent : .unmanaged }
-        guard let dir = try? SafeDirectory(url), let receipt = try? dir.data(receipt, limit: 128),
-            let recorded = String(data: receipt, encoding: .utf8), recorded.hasPrefix("foxpin/1 ")
-        else { return .unmanaged }
-        guard let current = try? dir.data(file, limit: 65536), recorded == "foxpin/1 \(current.digest)" else {
-            return .modified
-        }
-        return current == (try? expected()) ? .installed : .outdated
+        guard lstat(url.path, &st) == 0 else { return (errno == ENOENT ? .absent : .unmanaged, nil) }
+        guard let dir = try? SafeDirectory(url), let record = try? dir.data(receipt, limit: 160),
+            record.starts(with: "foxpin/1 ".utf8) || record.starts(with: "foxpin/2 ".utf8)
+        else { return (.unmanaged, nil) }
+        guard let current = try? dir.data(file, limit: 65536) else { return (.modified, nil) }
+        let tool: Data?
+        do {
+            tool = try dir.data(helper, limit: 65536, missing: .missing)
+        } catch ArchiveError.missing {
+            tool = nil
+        } catch { return (.modified, nil) }
+        // A v1 receipt owns only the guide. Never overwrite an unrelated script on migration.
+        let files = Files(guide: current, tool: tool)
+        guard record == files.record else { return (.modified, nil) }
+        return (files == (try? expected()) ? .installed : .outdated, files)
     }
+    package func status(_ agent: Agent) -> State { inspect(agent).0 }
+
     @discardableResult
     package func install(_ agent: Agent) throws -> State {
-        let status = status(agent)
+        let (status, previous) = inspect(agent)
         guard status != .installed else { return .installed }
         guard status == .absent || status == .outdated else { throw ArchiveError.conflict }
-        let bytes = try expected()
+        let files = try expected()
+        guard let tool = files.tool else { throw ArchiveError.unavailable }
         let dir = folder(agent)
         try FileManager.default.createDirectory(at: dir.deletingLastPathComponent(), withIntermediateDirectories: true)
         if status == .absent {
             guard mkdir(dir.path, 0o700) == 0 else { throw ArchiveError.conflict }
         }
         let fileURL = dir.appendingPathComponent(file)
+        let toolURL = dir.appendingPathComponent(helper)
         let receiptURL = dir.appendingPathComponent(receipt)
-        let oldBytes = try? SafeDirectory(dir).data(file, limit: 65536)
+        var added = false
         do {
-            try ArchiveStore.writePrivate(bytes, to: fileURL)
-            try ArchiveStore.writePrivate(Data("foxpin/1 \(bytes.digest)".utf8), to: receiptURL)
+            if previous?.tool == nil {
+                try tool.write(to: toolURL, options: .withoutOverwriting)
+                added = true
+                guard chmod(toolURL.path, 0o600) == 0 else { throw ArchiveError.invalid }
+            } else {
+                try ArchiveStore.writePrivate(tool, to: toolURL)
+            }
+            try ArchiveStore.writePrivate(files.guide, to: fileURL)
+            try ArchiveStore.writePrivate(files.record, to: receiptURL)
         } catch {
-            if let oldBytes {
-                try? ArchiveStore.writePrivate(oldBytes, to: fileURL)
+            if added { _ = unlink(toolURL.path) }
+            if let previous {
+                if let prior = previous.tool { try? ArchiveStore.writePrivate(prior, to: toolURL) }
+                try? ArchiveStore.writePrivate(previous.guide, to: fileURL)
+                try? ArchiveStore.writePrivate(previous.record, to: receiptURL)
             } else {
                 _ = unlink(fileURL.path)
+                _ = unlink(receiptURL.path)
                 _ = rmdir(dir.path)
             }
             throw ArchiveError.invalid
@@ -122,12 +159,14 @@ package struct SkillInstaller {
     }
     @discardableResult
     package func uninstall(_ agent: Agent) throws -> State {
-        switch status(agent) {
+        let (state, files) = inspect(agent)
+        switch state {
         case .absent: return .absent
         case .modified, .unmanaged: throw ArchiveError.conflict
         case .installed, .outdated: break
         }
         let dir = folder(agent)
+        if files?.tool != nil, unlink(dir.appendingPathComponent(helper).path) != 0 { throw ArchiveError.invalid }
         guard unlink(dir.appendingPathComponent(file).path) == 0, unlink(dir.appendingPathComponent(receipt).path) == 0
         else { throw ArchiveError.invalid }
         _ = rmdir(dir.path)  // Fails harmlessly if other files remain.

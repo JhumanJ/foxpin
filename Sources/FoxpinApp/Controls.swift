@@ -86,6 +86,12 @@ struct ChromeView: View {
                 if studio.waitingFor == .automation && report.automation == .denied {
                     AccessHelp(studio: studio, item: .automation)
                 }
+                if !guided && (report.javaScript == false || !report.hasResult) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !report.hasResult { LabelTitle(localizedText("JavaScript dans Chrome")) }
+                        ChromeMenuGuide()
+                    }.padding(.horizontal, 16).padding(.bottom, 14)
+                }
                 if let origin = studio.pendingOrigin ?? (report.allowed == false ? report.origin : nil),
                     !studio.preferences.policy(once: studio.once).permits(origin)
                 {
@@ -134,7 +140,19 @@ struct ChromeView: View {
                                 localizedText("Élément au centre de la page"), dom, yes: localizedText("Identifié"),
                                 no: localizedText("Introuvable"))
                         }
-                        if report.dom == true && report.detected.isEmpty {
+                    }.padding(16)
+                }
+                if report.dom == true {
+                    Rule()
+                    VStack(spacing: 11) {
+                        if let label = report.annotationLabel {
+                            HStack {
+                                Text(localizedText("Annotation de source"))
+                                Spacer()
+                                Readiness(label, nil)
+                            }
+                        }
+                        if report.detected.isEmpty && report.annotationLabel == nil {
                             HStack {
                                 Text(localizedText("Composants React, Vue et Nuxt"))
                                 Spacer()
@@ -150,36 +168,25 @@ struct ChromeView: View {
                                 Text(localizedText("Contexte %@", report.sourceName(for: framework)))
                                 Spacer()
                                 if let label = report.evidenceLabel(for: framework) {
-                                    Readiness(label, report.evidence(for: framework) == .runtime ? nil : true)
+                                    Readiness(
+                                        label, report.evidence(for: framework)?.confirmsComponent == true ? true : nil)
                                 }
                             }
                         }
                     }.padding(16)
                 }
             }
-            if report.javaScript == false || (!guided && !report.hasResult) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Label(
-                        localizedText("JavaScript dans Chrome"), systemImage: "chevron.left.forwardslash.chevron.right"
-                    )
-                    .fontWeight(.semibold)
-                    Hint(
-                        localizedText(
-                            "Dans Chrome, ouvrez Présentation › Options pour les développeurs › Autoriser JavaScript dans les événements AppleScript. En anglais, View › Developer › Allow JavaScript from Apple Events."
-                        )
-                    )
-                    Hint(
-                        localizedText(
-                            "Cette option permet aux apps autorisées à piloter Chrome d’exécuter du JavaScript. Décochez-la au même endroit pour la désactiver."
-                        )
-                    )
-                }.padding(.horizontal, 2)
+        }
+        if !studio.preferences.chrome || (report.hasResult && report.javaScript != false) {
+            DisclosureGroup(localizedText("Afficher le guide JavaScript")) {
+                ChromeMenuGuide().padding(.top, 8)
             }
-            if !guided && (!studio.preferences.origins.isEmpty || !studio.once.isEmpty) {
-                SitePermissions(studio: studio, icons: studio.siteIcons)
-            }
+            .font(.system(size: 13, weight: .medium)).frame(maxWidth: .infinity, alignment: .leading)
         }
         if !guided {
+            if studio.preferences.chrome && (!studio.preferences.origins.isEmpty || !studio.once.isEmpty) {
+                SitePermissions(studio: studio, icons: studio.siteIcons)
+            }
             Hint(
                 localizedText(
                     "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur."

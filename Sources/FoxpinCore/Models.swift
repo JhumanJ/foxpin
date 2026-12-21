@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.9"
+    package static let version = "1.0.10"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -40,6 +40,7 @@ package enum Reason: String, Codable, Error, Sendable, CaseIterable {
     case invalidResponse, unavailable, busy, cancelled, crossOrigin, noImagePermission, privateWindow
     case emptyResponse, transcriptionRefused, localLanguage
     case missingKey, rejectedKey, tooLarge, rateLimit, network, server, localModel, noSpeech, audioInterrupted
+    case keychainRead, openAIPermission, openAIQuota, openAICredits, openAISpendingLimit, openAIModel
     package var message: String {
         switch self {
         case .permissionDenied: localizedText("Autorisation refusée")
@@ -65,9 +66,15 @@ package enum Reason: String, Codable, Error, Sendable, CaseIterable {
         case .crossOrigin: localizedText("Cadre d’une autre origine")
         case .noImagePermission: localizedText("Accès à l’écran désactivé")
         case .missingKey: localizedText("Ajoutez une clé OpenAI dans les réglages")
-        case .rejectedKey: localizedText("Vérifiez votre clé OpenAI")
+        case .rejectedKey: localizedText("Clé OpenAI invalide ou refusée")
         case .tooLarge: localizedText("Extrait audio trop volumineux")
-        case .rateLimit: localizedText("Limite OpenAI atteinte")
+        case .keychainRead: localizedText("Impossible de lire la clé dans le Trousseau")
+        case .openAIPermission: localizedText("Accès à la transcription refusé")
+        case .openAIQuota: localizedText("Quota API OpenAI épuisé")
+        case .openAICredits: localizedText("Crédits API OpenAI épuisés")
+        case .openAISpendingLimit: localizedText("Plafond de dépenses OpenAI atteint")
+        case .openAIModel: localizedText("Modèle de transcription indisponible")
+        case .rateLimit: localizedText("Trop de requêtes OpenAI")
         case .network: localizedText("Connexion indisponible")
         case .server: localizedText("Erreur du service de transcription")
         case .localLanguage: DictationLanguage.limitation
@@ -166,6 +173,19 @@ package struct NuxtEvidence: Codable, Equatable, Sendable {
         }
     }
 }
+/// A visible Nuxt inspector agreeing with a separate, live target source.
+/// This is corroboration, never an additional component or an inferred call.
+package struct NuxtInspection: Codable, Equatable, Sendable {
+    package enum Surface: String, Codable, Sendable {
+        case overlay = "vue-tracer-overlay"
+        case panel = "nuxt-devtools-inspect-panel"
+    }
+    package let via: Surface
+    package let source: SourceLocation
+    package var label: String {
+        via == .panel ? localizedText("Panneau Nuxt") : localizedText("Survol Nuxt")
+    }
+}
 package struct AncestorAnnotation: Codable, Equatable, Sendable {
     package let depth: Int
     package var source: SourceLocation
@@ -223,8 +243,12 @@ package struct DOMTarget: Codable, Equatable, Sendable {
     package var selected: Bool?
     package var context: [DOMContext]?
     package var identifiers: [String: String]?
+    /// Counts in this DOM root at observation time, never a count of source calls.
+    package var identifierMatches: [String: Int]?
     /// Stable DOM ancestors, outermost first. These are not framework owners.
     package var ancestorTestIDs: [String]?
+    package var ancestorTestIDMatches: [Int]?
+    package var tableRow: Int?
     /// Full path of one-based element indices below the document element.
     /// Only comparable inside the same verified page group.
     package var nodePath: [Int]?
@@ -286,6 +310,9 @@ package struct WebObservation: Codable, Equatable, Sendable {
     package var pageGroup: String?
     package var slot: String?
     package var nuxt: NuxtEvidence?
+    package var nuxtInspector: NuxtInspection?
+    package var sourceAnnotations: [SourceAnnotation]?
+    package var storybook: StorybookSelection?
     package var address: String { origin + path }
     package var componentTitle: String? {
         components?.last?.devToolsName ?? componentFramework?.title

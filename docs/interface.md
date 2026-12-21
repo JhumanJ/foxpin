@@ -47,13 +47,17 @@ Sans glisser-déposer, ouvrez **Ajouter Foxpin avec le bouton +**. Le chemin de 
 
 ## Choisir les images et le contexte Chrome
 
-Après le pointage, le guide propose deux étapes indépendantes. **Plus tard** permet de passer chacune. Le premier écran illustre le recadrage avec un exemple fictif. Il n’effectue aucune capture.
+Après avoir activé ou passé le pointage, le guide propose deux étapes indépendantes. **Plus tard** permet de passer chacune. Le premier écran illustre le recadrage avec un exemple fictif. Il n’effectue aucune capture. Si macOS a déjà autorisé Foxpin, cliquez sur **Continuer**.
 
 <img src="screens/setup-capture.png" width="820" alt="Choisir d’autoriser les captures ou de poursuivre sans image">
 
-Le second propose d’activer Chrome et de tester la page affichée. Les sites locaux sont un choix distinct. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement.
+Le second montre les menus à ouvrir dans Chrome. Suivez les trois numéros dans la barre des menus de votre Mac. Le sélecteur au-dessus du dessin permet d’utiliser les libellés de Chrome dans une autre langue. Revenez dans Foxpin pour tester la page. Les sites locaux sont un choix distinct. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement.
 
 <img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome et choix des sites locaux">
+
+Après la configuration, les raccourcis **Capture d’écran** et **Google Chrome** de l’accueil rouvrent chaque étape séparément. Activer Chrome dans Foxpin ne garantit pas que JavaScript est disponible. **Vérifier la configuration** permet de retrouver le schéma et de lancer le diagnostic.
+
+<img src="screens/setup-revisit.png" width="820" alt="Raccourcis d’accueil pour revoir les captures et vérifier Chrome">
 
 ## Avec ou sans micro
 
@@ -67,17 +71,21 @@ Lorsque l’accessibilité est autorisée, **Annoter sans micro** fonctionne mê
 
 ## Choisir un moteur
 
-Choisissez **OpenAI** pour utiliser votre clé ou **Parakeet sur ce Mac** pour transcrire localement. La dernière étape du guide permet de configurer le moteur sur place. L’accueil indique ensuite le moteur actif. Vous pouvez en changer dans **Réglages › Voix**.
+**Parakeet Ultra** apparaît en premier, avec la mention **Recommandé** pour les langues compatibles. Foxpin le présélectionne à la première installation et conserve le moteur choisi lors des mises à jour.
+
+<img src="screens/engine-local.png" width="820" alt="Préparer Parakeet Ultra dans le guide de démarrage">
+
+Cliquez sur **Télécharger** pour lancer le transfert. Foxpin affiche le pourcentage du téléchargement, puis indique quand le Mac prépare le modèle. Le guide affiche l’état prêt une fois le chargement vérifié.
+
+<img src="screens/preparing.png" width="820" alt="Préparation du modèle de transcription local dans les réglages de la voix">
+
+Vous pouvez aussi choisir **OpenAI**. Le bouton **Tester la connexion** permet de [vérifier la clé OpenAI](guide.fr.md#tester-la-connexion-à-openai) avant de l’enregistrer.
 
 <img src="screens/engine-setup.png" width="820" alt="Configurer une clé OpenAI dans le guide de démarrage">
 
-<img src="screens/engine-local.png" width="820" alt="Préparer le moteur local sur le Mac">
+L’accueil indique le moteur actif. Vous pouvez en changer dans **Réglages › Voix**.
 
 <img src="screens/waveform.png" width="820" alt="Réglages de la voix, choix du moteur, langue et micro">
-
-Pour Parakeet, Foxpin affiche le pourcentage du téléchargement, puis indique quand le Mac prépare le modèle. Le guide affiche l’état prêt une fois le chargement vérifié.
-
-<img src="screens/preparing.png" width="820" alt="Préparation du modèle de transcription local dans les réglages de la voix">
 
 <img src="screens/ready-dark.png" width="820" alt="Accueil en apparence sombre lorsque les accès pour la voix et le pointage sont disponibles">
 
@@ -103,6 +111,10 @@ Dans **Réglages › Pointage**, la navigation locale peut être activée ou dé
 
 Dans **Réglages › Chrome**, le diagnostic affiche seulement les contrôles réalisés et propose la prochaine action utile. L’accès à un site inclut le protocole et le port.
 
+Quand JavaScript est bloqué, le schéma s’affiche automatiquement. Dans les autres cas, **Afficher le guide JavaScript** permet de le consulter à nouveau. Une fois l’option cochée dans Chrome, cliquez sur **Vérifier à nouveau** dans Foxpin.
+
+<img src="screens/chrome-guide-fr.png" width="710" alt="Dans Chrome, ouvrir Présentation, puis Options pour les développeurs et cocher Autoriser JavaScript dans les événements AppleScript">
+
 <img src="screens/chrome-origin.png" width="820" alt="Autoriser le site affiché pour la prise ou de façon permanente">
 
 Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du site à côté de son adresse. Les vignettes enregistrées sont disponibles hors ligne. Une initiale colorée remplace les images indisponibles. **Retirer** révoque l’autorisation et efface l’icône.
@@ -110,6 +122,14 @@ Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du si
 <img src="screens/site-icons.png" width="650" alt="Autorisations de sites avec vignette locale, initiale et bouton Retirer">
 
 **Contexte Vue DevTools** indique qu’un composant a pu être relié à un élément testé via le registre Vue DevTools. Chrome peut isoler ce registre, même si l’extension est installée.
+
+**Composant confirmé** identifie un composant au point testé. **Partiel** indique les informations disponibles quand la cible n’expose pas son composant. Dans cet exemple, le template Vue et la position visible dans l’inspecteur Nuxt concordent. La ligne d’appel du composant reste inconnue.
+
+<img src="screens/chrome-inspector.png" width="820" alt="Diagnostic avec une source Nuxt concordante et un template Vue, tous deux partiels">
+
+Une annotation HTML peut indiquer la position d’une balise sans révéler le composant qui la rend. Chaque repère précise si la position appartient à la cible ou à un parent.
+
+<img src="screens/chrome-annotation.png" width="820" alt="Diagnostic partiel avec une annotation de source au centre et aucun composant confirmé">
 
 **Fichiers Vue détectés** indique que les styles de la page ont pu être reliés à des fichiers Vue. Le lien précis avec la cible est déterminé à chaque geste. Un fichier de style seul ne donne pas la ligne d’appel du composant.
 

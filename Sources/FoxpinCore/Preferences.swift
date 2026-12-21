@@ -2,7 +2,7 @@ import Foundation
 
 package struct Preferences: Codable, Equatable, Sendable {
     package init() {}
-    package var engine: Engine = .openAI
+    package var engine: Engine = .local
     package var interfaceLanguage: AppLanguage?
     package var dictationLanguage: DictationLanguage = .technical
     package var metadataLanguage: AppLanguage = .en
@@ -32,18 +32,20 @@ package struct Preferences: Codable, Equatable, Sendable {
     /// Unfinished setup step for the system's "Quit & Reopen" action. No grant is persisted.
     package var resumeAccess: String?
 
-    package mutating func beginGuide(screenAccess: Bool) {
+    package mutating func beginGuide() {
         if !hasSeenGuide {
             hasSeenGuide = true
             contextStep = .capture
         }
-        if contextStep == .capture && (screenAccess || imageMode == .off) {
+        // A pre-existing macOS grant says nothing about whether the user has seen the example.
+        if contextStep == .capture && imageMode == .off {
             advanceGuide()
         }
     }
 
     package mutating func advanceGuide() {
-        contextStep = contextStep == .capture && !chrome ? .chrome : nil
+        // Chrome may be enabled even when Apple Events or JavaScript still need setup.
+        contextStep = contextStep == .capture ? .chrome : nil
     }
 
     /// Only settings are eligible for automatic recovery. Sessions, skills and

@@ -40,10 +40,12 @@ struct VoiceEngineEditor: View {
                 Spacer()
             }
             ChoiceBar(
-                "OpenAI", localizedText("Parakeet sur ce Mac"),
+                studio.preferences.dictationLanguage.supportedLocally
+                    ? localizedText("Parakeet · Recommandé") : localizedText("Parakeet sur ce Mac"),
+                "OpenAI",
                 second: Binding(
-                    get: { studio.preferences.engine == .local },
-                    set: { studio.preferences.engine = $0 ? .local : .openAI }
+                    get: { studio.preferences.engine == .openAI },
+                    set: { studio.preferences.engine = $0 ? .openAI : .local }
                 )
             ).disabled(studio.phase.busy)
         }
@@ -55,22 +57,26 @@ struct VoiceEngineEditor: View {
                         "À l’arrêt, l’audio et vos indications de langue et de vocabulaire sont envoyés à OpenAI. Les captures et les cibles restent sur le Mac."
                     )
                 ) {
-                    Readiness(
-                        studio.hasKey ? localizedText("Clé disponible") : localizedText("Sans clé"),
-                        studio.hasKey ? true : nil)
+                    Label(
+                        studio.hasKey ? localizedText("Clé enregistrée") : localizedText("Sans clé"),
+                        systemImage: studio.hasKey ? "key.fill" : "key"
+                    ).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.muted)
                 }
                 Rule()
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         SecureField(
                             studio.hasKey ? localizedText("Remplacer la clé OpenAI") : localizedText("Clé API OpenAI"),
-                            text: $key
+                            text: Binding(
+                                get: { key },
+                                set: { value in
+                                    studio.clearConnectionTest()
+                                    key = value
+                                })
                         )
                         .textFieldStyle(SoftFieldStyle()).onSubmit { save() }
-                        Button(localizedText("Enregistrer")) { save() }.disabled(
-                            key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        )
-                        .buttonStyle(ActionStyle())
+                        Button(localizedText("Enregistrer")) { save() }
+                            .disabled(!canSave).buttonStyle(ActionStyle())
                     }
                     HStack {
                         Link(destination: Self.apiKeysURL) {
@@ -82,20 +88,21 @@ struct VoiceEngineEditor: View {
                         }
                         .font(.system(size: 12, weight: .medium)).foregroundStyle(Color.rust)
                         .help(Self.apiKeysURL.absoluteString)
-                        Spacer()
+                        Spacer(minLength: 4)
+                        Hint(localizedText("Enregistrement dans le Trousseau de ce Mac."))
                         if studio.hasKey {
                             Button(localizedText("Supprimer la clé"), role: .destructive) { remove = true }.controlSize(
                                 .small)
                         }
                     }
-                    Hint(localizedText("Clé stockée dans le Trousseau de ce Mac."))
+                    Divider().padding(.vertical, 2)
+                    connectionControl
                 }.padding(16)
             }.confirmationDialog(localizedText("Supprimer la clé du Trousseau ?"), isPresented: $remove) {
                 Button(localizedText("Supprimer"), role: .destructive) {
-                    studio.storeKey("")
-                    key = ""
+                    if studio.storeKey("") { key = "" }
                 }
-            }
+            }.onDisappear { studio.clearConnectionTest() }
             if !guided {
                 Card {
                     TextSetting(
@@ -105,14 +112,59 @@ struct VoiceEngineEditor: View {
                         placeholder: "Vue, Nuxt, OpnForm, RayDocs", value: $studio.preferences.glossary)
                 }
             }
+        } else if guided && !studio.preferences.dictationLanguage.supportedLocally {
+            Card {
+                Row("cpu", "Parakeet Ultra", DictationLanguage.limitation) {
+                    Button(localizedText("Langues")) { studio.screen = .voice }
+                        .buttonStyle(ActionStyle(primary: false))
+                }
+            }
         } else {
             ParakeetCard(studio: studio)
         }
     }
+    private var canSave: Bool {
+        studio.connectionTest != .testing && !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
     private func save() {
-        guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        studio.storeKey(key)
-        key = ""
+        if canSave, studio.storeKey(key) { key = "" }
+    }
+    @ViewBuilder private var connectionControl: some View {
+        HStack(spacing: 14) {
+            Button {
+                studio.testConnection(draft: key)
+            } label: {
+                if studio.connectionTest == .testing {
+                    HStack {
+                        ProgressView().controlSize(.small)
+                        Text(localizedText("Test en cours…"))
+                    }
+                } else {
+                    Text(localizedText("Tester la connexion"))
+                }
+            }
+            .buttonStyle(ActionStyle(primary: false)).fixedSize()
+            .disabled(!studio.canTestConnection(draft: key))
+            VStack(alignment: .leading, spacing: 3) {
+                Hint(
+                    localizedText(
+                        "Le test envoie une seconde de silence à OpenAI, sans utiliser le micro. Des frais API peuvent s’appliquer."
+                    ))
+                if !key.isEmpty && studio.connectionTest != .success {
+                    Hint(localizedText("Le test utilise la clé saisie sans l’enregistrer."))
+                }
+            }
+        }
+        switch studio.connectionTest {
+        case .success:
+            Readiness(
+                key.isEmpty
+                    ? localizedText("Connexion réussie")
+                    : localizedText("OpenAI a accepté le test. Enregistrez cette clé pour l’utiliser."), true)
+        case .failure(let reason):
+            OpenAIErrorView(reason: reason)
+        case .idle, .testing: EmptyView()
+        }
     }
 }
 
@@ -125,7 +177,7 @@ private struct ParakeetCard: View {
             Row(
                 "cpu", "Parakeet Ultra",
                 localizedText(
-                    "L’audio reste sur ce Mac. Un téléchargement d’environ 630 Mo permet de dicter hors ligne avec les temps par mot."
+                    "Dictée hors ligne sur ce Mac (environ 630 Mo à télécharger). Foxpin place les repères entre les mots au plus près de chaque clic."
                 )
             ) {
                 switch studio.modelActivity {

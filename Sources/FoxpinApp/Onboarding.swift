@@ -9,28 +9,75 @@ struct GuideView: View {
     var body: some View {
         if studio.needsInstallation {
             Welcome(studio: studio)
-        } else if studio.access, let step = studio.preferences.contextStep {
+        } else if let step = studio.contextStep {
             switch step {
-            case .capture:
-                CaptureSetup(studio: studio)
-                    .onAppear {
-                        if studio.screenAccess || studio.preferences.imageMode == .off {
-                            studio.advanceContext(.capture)
-                        }
-                    }
+            case .capture: CaptureSetup(studio: studio)
             case .chrome: ChromeSetup(studio: studio)
             }
-        } else if studio.access || studio.voiceOnlySetup {
-            if studio.voiceReady {
-                QuickStart(studio: studio)
-            } else if studio.micAccess == .authorized {
-                VoiceSetup(studio: studio)
-            } else {
-                MicrophoneSetup(studio: studio)
-            }
         } else {
-            PointingSetup(studio: studio)
+            VStack(spacing: 22) {
+                if studio.access || studio.voiceOnlySetup {
+                    if studio.voiceReady {
+                        QuickStart(studio: studio)
+                    } else if studio.micAccess == .authorized {
+                        VoiceSetup(studio: studio)
+                    } else {
+                        MicrophoneSetup(studio: studio)
+                    }
+                } else {
+                    PointingSetup(studio: studio)
+                }
+                if studio.preferences.contextStep == nil && studio.waitingFor == nil {
+                    ContextShortcuts(studio: studio)
+                }
+            }
         }
+    }
+}
+
+/// Keep skipped steps reachable without replaying setup or asking macOS for a permission.
+private struct ContextShortcuts: View {
+    @ObservedObject var studio: Studio
+    var body: some View {
+        HStack(spacing: 12) {
+            shortcut(
+                .capture, title: localizedText("Capture d’écran"), symbol: "rectangle.dashed",
+                label: localizedText("Configurer les captures d’écran"),
+                ready: studio.screenAccess && studio.preferences.imageMode != .off)
+            shortcut(
+                .chrome, title: "Google Chrome", symbol: "globe", label: localizedText("Configurer Chrome"),
+                ready: studio.preferences.chrome && studio.report.dom == true)
+        }.frame(maxWidth: 514).disabled(studio.phase.busy || studio.requestingMic || studio.diagnosing)
+    }
+
+    private func shortcut(
+        _ step: Preferences.ContextStep, title: String, symbol: String, label: String, ready: Bool
+    ) -> some View {
+        Button {
+            studio.revisitContext(step)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(Color.rust)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.system(size: 13, weight: .semibold))
+                    if ready {
+                        Readiness(
+                            step == .capture ? localizedText("Autorisée") : localizedText("Chrome est prêt"), true)
+                    } else {
+                        Text(
+                            step == .chrome && studio.preferences.chrome
+                                ? localizedText("Vérifier la configuration") : localizedText("Configurer")
+                        ).font(.system(size: 12)).foregroundStyle(Color.rust)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.muted)
+            }.padding(.horizontal, 12).padding(.vertical, 11)
+                .background(Color.sectionFill, in: RoundedRectangle(cornerRadius: 13))
+                .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(Color.line))
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(label).help(label)
     }
 }
 
@@ -89,7 +136,7 @@ private struct SetupHeader: View {
                                 ? localizedText("Autorisé")
                                 : item == step ? localizedText("En cours") : localizedText("Non configuré"))
                 }
-            }.padding(.bottom, 25)
+            }.padding(.bottom, step == .chrome ? 12 : 25)
             if step == .capture || step == .chrome {
                 Text(localizedText("Facultatif")).font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color.rust).padding(.bottom, 7)
@@ -197,12 +244,8 @@ private struct CaptureSetup: View {
         VStack(spacing: 20) {
             SetupHeader(
                 studio: studio, step: .capture,
-                title: waiting ? SystemAccess.capture.title : localizedText("Ajoutez une image à vos repères"),
-                detail: waiting
-                    ? SystemAccess.capture.instruction
-                    : localizedText(
-                        "Foxpin capture la zone que vous pointez. Les images restent sur ce Mac. Aucune vidéo n’est enregistrée."
-                    )
+                title: SystemAccess.capture.title,
+                detail: waiting ? SystemAccess.capture.instruction : localizedText("Ajoutez une image à vos repères")
             )
             if !waiting {
                 // A synthetic crop, never a screen read before permission.
@@ -230,17 +273,40 @@ private struct CaptureSetup: View {
                     }.padding(.horizontal, 28).padding(.vertical, 28)
                 }.fixedSize().accessibilityHidden(true).padding(.vertical, 5)
             }
-            Button(waiting ? localizedText("Ouvrir les réglages") : localizedText("Autoriser les captures")) {
-                studio.ask(.capture)
-            }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.requestingMic)
-            Button(localizedText("Plus tard")) { studio.advanceContext(.capture) }
-                .buttonStyle(.plain).foregroundStyle(Color.rust)
+            if !studio.access { PointingReminder() }
+            if studio.preferences.imageMode == .off {
+                Hint(localizedText("Les captures sont désactivées dans Confidentialité."))
+                Button(Screen.privacy.title) { studio.screen = .privacy }.buttonStyle(ActionStyle(large: true))
+                Button(localizedText("Retour à l’accueil")) { studio.advanceContext(.capture) }
+                    .buttonStyle(.plain).foregroundStyle(Color.rust)
+            } else if studio.screenAccess {
+                Readiness(localizedText("Capture d’écran autorisée"), true)
+                Button(localizedText("Continuer")) { studio.advanceContext(.capture) }
+                    .buttonStyle(ActionStyle(large: true))
+            } else {
+                Button(waiting ? localizedText("Ouvrir les réglages") : localizedText("Autoriser les captures")) {
+                    studio.ask(.capture)
+                }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.requestingMic)
+                Button(localizedText("Plus tard")) { studio.advanceContext(.capture) }
+                    .buttonStyle(.plain).foregroundStyle(Color.rust)
+            }
             if waiting {
                 Hint(localizedText("L’accès est vérifié automatiquement à votre retour."))
                 AccessTrouble(studio: studio, item: .capture).frame(maxWidth: 430)
                 InstallationIssue(studio: studio)
+            } else {
+                Label(
+                    localizedText("Les captures restent sur ce Mac. Foxpin ne diffuse pas votre écran."),
+                    systemImage: "lock"
+                ).foregroundStyle(Color.muted).font(.callout)
             }
         }.frame(maxWidth: .infinity)
+    }
+}
+
+private struct PointingReminder: View {
+    var body: some View {
+        Hint(localizedText("Pour utiliser ces options pendant une prise, activez aussi le pointage."))
     }
 }
 
@@ -254,14 +320,15 @@ private struct ChromeSetup: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 10) {
             SetupHeader(
-                studio: studio, step: .chrome, title: localizedText("Enrichir les repères Chrome"),
-                detail: localizedText(
-                    "Sur les sites autorisés, Foxpin peut identifier l’élément pointé, ses styles et ses composants Vue, Nuxt ou React."
-                )
+                studio: studio, step: .chrome,
+                title: studio.report.javaScript == false
+                    ? localizedText("Activez JavaScript dans Chrome") : localizedText("Enrichir les repères Chrome"),
+                detail: localizedText("Identifiez les éléments, styles et composants des sites autorisés.")
             )
-            if studio.preferences.chrome {
+            if !studio.access { PointingReminder() }
+            if studio.preferences.chrome, studio.report.hasResult, studio.report.javaScript != false {
                 ChromeView(studio: studio, guided: true)
                 if studio.report.dom == true && !studio.diagnosing {
                     Button(localizedText("Continuer")) { studio.advanceContext(.chrome) }
@@ -270,22 +337,36 @@ private struct ChromeSetup: View {
                     later
                 }
             } else {
-                Card {
-                    Row(
-                        "globe", localizedText("Diagnostic de l’onglet actif"),
-                        localizedText(
-                            "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur."
-                        )
-                    ) {}
-                    Rule()
-                    LocalSitesRow(enabled: $includeLocal)
-                }.frame(maxWidth: 500).padding(.vertical, 5)
-                Button(localizedText("Activer et tester Chrome")) {
-                    studio.preferences.localSites = includeLocal
-                    studio.preferences.chrome = true
-                    studio.diagnose(consent: true)
-                }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.diagnosing)
-                later
+                ChromeMenuGuide()
+                if !studio.preferences.chrome {
+                    Card { LocalSitesRow(enabled: $includeLocal) }
+                }
+                Hint(
+                    localizedText(
+                        "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau."))
+                HStack(spacing: 20) {
+                    Button {
+                        if !studio.preferences.chrome {
+                            studio.preferences.localSites = includeLocal
+                            studio.preferences.chrome = true
+                        }
+                        studio.diagnose(consent: true)
+                    } label: {
+                        if studio.diagnosing {
+                            HStack {
+                                ProgressView().controlSize(.small)
+                                Text(localizedText("Vérification en cours…"))
+                            }
+                        } else {
+                            Text(
+                                !studio.preferences.chrome
+                                    ? localizedText("Activer et tester Chrome")
+                                    : studio.report.hasResult
+                                        ? localizedText("Vérifier à nouveau") : localizedText("Lancer le diagnostic"))
+                        }
+                    }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.diagnosing)
+                    later
+                }
             }
         }.frame(maxWidth: .infinity)
     }
@@ -518,10 +599,6 @@ private struct QuickStart: View {
                 Text(
                     studio.preferences.engine == .local
                         ? localizedText("Parakeet sur ce Mac") : localizedText("Transcription OpenAI"))
-                Text("·")
-                Text(
-                    studio.screenAccess && studio.preferences.imageMode != .off
-                        ? localizedText("Captures locales") : localizedText("Sans image"))
                 Text("·")
                 Button(localizedText("Gérer les accès")) { studio.screen = .permissions }.buttonStyle(.plain)
                     .foregroundStyle(Color.rust)

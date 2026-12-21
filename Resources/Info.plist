@@ -6,8 +6,8 @@
   <key>CFBundleExecutable</key><string>Foxpin</string>
   <key>CFBundleIdentifier</key><string>net.nahum.foxpin</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleVersion</key><string>10</string>
-  <key>CFBundleShortVersionString</key><string>1.0.9</string>
+  <key>CFBundleVersion</key><string>11</string>
+  <key>CFBundleShortVersionString</key><string>1.0.10</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleDevelopmentRegion</key><string>fr</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>

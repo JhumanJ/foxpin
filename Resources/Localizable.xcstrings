@@ -1724,6 +1724,71 @@
         }
       }
     },
+    "Accès à la transcription refusé": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès à la transcription refusé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription access denied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso a la transcripción denegado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf Transkription verweigert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无权使用转写功能"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字起こしへのアクセスが拒否されました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso à transcrição negado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso alla trascrizione negato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 텍스트 변환 권한이 없습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ к расшифровке запрещён"
+          }
+        }
+      }
+    },
     "Accès à l’écran désactivé": {
       "extractionState": "manual",
       "localizations": {
@@ -2699,6 +2764,71 @@
         }
       }
     },
+    "Afficher le guide JavaScript": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le guide JavaScript"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show JavaScript guide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar la guía de JavaScript"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript-Anleitung anzeigen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 JavaScript 指南"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript の設定ガイドを表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar guia de JavaScript"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra la guida JavaScript"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자바스크립트 가이드 보기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать инструкцию по JavaScript"
+          }
+        }
+      }
+    },
     "Afficher les modèles dans le Finder": {
       "extractionState": "manual",
       "localizations": {
@@ -3414,6 +3544,201 @@
         }
       }
     },
+    "Annotation de la cible": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotation de la cible"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target annotation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotación del elemento"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotation am Ziel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标注解"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対象の注釈"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotação do alvo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotazione dell’elemento"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대상 주석"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аннотация элемента"
+          }
+        }
+      }
+    },
+    "Annotation de source": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotation de source"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source annotation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotación de origen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelltextannotation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源码注解"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ソースの注釈"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotação de origem"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotazione del codice sorgente"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소스 주석"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аннотация исходного кода"
+          }
+        }
+      }
+    },
+    "Annotation du parent DOM +%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotation du parent DOM +%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOM ancestor annotation +%lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotación del ancestro DOM +%lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotation am DOM-Vorfahren +%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOM 祖先注解 +%lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOM 祖先の注釈 +%lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotação do ancestral DOM +%lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annotazione dell’antenato DOM +%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOM 상위 요소 주석 +%lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аннотация родителя DOM +%lld"
+          }
+        }
+      }
+    },
     "Annoter sans micro": {
       "extractionState": "manual",
       "localizations": {
@@ -3930,6 +4255,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отменено"
+          }
+        }
+      }
+    },
+    "Aperçu Storybook · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu Storybook · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook preview · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de Storybook · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook-Vorschau · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook 预览 · %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook プレビュー · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévia do Storybook · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteprima Storybook · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook 미리보기 · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предпросмотр Storybook · %@"
           }
         }
       }
@@ -4580,6 +4970,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дождитесь появления содержимого в Chrome и повторите проверку."
+          }
+        }
+      }
+    },
+    "Attendez un instant avant de réessayer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez un instant avant de réessayer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un momento antes de volver a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte kurz und versuche es erneut."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍后再试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらく待ってからもう一度お試しください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguarde um momento e tente novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendi un momento e riprova."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠시 후 다시 시도하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немного подождите и повторите попытку."
           }
         }
       }
@@ -5884,6 +6339,71 @@
         }
       }
     },
+    "Autoriser JavaScript dans les événements AppleScript": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser JavaScript dans les événements AppleScript"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow JavaScript from Apple Events"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permtir JavaScript desde Eventos de Apple"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript von Apple Events erlauben"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 Apple 事件中的 JavaScript"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Events からの JavaScript を許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir o JavaScript do Eventos da Apple"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti JavaScript da Apple Events"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Events의 자바스크립트 허용"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить JavaScript из событий Apple"
+          }
+        }
+      }
+    },
     "Autoriser cette copie": {
       "extractionState": "manual",
       "localizations": {
@@ -6989,6 +7509,71 @@
         }
       }
     },
+    "Capture d’écran autorisée": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture d’écran autorisée"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen capture allowed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captura de pantalla autorizada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirmaufnahme erlaubt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许截屏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面収録を許可済み"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captura de tela permitida"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cattura schermo autorizzata"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 캡처 허용됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захват экрана разрешён"
+          }
+        }
+      }
+    },
     "Capture indisponible": {
       "extractionState": "manual",
       "localizations": {
@@ -7310,6 +7895,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Локальные снимки"
+          }
+        }
+      }
+    },
+    "Caster…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caster…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cast…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streamen…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投放…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャスト…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasmetti…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Трансляция…"
           }
         }
       }
@@ -9524,67 +10174,132 @@
         }
       }
     },
-    "Clé disponible": {
+    "Clé OpenAI invalide ou refusée": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clé disponible"
+            "value": "Clé OpenAI invalide ou refusée"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key available"
+            "value": "Invalid or rejected OpenAI key"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clave disponible"
+            "value": "Clave de OpenAI no válida o rechazada"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlüssel vorhanden"
+            "value": "OpenAI-Schlüssel ungültig oder abgelehnt"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密钥可用"
+            "value": "OpenAI 密钥无效或被拒绝"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーあり"
+            "value": "OpenAI キーが無効か拒否されました"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chave disponível"
+            "value": "Chave da OpenAI inválida ou recusada"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiave disponibile"
+            "value": "Chiave OpenAI non valida o rifiutata"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "키 있음"
+            "value": "OpenAI 키가 유효하지 않거나 거부됨"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ доступен"
+            "value": "Ключ OpenAI недействителен или отклонён"
+          }
+        }
+      }
+    },
+    "Clé enregistrée": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé enregistrée"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave guardada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel gespeichert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥已保存"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを保存済み"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave salva"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiave salvata"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 저장됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ сохранён"
           }
         }
       }
@@ -9654,71 +10369,6 @@
         }
       }
     },
-    "Clé stockée dans le Trousseau de ce Mac.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clé stockée dans le Trousseau de ce Mac."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stored in this Mac’s Keychain."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La clave se guarda en el llavero de este Mac."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Schlüssel wird im Schlüsselbund dieses Mac gespeichert."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "密钥存储在此 Mac 的钥匙串中。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キーはこの Mac のキーチェーンに保存されます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A chave é salva nas Chaves deste Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chiave salvata nel Portachiavi del Mac."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 Mac의 키체인에 키가 저장됩니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ключ хранится в Связке ключей на этом Mac."
-          }
-        }
-      }
-    },
     "Clé supprimée du Trousseau.": {
       "extractionState": "manual",
       "localizations": {
@@ -9780,6 +10430,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ключ удалён из Связки ключей."
+          }
+        }
+      }
+    },
+    "Code source": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code source"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Source"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver código fuente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelltext anzeigen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示源代码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ソースを表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exibir o código fonte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizza sorgente"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소스 보기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просмотр исходного кода"
           }
         }
       }
@@ -10434,6 +11149,136 @@
         }
       }
     },
+    "Composant confirmé ailleurs dans la fenêtre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composant confirmé ailleurs dans la fenêtre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Component confirmed elsewhere in the window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente confirmado en otra zona de la ventana"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komponente an anderer Stelle im Fenster bestätigt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已确认窗口其他位置的组件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウ内の別の場所でコンポーネントを確認"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente confirmado em outro ponto da janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente confermato altrove nella finestra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창의 다른 위치에서 구성 요소 확인됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компонент подтверждён в другой части окна"
+          }
+        }
+      }
+    },
+    "Composant confirmé au centre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composant confirmé au centre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Component confirmed at center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente confirmado en el centro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komponente in der Mitte bestätigt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已确认中心的组件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央のコンポーネントを確認"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente confirmado no centro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente confermato al centro"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가운데 구성 요소 확인됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компонент подтверждён в центре"
+          }
+        }
+      }
+    },
     "Composant non identifié sur cette cible": {
       "extractionState": "manual",
       "localizations": {
@@ -10625,136 +11470,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Компоненты React, Vue и Nuxt"
-          }
-        }
-      }
-    },
-    "Composants ailleurs dans la fenêtre": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Composants ailleurs dans la fenêtre"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Components elsewhere in the window"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componentes en otra parte de la ventana"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komponenten an anderer Stelle im Fenster"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "窗口其他位置的组件"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウインドウ内の別の場所のコンポーネント"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componentes em outra parte da janela"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componenti altrove nella finestra"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "창의 다른 위치에 있는 구성 요소"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Компоненты в другой части окна"
-          }
-        }
-      }
-    },
-    "Composants au centre": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Composants au centre"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Components at center"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componentes en el centro"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komponenten in der Mitte"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "中心位置有组件"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "中央にコンポーネントあり"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componentes no centro"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componenti al centro"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중앙에 구성 요소 있음"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Компоненты в центре"
           }
         }
       }
@@ -11019,6 +11734,71 @@
         }
       }
     },
+    "Configurer Chrome": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer Chrome"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome einrichten"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置 Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome を設定"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar o Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 설정"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить Chrome"
+          }
+        }
+      }
+    },
     "Configurer le pointage": {
       "extractionState": "manual",
       "localizations": {
@@ -11080,6 +11860,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настроить указание"
+          }
+        }
+      }
+    },
+    "Configurer les captures d’écran": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer les captures d’écran"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up screenshots"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar las capturas de pantalla"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirmfotos einrichten"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置截屏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクリーンショットを設定"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar capturas de tela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura le istantanee"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크린샷 설정"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить снимки экрана"
           }
         }
       }
@@ -11214,6 +12059,71 @@
         }
       }
     },
+    "Connexion réussie": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion réussie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection successful"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión correcta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung erfolgreich"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接成功"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続に成功しました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexão bem-sucedida"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connessione riuscita"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 성공"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение установлено"
+          }
+        }
+      }
+    },
     "Conserver les prises pendant": {
       "extractionState": "manual",
       "localizations": {
@@ -11340,6 +12250,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохранять аудио после расшифровки"
+          }
+        }
+      }
+    },
+    "Console JavaScript": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Console JavaScript"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript Console"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consola JavaScript"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript-Konsole"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript 控制台"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JavaScript コンソール"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Console JavaScript"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Console JavaScript"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자바스크립트 콘솔"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Консоль JavaScript"
           }
         }
       }
@@ -12904,6 +13879,136 @@
         }
       }
     },
+    "Croisez la route, les identifiants des parents et le contexte avec le dépôt. Un identifiant unique dans le DOM peut correspondre à plusieurs appels.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croisez la route, les identifiants des parents et le contexte avec le dépôt. Un identifiant unique dans le DOM peut correspondre à plusieurs appels."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the route, ancestor IDs and context against the repository. A unique DOM ID can match several call sites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrasta la ruta, los identificadores de los ancestros y el contexto con el repositorio. Un ID único en el DOM puede corresponder a varias llamadas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergleiche Route, IDs der übergeordneten Elemente und Kontext mit dem Repository. Eine eindeutige DOM-ID kann zu mehreren Aufrufstellen passen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在代码库中核对路由、祖先元素的 ID 和上下文。DOM 中唯一的 ID 可能对应多个调用位置。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルート、祖先要素の ID、コンテキストをリポジトリと照合してください。DOM で一意の ID でも、複数の呼び出し箇所に該当する場合があります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira a rota, os IDs dos elementos ancestrais e o contexto no repositório. Um ID único no DOM pode corresponder a vários locais de chamada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confronta il percorso, gli ID degli antenati e il contesto con il repository. Un ID univoco nel DOM può corrispondere a più punti di chiamata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장소에서 경로, 상위 요소 ID 및 컨텍스트를 대조하세요. DOM에서 고유한 ID도 여러 호출 위치와 일치할 수 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверьте маршрут, идентификаторы родительских элементов и контекст с репозиторием. Уникальному ID в DOM могут соответствовать несколько мест вызова."
+          }
+        }
+      }
+    },
+    "Crédits API OpenAI épuisés": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédits API OpenAI épuisés"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out of OpenAI API credits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos de la API de OpenAI agotados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI-API-Guthaben aufgebraucht"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API 余额已用完"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API のクレジットがなくなりました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos da API da OpenAI esgotados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crediti API OpenAI esauriti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API 크레딧을 모두 사용했습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кредиты API OpenAI закончились"
+          }
+        }
+      }
+    },
     "Crée un lien vers cette copie de l’app dans ~/.local/bin. Placez l’app à son emplacement définitif avant l’installation.": {
       "extractionState": "manual",
       "localizations": {
@@ -13164,67 +14269,132 @@
         }
       }
     },
-    "Dans Chrome, ouvrez Présentation › Options pour les développeurs › Autoriser JavaScript dans les événements AppleScript. En anglais, View › Developer › Allow JavaScript from Apple Events.": {
+    "Dans Chrome, utilisez la barre des menus du Mac et cochez l’option en bleu.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Chrome, ouvrez Présentation › Options pour les développeurs › Autoriser JavaScript dans les événements AppleScript. En anglais, View › Developer › Allow JavaScript from Apple Events."
+            "value": "Dans Chrome, utilisez la barre des menus du Mac et cochez l’option en bleu."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Chrome, choose View › Developer › Allow JavaScript from Apple Events."
+            "value": "In Chrome, use the Mac menu bar to check the option highlighted in blue."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Chrome, selecciona Ver › Desarrollador › Permitir JavaScript de Apple Events."
+            "value": "En Chrome, usa la barra de menús del Mac y marca la opción resaltada en azul."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne in Chrome Darstellung › Entwickler › JavaScript von Apple Events zulassen."
+            "value": "Öffne in Chrome die Mac-Menüleiste und aktiviere die blau markierte Option."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Chrome 中，选择“视图 › 开发者 › 允许 Apple 事件中的 JavaScript”。"
+            "value": "在 Chrome 中，使用 Mac 菜单栏勾选蓝色高亮的选项。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome で「表示 › 開発 / 管理 › Apple Events からの JavaScript を許可」を選択します。"
+            "value": "Chrome で Mac のメニューバーを開き、青く表示された項目にチェックを入れます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Chrome, abra Visualizar › Desenvolvedor › Permitir JavaScript de Eventos da Apple."
+            "value": "No Chrome, use a barra de menus do Mac e marque a opção destacada em azul."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Chrome, apri Visualizza › Sviluppatore › Consenti JavaScript da eventi Apple."
+            "value": "In Chrome, usa la barra dei menu del Mac e spunta l’opzione evidenziata in blu."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome에서 보기 › 개발자 › Apple 이벤트의 JavaScript 허용을 선택하세요."
+            "value": "Chrome에서 Mac 메뉴 막대를 열고 파란색으로 표시된 옵션을 선택하세요."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В Chrome выберите «Вид › Разработчик › Разрешить JavaScript из событий Apple»."
+            "value": "В Chrome откройте меню в строке меню Mac и отметьте выделенный синим пункт."
+          }
+        }
+      }
+    },
+    "Dans la barre des menus en haut du Mac, ouvrez %@, puis %@ et cochez %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la barre des menus en haut du Mac, ouvrez %@, puis %@ et cochez %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the menu bar at the top of your Mac screen, open %@, then %@, and check %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la barra de menús de la parte superior de la pantalla del Mac, abre %@, luego %@ y marca %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in der Menüleiste oben auf dem Mac zuerst „%@“, dann „%@“ und aktiviere „%@“."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 屏幕顶部的菜单栏中，依次打开“%@”和“%@”，然后勾选“%@”。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac の画面上部のメニューバーで「%@」→「%@」の順に開き、「%@」にチェックを入れます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na barra de menus na parte superior da tela do Mac, abra %@, depois %@ e marque %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella barra dei menu in alto sul Mac, apri %@, poi %@ e seleziona %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 화면 상단의 메뉴 막대에서 ‘%@’, ‘%@’ 순서로 열고 ‘%@’ 항목을 선택하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В строке меню вверху экрана Mac откройте «%@», затем «%@» и установите флажок «%@»."
           }
         }
       }
@@ -13875,6 +15045,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Диктовка скопирована"
+          }
+        }
+      }
+    },
+    "Dictée hors ligne sur ce Mac (environ 630 Mo à télécharger). Foxpin place les repères entre les mots au plus près de chaque clic.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictée hors ligne sur ce Mac (environ 630 Mo à télécharger). Foxpin place les repères entre les mots au plus près de chaque clic."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictate offline on this Mac after a one-time download of about 630 MB. Foxpin places markers between words as close as possible to each click."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicta sin conexión en este Mac tras descargar unos 630 MB. Foxpin coloca los marcadores entre palabras lo más cerca posible del momento de cada clic."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einem Download von etwa 630 MB kannst du auf diesem Mac offline diktieren. Foxpin setzt Markierungen zwischen die Wörter, die du zum Zeitpunkt des Klicks sagst."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载约 630 MB 的模型后，即可在此 Mac 上离线听写。Foxpin 会将标记插入最接近每次点击时间的词语之间。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約630 MBのモデルをダウンロードすると、このMacでオフライン音声入力ができます。Foxpinは各クリックの時点に最も近い単語の区切りにマーカーを挿入します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dite offline neste Mac após baixar cerca de 630 MB. O Foxpin insere os marcadores entre as palavras o mais perto possível do momento de cada clique."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detta offline su questo Mac dopo aver scaricato circa 630 MB. Foxpin inserisce i marcatori tra le parole il più vicino possibile al momento di ogni clic."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "약 630MB를 다운로드하면 이 Mac에서 오프라인으로 받아쓸 수 있습니다. Foxpin은 각 클릭 시점에 가장 가까운 단어 사이에 마커를 삽입합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После загрузки около 630 МБ можно диктовать на этом Mac без интернета. Foxpin вставляет метки между словами как можно ближе к моменту каждого щелчка."
           }
         }
       }
@@ -14789,6 +16024,71 @@
         }
       }
     },
+    "Déverrouillez le Trousseau et autorisez Foxpin à lire la clé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouillez le Trousseau et autorisez Foxpin à lire la clé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Keychain and allow Foxpin to read the key."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea el llavero y permite que Foxpin lea la clave."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperre den Schlüsselbund und erlaube Foxpin, den Schlüssel zu lesen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请解锁钥匙串并允许 Foxpin 读取密钥。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーチェーンのロックを解除し、Foxpin にキーの読み取りを許可してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueie as Chaves e permita que o Foxpin leia a chave."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca il Portachiavi e consenti a Foxpin di leggere la chiave."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키체인의 잠금을 해제하고 Foxpin이 키를 읽도록 허용하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте Связку ключей и разрешите Foxpin прочитать ключ."
+          }
+        }
+      }
+    },
     "En attente du contenu": {
       "extractionState": "manual",
       "localizations": {
@@ -15110,6 +16410,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запись"
+          }
+        }
+      }
+    },
+    "Enregistrement dans le Trousseau de ce Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement dans le Trousseau de ce Mac."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keys are saved in this Mac’s Keychain."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave se guarda en el llavero de este Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicherort ist der Schlüsselbund dieses Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥将保存到此 Mac 的钥匙串。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーはこの Mac のキーチェーンに保存されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave é salva nas Chaves deste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiave viene salvata nel Portachiavi del Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키는 이 Mac의 키체인에 저장됩니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ сохраняется в Связке ключей этого Mac."
           }
         }
       }
@@ -15634,6 +16999,71 @@
         }
       }
     },
+    "Examiner les éléments": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examiner les éléments"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect Elements"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspeccionar elementos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemente untersuchen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查元素"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要素の検証"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspecionar elementos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ispeziona elementi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요소 검사"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить элементы"
+          }
+        }
+      }
+    },
     "Exclusions": {
       "extractionState": "manual",
       "localizations": {
@@ -15955,6 +17385,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Аудиофрагмент слишком большой"
+          }
+        }
+      }
+    },
+    "Facturation de l’API": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturation de l’API"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API billing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturación de la API"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Abrechnung"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 账单"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API の請求"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faturamento da API"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatturazione API"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 결제"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплата API"
           }
         }
       }
@@ -17259,71 +18754,6 @@
         }
       }
     },
-    "Foxpin capture la zone que vous pointez. Les images restent sur ce Mac. Aucune vidéo n’est enregistrée.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin capture la zone que vous pointez. Les images restent sur ce Mac. Aucune vidéo n’est enregistrée."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin takes a screenshot of the area you point to. Images stay on this Mac. No video is recorded."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin captura la zona que señalas. Las imágenes se guardan en este Mac. No se graba vídeo."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin erstellt ein Bild des markierten Bereichs. Die Bilder bleiben auf diesem Mac. Es wird kein Video aufgenommen."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin 会截取你指向的区域。图片仅保存在这台 Mac 上，不会录制视频。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin は指し示した範囲の画像をこの Mac にのみ保存します。動画は録画しません。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Foxpin captura a área que você aponta. As imagens ficam neste Mac. Nenhum vídeo é gravado."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin acquisisce l’area che indichi. Le immagini restano su questo Mac. Non viene registrato alcun video."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin이 가리킨 영역을 캡처합니다. 이미지는 이 Mac에만 저장되며 동영상은 녹화하지 않습니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foxpin делает снимок указанной области. Снимки остаются на этом Mac. Видео не записывается."
-          }
-        }
-      }
-    },
     "Foxpin ne peut pas écrire dans vos Applications. Vous pouvez continuer depuis ce dossier.": {
       "extractionState": "manual",
       "localizations": {
@@ -18559,6 +19989,71 @@
         }
       }
     },
+    "Identifiez les éléments, styles et composants des sites autorisés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifiez les éléments, styles et composants des sites autorisés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identify elements, styles and components on allowed sites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifica elementos, estilos y componentes de los sitios autorizados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkenne Elemente, Stile und Komponenten auf erlaubten Websites."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别已授权网站上的元素、样式和组件。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したサイトの要素、スタイル、コンポーネントを特定します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifique elementos, estilos e componentes nos sites permitidos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifica elementi, stili e componenti sui siti autorizzati."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용된 사이트에서 요소, 스타일, 구성 요소를 식별합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Определяйте элементы, стили и компоненты на разрешённых сайтах."
+          }
+        }
+      }
+    },
     "Identifié": {
       "extractionState": "manual",
       "localizations": {
@@ -18750,6 +20245,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось скопировать Foxpin. Проверьте свободное место и повторите попытку."
+          }
+        }
+      }
+    },
+    "Impossible de lire la clé dans le Trousseau": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire la clé dans le Trousseau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t read the key from Keychain"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede leer la clave del llavero"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel im Schlüsselbund nicht lesbar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从钥匙串读取密钥"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーチェーンからキーを読み取れません"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler a chave nas Chaves"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere la chiave dal Portachiavi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키체인에서 키를 읽을 수 없습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать ключ из Связки ключей"
           }
         }
       }
@@ -19855,6 +21415,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Интерфейс"
+          }
+        }
+      }
+    },
+    "Interface Storybook · sélection %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface Storybook · sélection %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook manager · selected %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interfaz de Storybook · selección %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook-Oberfläche · Auswahl %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook 管理界面 · 已选 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook 管理画面 · 選択中 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface do Storybook · seleção %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interfaccia Storybook · selezione %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook 관리 화면 · 선택한 스토리 %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интерфейс Storybook · выбрано %@"
           }
         }
       }
@@ -21159,6 +22784,71 @@
         }
       }
     },
+    "Langue des menus de Chrome": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue des menus de Chrome"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome menu language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de los menús de Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüsprache von Chrome"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 菜单语言"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome のメニュー言語"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma dos menus do Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingua dei menu di Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 메뉴 언어"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык меню Chrome"
+          }
+        }
+      }
+    },
     "Langues": {
       "extractionState": "manual",
       "localizations": {
@@ -22004,6 +23694,71 @@
         }
       }
     },
+    "Le service OpenAI rencontre un problème. Réessayez plus tard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service OpenAI rencontre un problème. Réessayez plus tard."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI is experiencing a service issue. Try again later."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio de OpenAI tiene un problema. Vuelve a intentarlo más tarde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei OpenAI liegt eine Störung vor. Versuche es später erneut."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 服务出现问题。请稍后重试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI のサービスに問題が発生しています。後でもう一度お試しください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O serviço da OpenAI está com problemas. Tente novamente mais tarde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il servizio OpenAI ha riscontrato un problema. Riprova più tardi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 서비스에 문제가 발생했습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В работе OpenAI возникла проблема. Повторите попытку позже."
+          }
+        }
+      }
+    },
     "Le service de transcription n’a renvoyé aucune réponse": {
       "extractionState": "manual",
       "localizations": {
@@ -22065,6 +23820,201 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервис транскрибации не ответил"
+          }
+        }
+      }
+    },
+    "Le test envoie une seconde de silence à OpenAI, sans utiliser le micro. Des frais API peuvent s’appliquer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le test envoie une seconde de silence à OpenAI, sans utiliser le micro. Des frais API peuvent s’appliquer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test sends one second of silence to OpenAI without using the microphone. API charges may apply."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba envía un segundo de silencio a OpenAI sin usar el micrófono. La API puede generar costes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Test sendet eine Sekunde Stille an OpenAI, ohne das Mikrofon zu verwenden. Es können API-Kosten anfallen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试会向 OpenAI 发送一秒静音，不会使用麦克风。可能会产生 API 费用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テストではマイクを使わずに 1 秒間の無音データを OpenAI に送信します。API 利用料がかかる場合があります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teste envia um segundo de silêncio à OpenAI sem usar o microfone. O uso da API pode gerar cobranças."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il test invia un secondo di silenzio a OpenAI senza usare il microfono. L’uso dell’API può comportare costi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트는 마이크를 사용하지 않고 OpenAI에 1초 분량의 무음 오디오를 보냅니다. API 요금이 부과될 수 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При проверке в OpenAI отправляется секунда тишины. Микрофон не используется. За запрос к API может взиматься плата."
+          }
+        }
+      }
+    },
+    "Le test utilise la clé saisie sans l’enregistrer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le test utilise la clé saisie sans l’enregistrer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test uses the key you entered without saving it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba usa la clave que has introducido sin guardarla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Test verwendet den eingegebenen Schlüssel, ohne ihn zu speichern."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试会使用你输入的密钥，但不会保存。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力したキーはテストに使用されますが、保存されません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teste usa a chave digitada sem salvá-la."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il test usa la chiave inserita senza salvarla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력한 키로 테스트하며 키는 저장하지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введённый ключ используется для проверки и не сохраняется."
+          }
+        }
+      }
+    },
+    "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test uses the active tab of the front Chrome window, even on another desktop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba usa la pestaña activa de la primera ventana de Chrome, incluso en otro escritorio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Test nutzt den aktiven Tab im vordersten Chrome-Fenster, auch auf einem anderen Schreibtisch."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试会使用最前方 Chrome 窗口的当前标签页，即使它位于另一个桌面。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のデスクトップにある場合も、最前面の Chrome ウインドウのアクティブなタブをテストします。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teste usa a aba ativa da primeira janela do Chrome, mesmo em outra mesa."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il test usa la scheda attiva della prima finestra di Chrome, anche su un’altra scrivania."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 데스크탑에 있더라도 맨 앞 Chrome 창의 활성 탭을 테스트합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверяется активная вкладка первого окна Chrome, даже на другом рабочем столе."
           }
         }
       }
@@ -22325,6 +24275,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть сеанс Foxpin или Tack v0.4.0 только для чтения"
+          }
+        }
+      }
+    },
+    "Les captures restent sur ce Mac. Foxpin ne diffuse pas votre écran.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les captures restent sur ce Mac. Foxpin ne diffuse pas votre écran."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots stay on this Mac. Foxpin doesn’t stream your screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las capturas se quedan en este Mac. Foxpin no transmite tu pantalla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirmfotos bleiben auf diesem Mac. Foxpin überträgt deinen Bildschirm nicht."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截屏仅保存在这台 Mac 上。Foxpin 不会实时共享你的屏幕。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクリーンショットはこの Mac にのみ保存されます。Foxpin が画面を配信することはありません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As capturas ficam neste Mac. O Foxpin não transmite sua tela."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le istantanee restano su questo Mac. Foxpin non trasmette lo schermo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크린샷은 이 Mac에만 저장됩니다. Foxpin은 화면을 실시간으로 전송하지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снимки остаются на этом Mac. Foxpin не транслирует ваш экран."
           }
         }
       }
@@ -22849,67 +24864,67 @@
         }
       }
     },
-    "Limite OpenAI atteinte": {
+    "Limites de l’API": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Limite OpenAI atteinte"
+            "value": "Limites de l’API"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI limit reached"
+            "value": "API limits"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se alcanzó el límite de OpenAI"
+            "value": "Límites de la API"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI-Limit erreicht"
+            "value": "API-Limits"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已达到 OpenAI 限制"
+            "value": "API 限额"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI の上限に達しました"
+            "value": "API の上限"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Limite da OpenAI atingido"
+            "value": "Limites da API"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Limite OpenAI raggiunto"
+            "value": "Limiti API"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI 한도에 도달함"
+            "value": "API 한도"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Достигнут лимит OpenAI"
+            "value": "Лимиты API"
           }
         }
       }
@@ -23235,71 +25250,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Аудио остаётся на Mac до конца срока или удаления сеанса."
-          }
-        }
-      }
-    },
-    "L’audio reste sur ce Mac. Un téléchargement d’environ 630 Mo permet de dicter hors ligne avec les temps par mot.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’audio reste sur ce Mac. Un téléchargement d’environ 630 Mo permet de dicter hors ligne avec les temps par mot."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio stays on this Mac. Download about 630 MB to dictate offline with word-level timing."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El audio se queda en este Mac. Descarga unos 630 MB para dictar sin conexión con tiempos por palabra."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio bleibt auf diesem Mac. Nach einem Download von etwa 630 MB kannst du offline mit Wortzeitangaben diktieren."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音频保留在此 Mac 上。下载约 630 MB 后可离线听写并记录每个词的时间。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声はこの Mac に残ります。約630 MB をダウンロードすると、単語ごとの時刻付きでオフライン音声入力ができます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O áudio fica neste Mac. Baixe cerca de 630 MB para ditar offline com marcações de tempo por palavra."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’audio resta sul Mac. Scarica circa 630 MB per dettare offline con tempi per ogni parola."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오디오는 이 Mac에 남습니다. 약 630MB를 다운로드하면 오프라인 받아쓰기와 단어별 시간 표시가 가능합니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудио остаётся на Mac. Загрузите около 630 МБ для диктовки без сети с отметками времени для каждого слова."
           }
         }
       }
@@ -24344,6 +26294,71 @@
         }
       }
     },
+    "Modèle de transcription indisponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle de transcription indisponible"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription model unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de transcripción no disponible"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transkriptionsmodell nicht verfügbar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写模型不可用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字起こしモデルを利用できません"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de transcrição indisponível"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello di trascrizione non disponibile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 텍스트 변환 모델을 사용할 수 없습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель расшифровки недоступна"
+          }
+        }
+      }
+    },
     "Modèle local prêt.": {
       "extractionState": "manual",
       "localizations": {
@@ -25254,6 +27269,201 @@
         }
       }
     },
+    "OpenAI a accepté le test. Enregistrez cette clé pour l’utiliser.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI a accepté le test. Enregistrez cette clé pour l’utiliser."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI accepted the test request. Save this key to use it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI ha aceptado la prueba. Guarda esta clave para usarla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI hat die Testanfrage akzeptiert. Speichere den Schlüssel, um ihn zu verwenden."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 已接受测试请求。保存此密钥即可使用。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI がテストリクエストを受け付けました。このキーを使うには保存してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A OpenAI aceitou o teste. Salve a chave para usá-la."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI ha accettato il test. Salva questa chiave per usarla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI에서 테스트 요청을 수락했습니다. 이 키를 사용하려면 저장하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI принял тестовый запрос. Сохраните ключ, чтобы использовать его."
+          }
+        }
+      }
+    },
+    "OpenAI n’a pas renvoyé de résultat exploitable. Réessayez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI n’a pas renvoyé de résultat exploitable. Réessayez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI didn’t return a usable result. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI no ha devuelto un resultado válido. Vuelve a intentarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI hat kein verwertbares Ergebnis geliefert. Versuche es erneut."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 未返回可用的结果。请重试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI から有効な結果が返されませんでした。もう一度お試しください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A OpenAI não retornou um resultado válido. Tente novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI non ha restituito un risultato utilizzabile. Riprova."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI에서 유효한 결과를 받지 못했습니다. 다시 시도하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI не вернул пригодный результат. Повторите попытку."
+          }
+        }
+      }
+    },
+    "OpenAI n’a pas répondu à temps. Réessayez dans un instant.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI n’a pas répondu à temps. Réessayez dans un instant."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI didn’t respond in time. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI no ha respondido a tiempo. Vuelve a intentarlo en unos instantes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI hat nicht rechtzeitig geantwortet. Versuche es gleich noch einmal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 响应超时。请稍后重试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI からの応答がタイムアウトしました。しばらく待ってからもう一度お試しください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A OpenAI não respondeu a tempo. Tente novamente em alguns instantes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI non ha risposto in tempo. Riprova tra poco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 응답 시간이 초과되었습니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI не ответил вовремя. Повторите попытку чуть позже."
+          }
+        }
+      }
+    },
     "Option": {
       "extractionState": "manual",
       "localizations": {
@@ -25315,6 +27525,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Option"
+          }
+        }
+      }
+    },
+    "Options pour les développeurs": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options pour les développeurs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones para desarrolladores"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entwickler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发者"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発 / 管理"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desenvolvedor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzioni per sviluppatori"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 정보"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разработчикам"
           }
         }
       }
@@ -25445,6 +27720,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Источник не разрешён"
+          }
+        }
+      }
+    },
+    "Outils pour les développeurs": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outils pour les développeurs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Tools"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entwicklertools"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发者工具"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デベロッパー ツール"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferramentas para desenvolvedores"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strumenti per sviluppatori"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 도구"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инструменты разработчика"
           }
         }
       }
@@ -26294,6 +28634,71 @@
         }
       }
     },
+    "Panneau Nuxt": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panneau Nuxt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt panel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel de Nuxt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt-Panel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt 面板"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt パネル"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Painel do Nuxt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pannello Nuxt"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt 패널"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Панель Nuxt"
+          }
+        }
+      }
+    },
     "Parakeet détecte la langue. Le choix sert de filtre d’écriture, sans imposer une langue.": {
       "extractionState": "manual",
       "localizations": {
@@ -26550,6 +28955,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parakeet на этом Mac"
+          }
+        }
+      }
+    },
+    "Parakeet · Recommandé": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Recommandé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Recommended"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Recomendado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Empfohlen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · 推荐"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · おすすめ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Recomendado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Consigliato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · 추천"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet · Рекомендуем"
           }
         }
       }
@@ -26814,6 +29284,71 @@
         }
       }
     },
+    "Partiel · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partiel · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcial · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilweise · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分信息 · %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部のみ · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcial · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parziale · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부만 확인 · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Частично · %@"
+          }
+        }
+      }
+    },
     "Pendant une prise, %@ + clic crée un repère sans activer le bouton visé.\nPour cela, macOS a besoin de votre autorisation.": {
       "extractionState": "manual",
       "localizations": {
@@ -27074,71 +29609,6 @@
         }
       }
     },
-    "Placement approximatif dans la dictée.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Placement approximatif dans la dictée."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Approximate placement in the dictation."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posición aproximada en el dictado."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ungefähre Position im Diktat."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在听写中的位置为近似值。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声入力内の位置は概算です。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posição aproximada no ditado."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posizione approssimativa nel dettato."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "받아쓰기 내 대략적인 위치입니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Примерное положение в диктовке."
-          }
-        }
-      }
-    },
     "Placez la page à tester au premier plan dans Chrome. Revenez dans Foxpin et vérifiez à nouveau.": {
       "extractionState": "manual",
       "localizations": {
@@ -27200,6 +29670,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выведите страницу на передний план в Chrome. Вернитесь в Foxpin и повторите проверку."
+          }
+        }
+      }
+    },
+    "Plafond de dépenses OpenAI atteint": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plafond de dépenses OpenAI atteint"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI spending limit reached"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de gasto de OpenAI alcanzado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI-Ausgabenlimit erreicht"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已达到 OpenAI 支出上限"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI の利用金額が上限に達しました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de gastos da OpenAI atingido"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite di spesa OpenAI raggiunto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 지출 한도에 도달했습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Достигнут лимит расходов OpenAI"
           }
         }
       }
@@ -28114,6 +30649,71 @@
         }
       }
     },
+    "Pour utiliser ces options pendant une prise, activez aussi le pointage.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour utiliser ces options pendant une prise, activez aussi le pointage."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To use these options during a session, also enable pointing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para usar estas opciones durante una sesión, activa también el modo de señalar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiviere auch „Markieren“, um diese Optionen während der Aufnahme zu nutzen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如需在录制时使用这些选项，请同时启用指向功能。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録中にこれらの機能を使うには、マーク機能もオンにしてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para usar essas opções durante uma sessão, ative também a marcação."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per usare queste opzioni durante una sessione, attiva anche la selezione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 중에 이 옵션을 사용하려면 가리키기 기능도 켜세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы использовать эти параметры во время записи, включите также режим указания."
+          }
+        }
+      }
+    },
     "Presse-papier inchangé": {
       "extractionState": "manual",
       "localizations": {
@@ -28959,6 +31559,71 @@
         }
       }
     },
+    "Présentation": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Présentation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualización"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualização"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вид"
+          }
+        }
+      }
+    },
     "Prêt pour la dictée": {
       "extractionState": "manual",
       "localizations": {
@@ -29280,6 +31945,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершить работу и удалить несохранённую запись?"
+          }
+        }
+      }
+    },
+    "Quota API OpenAI épuisé": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quota API OpenAI épuisé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API quota exhausted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuota de la API de OpenAI agotada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI-API-Kontingent aufgebraucht"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API 配额已用尽"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API の利用枠を使い切りました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cota da API da OpenAI esgotada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quota API OpenAI esaurita"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API 할당량을 모두 사용했습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Квота API OpenAI исчерпана"
           }
         }
       }
@@ -34549,6 +37279,71 @@
         }
       }
     },
+    "Storybook et les annotations de source sont des indices. Le skill vérifie les candidats Nuxt et Storybook dans le dépôt ouvert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook et les annotations de source sont des indices. Le skill vérifie les candidats Nuxt et Storybook dans le dépôt ouvert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook and source annotations provide clues. The skill checks Nuxt and Storybook candidates in the open repository."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook y las anotaciones de origen ofrecen pistas. El skill comprueba los candidatos de Nuxt y Storybook en el repositorio abierto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook und Quelltextannotationen liefern Hinweise. Der Skill prüft mögliche Nuxt- und Storybook-Treffer im geöffneten Repository."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook 和源码注解提供线索。技能会在打开的仓库中核对 Nuxt 和 Storybook 的候选项。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook とソースの注釈は手がかりです。スキルは開いているリポジトリで Nuxt と Storybook の候補を確認します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook e as anotações de origem fornecem pistas. O skill verifica os candidatos de Nuxt e Storybook no repositório aberto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook e le annotazioni del codice sorgente forniscono indizi. La skill verifica i candidati Nuxt e Storybook nel repository aperto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook과 소스 주석은 단서입니다. 스킬이 열린 저장소에서 Nuxt와 Storybook 후보를 확인합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storybook и аннотации исходного кода дают подсказки. Навык проверяет возможные совпадения Nuxt и Storybook в открытом репозитории."
+          }
+        }
+      }
+    },
     "Style et disposition": {
       "extractionState": "manual",
       "localizations": {
@@ -35589,71 +38384,6 @@
         }
       }
     },
-    "Sur les sites autorisés, Foxpin peut identifier l’élément pointé, ses styles et ses composants Vue, Nuxt ou React.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur les sites autorisés, Foxpin peut identifier l’élément pointé, ses styles et ses composants Vue, Nuxt ou React."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On sites you allow, Foxpin can identify the element you point to, its styles and its Vue, Nuxt or React components."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En los sitios autorizados, Foxpin puede identificar el elemento que señalas, sus estilos y sus componentes de Vue, Nuxt o React."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf erlaubten Websites kann Foxpin das markierte Element, seine Stile und seine Vue-, Nuxt- oder React-Komponenten erkennen."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在你允许的网站上，Foxpin 可识别你指向的元素、样式及其 Vue、Nuxt 或 React 组件。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "許可したサイトで、Foxpin は指定した要素とそのスタイル、Vue、Nuxt、React のコンポーネントを識別できます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nos sites autorizados, o Foxpin pode identificar o elemento apontado, seus estilos e componentes Vue, Nuxt ou React."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sui siti autorizzati, Foxpin può identificare l’elemento indicato, i suoi stili e i componenti Vue, Nuxt o React."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "허용한 사이트에서 Foxpin은 가리킨 요소와 해당 스타일, Vue, Nuxt 또는 React 컴포넌트를 식별할 수 있습니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На разрешённых сайтах Foxpin может определить указанный элемент, его стили и компоненты Vue, Nuxt или React."
-          }
-        }
-      }
-    },
     "Surface web non identifiée": {
       "extractionState": "manual",
       "localizations": {
@@ -35715,6 +38445,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Область веб-страницы не определена"
+          }
+        }
+      }
+    },
+    "Survol Nuxt": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Survol Nuxt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt hover overlay"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superposición de Nuxt al pasar el cursor"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt-Hover-Einblendung"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt 悬停浮层"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt ホバー表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobreposição ao passar o cursor no Nuxt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riquadro al passaggio del mouse in Nuxt"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuxt 마우스 오버 표시"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подсветка Nuxt при наведении"
           }
         }
       }
@@ -36300,6 +39095,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершить и скопировать"
+          }
+        }
+      }
+    },
+    "Test en cours…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test en cours…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probando…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test läuft…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测试…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト中…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testando…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test in corso…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트 중…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка…"
+          }
+        }
+      }
+    },
+    "Tester la connexion": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester la connexion"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test connection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar conexión"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung testen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试连接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続をテスト"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testar conexão"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova connessione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 테스트"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить подключение"
           }
         }
       }
@@ -37210,6 +40135,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Преобразуйте речь в текст"
+          }
+        }
+      }
+    },
+    "Trop de requêtes OpenAI": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de requêtes OpenAI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests to OpenAI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiadas solicitudes a OpenAI"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele Anfragen an OpenAI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送给 OpenAI 的请求过多"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI へのリクエストが多すぎます"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muitas solicitações à OpenAI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppe richieste a OpenAI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 요청이 너무 많습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слишком много запросов к OpenAI"
           }
         }
       }
@@ -39229,6 +42219,71 @@
         }
       }
     },
+    "Vérifier la configuration": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier la configuration"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check setup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar la configuración"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einrichtung prüfen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查设置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を確認"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar configuração"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica configurazione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 확인"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить настройки"
+          }
+        }
+      }
+    },
     "Vérifier les accès": {
       "extractionState": "manual",
       "localizations": {
@@ -39359,6 +42414,136 @@
         }
       }
     },
+    "Vérifiez le solde et la facturation de l’API. Un abonnement ChatGPT ne couvre pas l’API.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez le solde et la facturation de l’API. Un abonnement ChatGPT ne couvre pas l’API."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your API balance and billing settings. A ChatGPT subscription doesn’t include API usage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba el saldo y la facturación de la API. La suscripción a ChatGPT no incluye el uso de la API."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe Guthaben und Abrechnung der API. Das ChatGPT-Abo deckt die API-Nutzung nicht ab."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查 API 余额和账单设置。ChatGPT 订阅不包含 API 使用费。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API の残高と請求設定を確認してください。ChatGPT のサブスクリプションに API 利用料は含まれません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira o saldo e o faturamento da API. A assinatura do ChatGPT não inclui o uso da API."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica il saldo e la fatturazione dell’API. L’abbonamento a ChatGPT non include l’uso dell’API."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 잔액과 결제 설정을 확인하세요. ChatGPT 구독에는 API 사용료가 포함되지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте баланс и настройки оплаты API. Подписка ChatGPT не покрывает расходы на API."
+          }
+        }
+      }
+    },
+    "Vérifiez les droits du projet et les paramètres de transcription.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez les droits du projet et les paramètres de transcription."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check project permissions and transcription settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba los permisos del proyecto y los ajustes de transcripción."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe die Projektberechtigungen und die Transkriptionseinstellungen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查项目权限和转写设置。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトの権限と文字起こしの設定を確認してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira as permissões do projeto e os ajustes de transcrição."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica le autorizzazioni del progetto e le impostazioni di trascrizione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 권한과 텍스트 변환 설정을 확인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте права доступа проекта и настройки расшифровки."
+          }
+        }
+      }
+    },
     "Vérifiez les droits, JavaScript et le site dans le diagnostic.": {
       "extractionState": "manual",
       "localizations": {
@@ -39420,6 +42605,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверьте разрешения, JavaScript и сайт в диагностике."
+          }
+        }
+      }
+    },
+    "Vérifiez les limites de dépenses de la clé, du projet ou de l’organisation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez les limites de dépenses de la clé, du projet ou de l’organisation."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the spending limits for the key, project or organization."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba los límites de gasto de la clave, el proyecto o la organización."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe die Ausgabenlimits für Schlüssel, Projekt oder Organisation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查密钥、项目或组织的支出上限。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キー、プロジェクト、組織の利用金額の上限を確認してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira os limites de gastos da chave, do projeto ou da organização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica i limiti di spesa della chiave, del progetto o dell’organizzazione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키, 프로젝트 또는 조직의 지출 한도를 확인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте лимиты расходов для ключа, проекта или организации."
           }
         }
       }
@@ -39489,6 +42739,136 @@
         }
       }
     },
+    "Vérifiez que la clé est complète, active et associée au bon projet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que la clé est complète, active et associée au bon projet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the key is complete, active and linked to the right project."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba que la clave esté completa, activa y vinculada al proyecto correcto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe, ob der Schlüssel vollständig, aktiv und dem richtigen Projekt zugeordnet ist."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查密钥是否完整、有效，并关联了正确的项目。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーに抜けがなく、有効で、正しいプロジェクトに紐づいていることを確認してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifique se a chave está completa, ativa e vinculada ao projeto correto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica che la chiave sia completa, attiva e associata al progetto corretto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 빠짐없이 입력했는지, 키가 활성 상태이고 올바른 프로젝트에 연결되어 있는지 확인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, что ключ введён полностью, активен и привязан к нужному проекту."
+          }
+        }
+      }
+    },
+    "Vérifiez que la clé et le projet autorisent la transcription audio.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que la clé et le projet autorisent la transcription audio."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that both the key and the project allow audio transcription."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba que tanto la clave como el proyecto permitan transcribir audio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe, ob Schlüssel und Projekt die Audiotranskription erlauben."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查密钥和项目是否都允许音频转写。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーとプロジェクトの両方で音声の文字起こしが許可されているか確認してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifique se a chave e o projeto permitem a transcrição de áudio."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica che la chiave e il progetto consentano la trascrizione audio."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키와 프로젝트 모두 오디오를 텍스트로 변환할 권한이 있는지 확인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, разрешена ли расшифровка аудио и для ключа, и для проекта."
+          }
+        }
+      }
+    },
     "Vérifiez que la page est disponible, puis réessayez.": {
       "extractionState": "manual",
       "localizations": {
@@ -39554,67 +42934,132 @@
         }
       }
     },
-    "Vérifiez votre clé OpenAI": {
+    "Vérifiez que le projet a accès au modèle gpt-transcribe.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifiez votre clé OpenAI"
+            "value": "Vérifiez que le projet a accès au modèle gpt-transcribe."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check your OpenAI key"
+            "value": "Check that the project has access to the gpt-transcribe model."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprueba tu clave de OpenAI"
+            "value": "Comprueba que el proyecto tenga acceso al modelo gpt-transcribe."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI-Schlüssel prüfen"
+            "value": "Prüfe, ob das Projekt Zugriff auf das Modell gpt-transcribe hat."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请检查 OpenAI 密钥"
+            "value": "请检查项目是否有权使用 gpt-transcribe 模型。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI キーを確認してください"
+            "value": "プロジェクトで gpt-transcribe モデルを利用できるか確認してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifique sua chave da OpenAI"
+            "value": "Verifique se o projeto tem acesso ao modelo gpt-transcribe."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifica la chiave OpenAI"
+            "value": "Verifica che il progetto abbia accesso al modello gpt-transcribe."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI 키를 확인하세요"
+            "value": "프로젝트에서 gpt-transcribe 모델에 접근할 수 있는지 확인하세요."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверьте ключ OpenAI"
+            "value": "Проверьте, есть ли у проекта доступ к модели gpt-transcribe."
+          }
+        }
+      }
+    },
+    "Vérifiez votre connexion Internet, puis réessayez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez votre connexion Internet, puis réessayez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your internet connection and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba tu conexión a internet e inténtalo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe deine Internetverbindung und versuche es erneut."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查网络连接，然后重试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インターネット接続を確認してからもう一度お試しください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifique sua conexão com a internet e tente novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla la connessione a internet e riprova."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인터넷 연결을 확인한 후 다시 시도하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение к интернету и повторите попытку."
           }
         }
       }
@@ -39745,6 +43190,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Защищённая область"
+          }
+        }
+      }
+    },
+    "Zoom arrière": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom arrière"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom Out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alejar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verkleinern"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮小"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afastar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riduci"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "축소"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уменьшить"
+          }
+        }
+      }
+    },
+    "Zoom avant": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom avant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom In"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ampliar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergrößern"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡大"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aproximar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrandisci"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확대"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увеличить"
           }
         }
       }
@@ -42215,6 +45790,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "ссылка"
+          }
+        }
+      }
+    },
+    "ligne %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ligne %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "row %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fila %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeile %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 行"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 行目"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "linha %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "riga %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld행"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "строка %lld"
           }
         }
       }

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import os
 
 @testable import FoxpinAudio
 @testable import FoxpinCore
@@ -16,6 +17,59 @@ struct ParakeetCacheTests {
             try write(cache.directory.appendingPathComponent("\(name).mlmodelc/coremldata.bin"))
         }
         try write(cache.directory.appendingPathComponent("parakeet_vocab.json"))
+    }
+
+    @Test func preloadAndImmediateStopShareOneModelUntilRemoval() async throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let cache = ParakeetCache(root: home)
+        let loads = OSAllocatedUnfairLock(initialState: 0)
+        let runtime = Parakeet.Runtime(cache: cache) { directory in
+            #expect(directory == cache.directory)
+            loads.withLock { $0 += 1 }
+            return .init()
+        }
+
+        await runtime.preload()
+        #expect(!FileManager.default.fileExists(atPath: cache.parent.path))
+        try cache.prepare()
+        try cache.beginTransfer()
+        try completeLayout(cache)
+        await runtime.preload()
+        #expect(loads.withLock { $0 } == 0)
+        try cache.didValidate()
+
+        async let warmup: Void = runtime.preload()
+        async let stop = runtime.withInstalled { ObjectIdentifier($0) }
+        let (_, active) = try await (warmup, stop)
+        let reused = try await runtime.withInstalled { ObjectIdentifier($0) }
+        #expect(active == reused)
+        #expect(loads.withLock { $0 } == 1)
+
+        try await cache.remove { await runtime.unload() }
+        await runtime.preload()
+        await #expect(throws: Reason.localModel) { try await runtime.withInstalled { _ in } }
+        #expect(cache.state == .missing)
+        #expect(loads.withLock { $0 } == 1)
+        try completeLayout(cache)
+        await runtime.preload()
+        #expect(loads.withLock { $0 } == 2)
+    }
+
+    @Test func failedPreloadDoesNotHideAnErrorAtStop() async throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let cache = ParakeetCache(root: home)
+        try completeLayout(cache)
+        let loads = OSAllocatedUnfairLock(initialState: 0)
+        let runtime = Parakeet.Runtime(cache: cache) { _ in
+            loads.withLock { $0 += 1 }
+            throw Reason.localModel
+        }
+        await runtime.preload()
+        #expect(loads.withLock { $0 } == 1)
+        await #expect(throws: Reason.localModel) { try await runtime.withInstalled { _ in } }
+        #expect(loads.withLock { $0 } == 2)
     }
 
     @Test func removingPartialFilesPreservesArchivesAndOtherModels() async throws {

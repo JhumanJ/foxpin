@@ -2,6 +2,13 @@ import FoxpinCore
 
 extension ChromeReport {
     package var hasResult: Bool { automation != .untested || reason != nil }
+    package var annotationLabel: String? {
+        switch sourceAnnotation {
+        case .template: localizedText("Partiel · %@", localizedText("Source au centre"))
+        case .nearbyTemplate: localizedText("Partiel · %@", localizedText("Source ailleurs dans la fenêtre"))
+        default: nil
+        }
+    }
 
     // Nuxt can add a second, independently located hint to a Vue result.
     // It never replaces Vue as the renderer of a marker.
@@ -25,15 +32,21 @@ extension ChromeReport {
         switch evidence(for: framework) {
         case .devtools, .nearbyDevtools: framework.rawValue + " DevTools"
         case .tracer, .nearbyTracer: "Vue Tracer"
+        case .inspector, .nearbyInspector: "Nuxt DevTools"
         case .center, .nearby: framework == .react ? "React Fiber" : framework.rawValue
         default: framework.rawValue
         }
     }
 
     package func evidenceLabel(for framework: Framework) -> String? {
+        guard let level = evidence(for: framework), let detail = locationLabel(for: framework) else { return nil }
+        return level.confirmsComponent ? detail : localizedText("Partiel · %@", detail)
+    }
+
+    private func locationLabel(for framework: Framework) -> String? {
         switch evidence(for: framework) {
-        case .center, .devtools: localizedText("Composants au centre")
-        case .nearby, .nearbyDevtools: localizedText("Composants ailleurs dans la fenêtre")
+        case .center, .devtools: localizedText("Composant confirmé au centre")
+        case .nearby, .nearbyDevtools: localizedText("Composant confirmé ailleurs dans la fenêtre")
         case .styles: localizedText("Styles au centre")
         case .nearbyStyles: localizedText("Styles ailleurs dans la fenêtre")
         case .runtime: localizedText("Noms de composants indisponibles")
@@ -43,8 +56,8 @@ extension ChromeReport {
             framework == .react
                 ? localizedText("JSX ou annotation ailleurs dans la fenêtre")
                 : localizedText("Template ailleurs dans la fenêtre")
-        case .tracer: localizedText("Source au centre")
-        case .nearbyTracer: localizedText("Source ailleurs dans la fenêtre")
+        case .tracer, .inspector: localizedText("Source au centre")
+        case .nearbyTracer, .nearbyInspector: localizedText("Source ailleurs dans la fenêtre")
         case .unseen, .loading, nil: nil
         }
     }
@@ -136,6 +149,14 @@ extension ChromeReport {
             )
         case .authorized:
             if dom == true {
+                if detected.isEmpty, let annotationLabel {
+                    return (
+                        annotationLabel,
+                        localizedText(
+                            "Un fichier source est indiqué sur l’élément ou un parent. Chaque repère précise le lien trouvé."
+                        )
+                    )
+                }
                 if detected.count > 1 {
                     let title =
                         detected.contains(.nuxt)
@@ -185,14 +206,14 @@ extension ChromeReport {
                             "Les éléments testés n’exposent aucun nom de composant. Essayez de pointer un bouton dans la version de développement."
                         )
                     )
-                case .template, .tracer:
+                case .template, .tracer, .inspector:
                     return (
                         localizedText("Fichier %@ détecté", name),
                         localizedText(
                             "Un fichier source est indiqué sur l’élément ou un parent. Chaque repère précise le lien trouvé."
                         )
                     )
-                case .nearbyTemplate, .nearbyTracer:
+                case .nearbyTemplate, .nearbyTracer, .nearbyInspector:
                     return (
                         localizedText("Fichier %@ détecté", name),
                         localizedText(
@@ -225,7 +246,7 @@ extension ChromeReport.Detection {
     fileprivate var identified: Bool {
         switch self {
         case .center, .nearby, .devtools, .nearbyDevtools, .styles, .nearbyStyles, .runtime, .template,
-            .nearbyTemplate, .tracer, .nearbyTracer:
+            .nearbyTemplate, .tracer, .nearbyTracer, .inspector, .nearbyInspector:
             true
         case .unseen, .loading: false
         }

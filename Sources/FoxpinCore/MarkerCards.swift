@@ -7,6 +7,7 @@ struct MarkerCards {
     private struct Page: Hashable {
         let group: String
         let address: String
+        let storybook: StorybookSelection?
     }
     private struct Position: Hashable {
         let page: Page
@@ -46,13 +47,16 @@ struct MarkerCards {
         var fields = ["- \(Composer.tag(marker))" + (marker.hasCrop ? " 📷" : "")]
         var detail: [String] = []
         if marker.protected { return fields[0] + " · " + localizedText("cible protégée") }
-        let page = marker.web.flatMap { web in web.pageGroup.map { Page(group: $0, address: web.address) } }
+        let page = marker.web.flatMap { web in
+            web.pageGroup.map { Page(group: $0, address: web.address, storybook: web.storybook) }
+        }
         if let web = marker.web {
             if let page, let first = pages[page] {
                 fields.append(localizedText("même page que #%lld", first))
             } else {
                 fields.append(
                     web.address.replacingOccurrences(of: #"^https?://"#, with: "", options: .regularExpression))
+                if let story = web.storybook { fields.append(story.label) }
                 if let page { pages[page] = marker.number }
             }
         } else if let app = marker.app {
@@ -119,7 +123,7 @@ struct MarkerCards {
         let key = Position(page: page, path: row)
         guard let prior = rows[key], let other = prior.web?.dom, let previous = other.tableCell,
             prior.web?.viewport == m.web?.viewport, previous.row == cell.row, previous.rowLabel == cell.rowLabel,
-            other.context == d.context
+            other.context == d.context, other.ancestorTestIDs == d.ancestorTestIDs
         else {
             rows[key] = m
             return nil
@@ -167,18 +171,11 @@ struct MarkerCards {
             } else {
                 fields.append(cell.label + (cell.rowLabel.map { " · \($0)" } ?? ""))
             }
+        } else if let row = d.rowPosition {
+            fields.append(row)
         }
-        if let selector = d.selector {
-            fields.append("`\(selector)` (" + (d.unique ? localizedText("unique") : localizedText("ambigu")) + ")")
-        }
-        if let ids = d.identifiers {
-            let hints = ids.keys.sorted().compactMap { key -> String? in
-                guard let id = ids[key], id != d.label, d.selector?.contains(id) != true else { return nil }
-                return "`\(key)=\(id)`"
-            }
-            fields += hints.prefix(compact ? 1 : 2)
-        }
-        if let scope = d.scopeLabel { fields.append(scope) }
+        fields += anchors(d)
+        if let scope = d.scopeLabel, web.storybook?.context != .iframe { fields.append(scope) }
         if let context = d.context, !context.isEmpty {
             let labels = context.filter { $0.text != d.label }.prefix(compact ? 2 : 4).map {
                 labeled($0.title, $0.text)
@@ -202,12 +199,54 @@ struct MarkerCards {
         if let e = d.evidence { detail += evidence(e) }
     }
 
+    private func anchors(_ d: DOMTarget) -> [String] {
+        var fields = [String]()
+        let ids = d.identifiers ?? [:]
+        let anchors = DOMTarget.anchorKeys
+        func selector(_ key: String, _ id: String) -> String {
+            key == "id" ? "#" + id : "[\(key)=\"\(id)\"]"
+        }
+        if let current = d.selector {
+            let count = d.identifierMatches?.first { key, _ in
+                guard let id = ids[key] else { return false }
+                return current == selector(key, id)
+            }?.value
+            let repeated = count.flatMap { $0 > 1 ? " ×\($0)" : nil } ?? ""
+            let label = d.unique ? localizedText("unique") : localizedText("ambigu") + repeated
+            fields.append("`\(current)` (\(label))")
+        }
+        let keys = anchors + ids.keys.filter { !anchors.contains($0) }.sorted()
+        let hints = keys.compactMap { key -> String? in
+            guard let id = ids[key], d.selector != selector(key, id) else { return nil }
+            if d.selector?.hasSuffix(" " + selector(key, id)) == true && d.identifierMatches?[key] == nil { return nil }
+            if !anchors.contains(key) && id == d.label { return nil }
+            return "`\(key)=\(id)`" + DOMTarget.matchSuffix(d.identifierMatches?[key])
+        }
+        fields += hints.prefix(compact ? 1 : 2)
+        if let parents = d.ancestorTestIDs, let nearest = parents.indices.last {
+            // A repeated row is often meaningful only within its nearest unique container.
+            let counts = d.ancestorTestIDMatches
+            let unique = parents.indices.last { counts?[$0] == 1 }
+            let chosen = Set([nearest, unique ?? nearest]).sorted()
+            let trail = chosen.compactMap { index -> String? in
+                let id = parents[index]
+                if d.selector?.contains("[data-testid=\"\(id)\"] ") == true { return nil }
+                return "`\(id)`" + DOMTarget.matchSuffix(counts?[index])
+            }
+            if !trail.isEmpty {
+                fields.append(localizedText("dans") + " data-testid " + trail.joined(separator: " › "))
+            }
+        }
+        return fields
+    }
+
     private func sources(_ web: WebObservation) -> [String] {
         var result: [String] = []
         let components = web.components ?? []
         if web.framework != nil, let title = web.componentTitle {
             result.append(title)
         }
+        if components.last?.via == "react-sentry" { result.append("Sentry") }
         if !components.isEmpty {
             let names = components.map(\.name)
             let relevant = components.enumerated().filter { i, c in
@@ -222,7 +261,10 @@ struct MarkerCards {
         func location(_ path: String, _ label: String) {
             guard shown.insert(path).inserted else { return }
             var role = label
-            if let nuxt = web.nuxt, role != nuxt.label,
+            if let inspector = web.nuxtInspector, inspector.source.display == path {
+                role += " · " + inspector.label
+            }
+            if let nuxt = web.nuxt, label != nuxt.label,
                 nuxt.source.display == path || (nuxt.source.line == nil && path.hasPrefix(nuxt.source.file + ":"))
             {
                 role += " · " + nuxt.label
@@ -248,6 +290,9 @@ struct MarkerCards {
             }
         }
         if let nuxt = web.nuxt { location(nuxt.source.display, nuxt.label) }
+        for annotation in (web.sourceAnnotations ?? []).prefix(compact ? 1 : 2) {
+            location(annotation.source.display, annotation.label + " · " + annotation.source.via)
+        }
         for item in (web.vueStyles ?? []).filter({ $0.file != web.template?.file }).prefix(compact ? 1 : 2) {
             location(item.file, item.label)
         }

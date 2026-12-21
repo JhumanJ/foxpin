@@ -111,6 +111,20 @@ struct Runner {
                 withJSONObject: marker, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             ).write(to: url, options: .atomic)
         }
+        for suite in ["Instances", "Inspector", "SourceAnnotations", "Storybook"] {
+            let script = try String(
+                contentsOf: dir.appendingPathComponent("Fixtures/Web/Check\(suite).js"), encoding: .utf8)
+            let checks = try await web.callAsyncJavaScript(
+                "return (\n\(script)\n)(\n\(source)\n);", arguments: [:], in: nil, contentWorld: .defaultClient)
+            guard let text = checks as? String,
+                let report = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+                let tests = report["tests"] as? [String], report["error"] == nil
+            else {
+                print("Échec du test \(suite)", checks ?? "")
+                exit(1)
+            }
+            print("\(suite) · \(tests.count) · \(tests.joined(separator: ", "))")
+        }
     }
 
     /// Compare the same live Vue apps and target in the page and in an isolated JS world.

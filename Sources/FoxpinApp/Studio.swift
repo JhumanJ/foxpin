@@ -9,6 +9,7 @@ import FoxpinMac
     @Published var preferences: Preferences {
         didSet {
             guard preferences != oldValue else { return }
+            if preferences.engine != oldValue.engine { clearConnectionTest() }
             if preferences.interfaceLanguage != oldValue.interfaceLanguage {
                 AppLanguage.configure(preferences.interfaceLanguage)
                 languageChanged?()
@@ -40,6 +41,7 @@ import FoxpinMac
         didSet {
             if screen != oldValue {
                 stopShortcutCapture()
+                clearConnectionTest()
                 notice = nil
             }
         }
@@ -49,6 +51,7 @@ import FoxpinMac
     @Published var useCurrentCopy = false
     @Published var waitingFor: SystemAccess?
     @Published var voiceOnlySetup = false
+    @Published var revisitedStep: Preferences.ContextStep?
     @Published var askedFor = Set<SystemAccess>()
     @Published var requestingMic = false
     @Published var installationError: String?
@@ -66,6 +69,18 @@ import FoxpinMac
     @Published var shortcutIssue: (action: ShortcutAction, message: String)?
     var shortcutMonitor: Any?
     @Published var hasKey = false
+    enum ConnectionTest: Equatable {
+        case idle, testing, success
+        case failure(Reason)
+    }
+    @Published private(set) var connectionTest = ConnectionTest.idle
+    private var connectionTask: Task<Void, Never>?
+    // The draft stays in the secure field. Read the stored secret only on an explicit test.
+    var openAIProbe: @Sendable (String?) async throws -> Void = { draft in
+        let key = try draft ?? APIKey.load(allowEnvironment: Studio.development)
+        try Task.checkCancellation()
+        try await OpenAIEngine(key: key).testConnection()
+    }
     enum ModelActivity: Equatable {
         case idle
         case transfer(Double)
@@ -197,16 +212,17 @@ import FoxpinMac
     func openGuide(returnTo screen: Screen? = nil) {
         let resume = preferences.resumeAccess.flatMap(SystemAccess.init(rawValue:))
         let inGuide = preferences.resumeInGuide == true
-        preferences.beginGuide(screenAccess: screenAccess)
+        preferences.beginGuide()
         if let resume {
             askedFor.insert(resume)
-            // A restart can complete the mic grant after the user skipped pointing.
-            voiceOnlySetup = resume == .microphone && !access
-            if step(for: resume) != .granted && resume != .automation {
-                waitingFor = resume
-            } else {
-                finishAccessStep()
+            // A single step reopened from Home has no pending first-run sequence.
+            if inGuide && preferences.contextStep == nil {
+                if resume == .capture { revisitedStep = .capture }
+                if resume == .automation { revisitedStep = .chrome }
             }
+            voiceOnlySetup = !access && (resume == .microphone || (inGuide && preferences.contextStep != nil))
+            waitingFor = resume
+            if step(for: resume) == .granted || resume == .automation { finishAccessStep() }
         }
         // Every explicit launch opens a usable window, even on an already configured Mac.
         let next: Screen =
@@ -227,6 +243,7 @@ import FoxpinMac
         conflictingKeys = keys.configure(recording: phase.live || phase == .preparing, preferences: preferences)
     }
     func close() {
+        clearConnectionTest()
         cancelModelDownload()
         siteIcons.stop()
         stopShortcutCapture()
@@ -257,7 +274,6 @@ import FoxpinMac
             if trusted { voiceOnlySetup = false }
         }
         if screenAccess != captured { screenAccess = captured }
-        if captured && preferences.contextStep == .capture { preferences.advanceGuide() }
         if micAccess != microphone { micAccess = microphone }
         if modelActivity == .idle { refreshModel() }
         if let waitingFor, step(for: waitingFor) == .granted { finishAccessStep() }
@@ -278,7 +294,45 @@ import FoxpinMac
             return false
         #endif
     }
-    func storeKey(_ value: String) {
+    func canTestConnection(draft: String) -> Bool {
+        preferences.engine == .openAI && !phase.busy && !installing && connectionTest != .testing
+            && (draft.isEmpty ? hasKey : !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+    @discardableResult func testConnection(draft: String) -> Task<Void, Never>? {
+        guard canTestConnection(draft: draft) else { return nil }
+        let probe = openAIProbe
+        notice = nil
+        connectionTest = .testing
+        connectionTask = Task { [weak self] in
+            let result: ConnectionTest
+            do {
+                try Task.checkCancellation()
+                try await probe(draft.isEmpty ? nil : draft.trimmingCharacters(in: .whitespacesAndNewlines))
+                result = .success
+            } catch is CancellationError {
+                result = .idle
+            } catch {
+                result = .failure(error as? Reason ?? .network)
+            }
+            guard !Task.isCancelled, let self else { return }
+            connectionTask = nil
+            if draft.isEmpty, result == .failure(.missingKey) { hasKey = false }
+            connectionTest = result
+            switch result {
+            case .success: announce?(localizedText("Connexion réussie"))
+            case .failure(let reason): announce?(reason.message)
+            default: break
+            }
+        }
+        return connectionTask
+    }
+    func clearConnectionTest() {
+        connectionTask?.cancel()
+        connectionTask = nil
+        if connectionTest != .idle { connectionTest = .idle }
+    }
+    @discardableResult func storeKey(_ value: String) -> Bool {
+        clearConnectionTest()
         do {
             keyGeneration = UUID()
             try APIKey.set(value)
@@ -286,7 +340,11 @@ import FoxpinMac
             notice =
                 hasKey
                 ? localizedText("Clé enregistrée dans le Trousseau.") : localizedText("Clé supprimée du Trousseau.")
-        } catch { notice = (error as? Reason)?.message ?? localizedText("Écriture dans le Trousseau impossible.") }
+            return true
+        } catch {
+            notice = (error as? Reason)?.message ?? localizedText("Écriture dans le Trousseau impossible.")
+            return false
+        }
     }
     private func refreshModel() {
         let state = Parakeet.modelState

@@ -9,6 +9,7 @@ struct LanguageTests {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }
         let fresh = try Preferences.load(root: home)
+        #expect(fresh.engine == .local && fresh.dictationLanguage.supportedLocally)
         #expect(
             fresh.interfaceLanguage == nil && fresh.metadataLanguage == .en && fresh.dictationLanguage == .technical)
         #expect(fresh.navigation)
@@ -22,12 +23,14 @@ struct LanguageTests {
                 JSONSerialization.jsonObject(with: Coding.encoder.encode(fresh)) as? [String: Any])
             for key in ["dictationLanguage", "metadataLanguage", "audioRetention"] { legacy.removeValue(forKey: key) }
             legacy["autoLanguage"] = automatic
+            legacy["engine"] = Engine.openAI.rawValue
             legacy["keepAudio"] = automatic
             legacy["navigation"] = automatic
             legacy["retention"] = 14
             let bytes = try JSONSerialization.data(withJSONObject: legacy)
             try bytes.write(to: url)
             var migrated = try Preferences.load(root: home)
+            #expect(migrated.engine == .openAI)
             #expect(migrated.navigation == automatic)
             #expect(migrated.retention == 14 && migrated.keepAudio == automatic && migrated.audioRetention == 1)
             #expect(migrated.metadataLanguage == .fr && migrated.dictationLanguage == (automatic ? .auto : .technical))
@@ -41,6 +44,21 @@ struct LanguageTests {
             migrated.audioRetention = 8
             try Coding.encoder.encode(migrated).write(to: url)
             #expect(throws: ArchiveError.invalid) { try Preferences.load(root: home) }
+        }
+    }
+
+    @Test func savedVoiceEngineSurvivesReopeningAndLanguageChanges() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        var settings = try Preferences.load(root: home)
+        for engine in [Engine.openAI, .local] {
+            settings.engine = engine
+            for language in [DictationLanguage.ja, .ko, .zh, .fr, .auto] {
+                settings.dictationLanguage = language
+                try settings.save(root: home)
+                let saved = try Preferences.load(root: home)
+                #expect(saved.engine == engine && saved.dictationLanguage == language)
+            }
         }
     }
 

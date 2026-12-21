@@ -79,10 +79,23 @@ import FoxpinMac
 
 extension Studio {
     var needsInstallation: Bool { !installation.inApplications && !useCurrentCopy }
-    var voiceConfigured: Bool { preferences.engine == .local ? hasModel : hasKey }
+    var contextStep: Preferences.ContextStep? {
+        revisitedStep ?? (access || voiceOnlySetup ? preferences.contextStep : nil)
+    }
+
+    func revisitContext(_ step: Preferences.ContextStep) {
+        guard !phase.busy, !installing, !requestingMic, !diagnosing, preferences.contextStep == nil else { return }
+        if waitingFor != nil { finishAccessStep() }
+        revisitedStep = step
+    }
+
+    var voiceConfigured: Bool {
+        preferences.engine == .local ? hasModel && preferences.dictationLanguage.supportedLocally : hasKey
+    }
     var voiceReady: Bool { voiceConfigured && micAccess == .authorized }
     var canRestart: Bool {
         !phase.busy && !installing && backup == nil && modelActivity == .idle && !requestingMic && !diagnosing
+            && connectionTest != .testing
     }
 
     func installOrRestart(restart: Bool = false, approved: Data? = nil) {
@@ -165,16 +178,28 @@ extension Studio {
     }
     func finishAccessStep() {
         let confirmed = waitingFor.flatMap { step(for: $0) == .granted ? $0 : nil }
+        let completedCapture = confirmed == .capture && preferences.resumeInGuide == true
         permissionGuide.finish(confirmed)
         waitingFor = nil
         preferences.resumeAccess = nil
         preferences.resumeInGuide = nil
+        if completedCapture { completeContext(.capture) }
     }
 
     func advanceContext(_ step: Preferences.ContextStep) {
-        guard preferences.contextStep == step else { return }
+        guard (revisitedStep ?? preferences.contextStep) == step else { return }
         if waitingFor == (step == .capture ? .capture : .automation) { finishAccessStep() }
-        preferences.advanceGuide()
+        completeContext(step)
+    }
+
+    private func completeContext(_ step: Preferences.ContextStep) {
+        if revisitedStep == step {
+            revisitedStep = nil
+        } else if preferences.contextStep == step {
+            preferences.advanceGuide()
+        } else {
+            return
+        }
         flush()
     }
 

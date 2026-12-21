@@ -18,11 +18,21 @@ Exécuter à la racine du projet. Les vérifications de base n’exigent ni clé
 
 Les scénarios de référence produisent [quatre gestes entre plusieurs applications](../Fixtures/expected.md) et [des repères voisins dans un tableau](../Fixtures/funds.expected.md). Leurs données sont synthétiques.
 
+### Parakeet et placement des repères
+
+1. Sur une configuration vierge, vérifier que le guide propose Parakeet Ultra en premier et le présélectionne. Le modèle reste absent jusqu’au clic sur **Télécharger**. Dans **Réglages › Voix**, vérifier la mention **Recommandé** en français et sa disparition quand la langue de dictée devient le japonais. Revenir au français. Sélectionner OpenAI, rouvrir l’app puis vérifier que le choix persiste.
+2. Sur un Mac de test avec le modèle installé, choisir Parakeet et relancer l’app. Hors ligne, démarrer une dictée, prononcer quelques mots puis arrêter aussitôt. Vérifier la transcription locale et le démarrage d’une deuxième prise.
+3. Vérifier le placement des repères sur des prises synthétiques avec `scripts/test.sh`. Deux clics de part et d’autre du milieu d’un mot doivent encadrer ce mot, même à côté d’une longue pause. Pendant la pause, les repères restent dans l’ordre entre les mêmes mots. Pour une zone, retenir l’instant initial du glisser. Contrôler aussi les temps manquants, la ponctuation et la recopie exacte des anciens exports.
+
 ### Contexte Vue et monde isolé
 
 `scripts/test-web.sh` compare le même bouton dans deux mondes JavaScript WebKit. En développement et en production, [la fixture Vue DevTools](../Fixtures/Web/CheckVueDevTools.js) utilise deux applications Vue 3 et simule les registres. Elle teste l’identité du nœud, la provenance, un registre vide ou incompatible, un autre composant, une racine périmée et les champs protégés. Dans le monde isolé, seul le style relié au bouton est attendu. Les scénarios complémentaires vérifient les positions Vue Tracer, les identifiants longs et les limites de confidentialité.
 
 Les contrôles montent aussi React 18 et 19, simulent des registres passifs React DevTools et Nuxt DevTools et vérifient les annotations dans un monde isolé. Un centre peu documenté et un neuvième point plus riche doivent améliorer le rapport sans changer les sources du clic central. Les hôtes vides, les racines périmées, les champs sensibles et les simples conteneurs Nuxt sont des témoins négatifs.
+
+[CheckInspector](../Fixtures/Web/CheckInspector.js) simule les deux surfaces Nuxt dans le DOM partagé. Il vérifie entre autres une source périmée aux bonnes dimensions, un parent, un enfant, une page remplacée et un calque masqué. [CheckInstances](../Fixtures/Web/CheckInstances.js) distingue cinq lignes et deux poignées dans deux tableaux en iframe, puis vérifie la portée des identifiants et les champs protégés. [CheckSkill](../Fixtures/Web/CheckSkill.cjs) confronte le CLI aux balises SFC et JSX des fixtures. Ce dernier contrôle vérifie les positions des exemples et les cas ambigus sans exécuter de code du dépôt annoté. Il ne mesure pas les réponses d’un agent.
+
+[CheckStorybook](../Fixtures/Web/CheckStorybook.js) sépare gestionnaire, iframe et aperçu, puis change la sélection et contrôle les cas ambigus. [CheckSourceAnnotations](../Fixtures/Web/CheckSourceAnnotations.js) vérifie la portée des deux attributs, les positions invalides et les chemins sensibles. Les tests du skill incluent des catalogues Nuxt absents et périmés, des alias, des appels répétés, plusieurs exports CSF et des liens hors projet. Le [test CLI](../scripts/cli_test.py) transmet le JSON d’un repère synthétique au script installé dans deux profils temporaires, puis vérifie la protection des personnalisations et la migration.
 
 Pour contrôler le transport réel, utilisez une page Vue de test autorisée dans Chrome. Lancez le diagnostic, puis pointez une cible connue. Comparez les résultats de `inspect --components --dom` avec la page. Un fichier de style seul ne doit produire ni composant identifié ni ligne d’appel, même si DevTools affiche ces informations dans son propre panneau.
 

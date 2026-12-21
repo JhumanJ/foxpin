@@ -59,8 +59,12 @@ open build/Foxpin.app
 
 Foxpin puts only text on the clipboard. Screenshots and the activity timeline stay in local history. Navigation logging is on by default during recordings. You can turn it off in **Settings → Pointing**.
 
-Use Parakeet for on-device dictation, or choose OpenAI to send audio and transcription settings using your own key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
+On first setup, Foxpin preselects **Parakeet Ultra** for offline dictation. Click **Download** to install the model (about 630 MB). Foxpin loads it in the background when the microphone starts and transcribes on your Mac when you stop. With word timings, it places each marker at the word boundary closest to your click or the start of your drag.
+
+Existing installations keep their selected engine. You can choose **OpenAI** in **Settings → Voice** to send audio and transcription settings using your own API key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
 
 Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker, open its saved crop or check the timeline. The [example export](Fixtures/funds.expected.md) lists saved crops next to 📷. Foxpin suggests `screenshot` only when a crop is available and `timeline` only when it recorded navigation.
+
+On authorized sites, Foxpin can read existing source annotations and identify a selected Storybook story. The agent can then check the open project for matching Vue or JSX calls, Nuxt auto-imports and Storybook exports. The skill includes an optional offline Python 3 helper for this search. It reports candidates for review without running the project. No browser extension, MCP server or project plugin is required.
 
 [MIT license](LICENSE) · [Credits](NOTICE.md) · [Release guide](docs/releases.md) · [Report a security issue](SECURITY.md)

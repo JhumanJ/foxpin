@@ -60,6 +60,7 @@ test -s "$c/Resources/NOTICE.md"
 cmp ThirdParty/Sparkle-LICENSE "$c/Resources/ThirdParty/Sparkle-LICENSE"
 cmp Resources/Inspect.js "$c/Resources/Inspect.js"
 cmp Skills/foxpin-feedback/SKILL.md "$c/Resources/Skills/foxpin-feedback/SKILL.md"
+cmp Skills/foxpin-feedback/sources.py "$c/Resources/Skills/foxpin-feedback/sources.py"
 for item in "$c/MacOS/Foxpin" "$bin"; do
   file "$item" | grep arm64
   if otool -l "$item" | grep -E '^ *(name|path) /.*(/\.build/|/Toolchains/|/PackageFrameworks )|^ *(name|path) /Users/'; then

@@ -83,6 +83,8 @@
     fiber.stateNode.current=fiber;
     island.__reactFiber$demo={tag:5,stateNode:island,type:"button",
       return:{tag:0,type:{displayName:"IslandButton"},return:fiber}};
+    fiber.child=island.__reactFiber$demo.return;
+    fiber.child.child=island.__reactFiber$demo;
     document.body.appendChild(island);
     try {
       actions.type={__name:"PublishActions",__file:"app/components/PublishActions.vue"};
@@ -111,6 +113,27 @@
       dev ? "Plusieurs applications, propriétaire par _instance" : "Plusieurs applications, propriétaire par _container");
     pass(status.diagnostic?.vue==="devtools" && status.diagnostic.dom && !status.web &&
       !/PublishActions|FormEditor|Options|\.vue/.test(JSON.stringify(status)),"Diagnostic DevTools sans contenu");
+    const host=actions.subTree.children.find(node=>node.el===target);
+    const positions=new WeakMap([[host.props,["components/PublishActions.vue",14,4]]]);
+    window.__vue_tracer__={hasData:true,vnodeToPos:positions};
+    const originalTree=actions.subTree;
+    try {
+      // Vue fragments can start with an anchor rather than the target. An
+      // identical sibling entry in that fragment must not lend its position.
+      const sibling={...host,el:target.cloneNode(true),props:{}};
+      positions.set(sibling.props,["components/OtherPanel.vue",11,3]);
+      actions.subTree={__v_isVNode:true,el:document.createTextNode(""),type:Symbol.for("v-fgt"),
+        shapeFlag:16,children:[sibling,originalTree]};
+      const traced=point().web;
+      pass(traced.components?.at(-1)?.via==="vueDevTools" && traced.template?.via==="vue-tracer" &&
+        traced.template.line===14 && !traced.usage,"Position du VNode exact dans un fragment, sans expando sur le bouton");
+      actions.type={};
+      pass(point().web.template?.line===14 && !selected() && !point().web.usage,
+        "Position conservée sans inventer de composant pour un propriétaire anonyme");
+      actions.type=originalType;
+      actions.subTree.children.pop();
+      pass(fallback() && !point().web.template,"Aucune position empruntée à l’autre enfant du fragment");
+    } finally {actions.type=originalType;actions.subTree=originalTree;delete window.__vue_tracer__;}
     try {
       actions.type={__file:"/Users/demo/src/components/ActionPanel.vue"};
       const derived=selected();
@@ -132,8 +155,9 @@
     target.removeAttribute("data-v-inspector");
     const clone=target.cloneNode(true);
     clone.style.zIndex="11";target.after(clone);
+    clone.__vueParentComponent=actions;
     pass(document.elementFromPoint(innerWidth/2,innerHeight/2)===clone && fallback(),
-      "Même bouton, texte et style sans VNode correspondant");
+      "Même bouton, texte, style et pointeur parent sans VNode correspondant");
     clone.remove();
     target.setAttribute("data-foxpin-private","true");
     pass(point().reason==="sensitive" && diagnostic().reason==="sensitive","Cible privée malgré DevTools");

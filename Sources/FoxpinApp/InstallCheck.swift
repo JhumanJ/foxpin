@@ -53,6 +53,9 @@
                 let foreground = CommandLine.arguments.contains("--check-foreground")
                 let revisit = fm.fileExists(atPath: root.appendingPathComponent("revisit").path)
                 let restarting = !revisit && fm.fileExists(atPath: staged.path)
+                guard studio.preferences.engine == .local, studio.modelActivity == .idle,
+                    !fm.fileExists(atPath: Product.home.appendingPathComponent("models").path)
+                else { throw ArchiveError.invalid }
                 if revisit && !isChild {
                     guard !plan.inApplications, plan.isReadOnlyVolume, await Relaunch.openInstalledCopy(of: plan)
                     else { exit(12) }

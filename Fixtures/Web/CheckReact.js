@@ -59,14 +59,38 @@
       const root={tag:3,stateNode:{}};
       root.stateNode.current=root;
       let branch=root;
-      for(let i=0;i<depth;i++) branch={tag:7,return:branch};
+      for (let i=0;i<depth;i++) {
+        branch.child={tag:7,return:branch};
+        branch=branch.child;
+      }
       const component={tag:0,type:{displayName:"DeepAction"},return:branch};
-      return {tag:5,stateNode:plain,type:"button",return:component};
+      branch.child=component;
+      component.child={tag:5,stateNode:plain,type:"button",return:component};
+      return component.child;
     }
     plain.__reactFiber$fake=nestedFiber(126);
     pass(point("#plain").web?.components?.at(-1)?.name==="DeepAction","Bouton React à 128 niveaux");
     plain.__reactFiber$fake=nestedFiber(192);
     pass(!point("#plain").web?.framework,"Profondeur React bornée");
+    const host=plain.__reactFiber$fake=nestedFiber(1);
+    const inner=host.return, outer=inner.return;
+    outer.tag=0;outer.type={displayName:"ParentPanel"};
+    host._debugOwner=outer;
+    pass(point("#plain").web.components?.at(-1)?.name==="ParentPanel",
+      "Le créateur JSX d’un enfant transmis est distingué du conteneur");
+    delete host._debugOwner;
+    inner.type={name:"x"};
+    pass(!point("#plain").web.components,"Un enfant minifié ne prend pas le nom de son parent");
+    inner.type={displayName:"DeepAction"};
+    inner.child={...host,stateNode:$("#dialog")};
+    pass(!point("#plain").web.framework,"Fiber détaché même si son ancien chemin pointe sur la racine courante");
+    inner.child=host;
+    plain.setAttribute("data-sentry-source-file","OtherPanel.tsx");
+    plain.setAttribute("data-sentry-component","OtherPanel");
+    const conflict=point("#plain").web;
+    pass(conflict.components?.at(-1)?.name==="DeepAction" && !conflict.template && !conflict.usage,
+      "Un attribut Sentry incompatible ne fournit pas le fichier d’un Fiber vérifié");
+    plain.removeAttribute("data-sentry-source-file");plain.removeAttribute("data-sentry-component");
     delete plain.__reactFiber$fake;
     const diagnostic = () => point("#plain",{diagnostic:true});
     const runtime=diagnostic();
@@ -172,6 +196,21 @@
       r.components?.at(-1)?.name==="PublishButton","Deux frameworks, une seule hiérarchie par cible",[v?.components,r?.components]);
     button.setAttribute("data-foxpin-private","true");
     pass(point("path").reason==="sensitive","Cible React privée");
+    window.mountRepeated();
+    const repeated=[1,2,3,4].map(i=>point("main section:nth-child("+i+") button").web);
+    const sections=repeated.map(w=>w.dom.context?.find(c=>c.kind==="section")?.text);
+    pass(repeated.every(item=>item.components?.at(-1)?.name==="PublishButton" &&
+      item.dom.label==="Publier" && item.dom.identifierMatches?.["data-testid"]===4) &&
+      sections[0]==="Brouillons" && sections[1]==="Publications",
+      "Même composant, même identifiant et même libellé, sections distinctes",sections);
+    pass(!sections[2] && !sections[3] && !repeated[2].dom.unique && !repeated[3].dom.unique &&
+      new Set(repeated.map(item=>JSON.stringify(item.dom.nodePath))).size===4,
+      "Deux rendus ambigus restent distincts sans leur inventer un titre");
+    if (dev && major===18) {
+      pass(repeated[0].usage?.file==="pages/ReactEditor.tsx" &&
+        repeated.every(item=>item.usage?.line===repeated[0].usage.line),
+        "Quatre instances à la même ligne d’appel JSX",repeated.map(item=>item.usage));
+    } else pass(repeated.every(item=>!item.usage),"La répétition DOM ne fournit aucune ligne d’appel");
     window.mountTable();
     // Leave the active registry visible to the page only. The same document
     // will be inspected from a separate JavaScript world by the runner.

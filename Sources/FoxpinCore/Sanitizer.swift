@@ -149,6 +149,23 @@ package enum Sanitizer {
             w.ancestorAnnotation = nil
         }
         w.nuxt = nuxtEvidence(w)
+        if w.dom?.scope == input.dom?.scope {
+            w.storybook = w.storybook?.validated(in: w)
+            w.sourceAnnotations = SourceAnnotation.validated(in: w)
+        } else {
+            w.storybook = nil
+            w.sourceAnnotations = nil
+        }
+        if let inspection = w.nuxtInspector {
+            let source = inspection.source
+            if w.framework != .vue || w.dom == nil || w.dom?.scope?.isEmpty == false || w.regionCssPx != nil
+                || source.line == nil || source.column == nil || Privacy.sensitiveName(source.file)
+                || !(source == w.template && ["data-v-inspector", "vue-tracer"].contains(source.via)
+                    || source == w.usage && ["vnode-inspector", "vue-tracer"].contains(source.via))
+            {
+                w.nuxtInspector = nil
+            }
+        }
         return w
     }
 
@@ -199,6 +216,10 @@ package enum Sanitizer {
             m.ax = m.kind == .region ? nil : ax
         }
         m.web = m.web.flatMap(web)
+        if m.kind == .region || m.warnings.contains(.crossOrigin) {
+            m.web?.sourceAnnotations = nil
+            m.web?.storybook = nil
+        }
         if m.warnings.contains(.crossOrigin) {
             m.web?.dom?.context = nil
             m.web?.dom?.removeCrossOriginIdentifiers()
@@ -208,6 +229,7 @@ package enum Sanitizer {
             m.web?.dom?.tableCell?.rowPath = nil
             m.web?.slot = nil
             m.web?.nuxt = nil
+            m.web?.nuxtInspector = nil
         }
         if m.kind == .region {
             m.web?.dom = nil
@@ -219,6 +241,7 @@ package enum Sanitizer {
             m.web?.usage = nil
             m.web?.template = nil
             m.web?.nuxt = nil
+            m.web?.nuxtInspector = nil
             m.web?.vueStyles = nil
         }
         return m

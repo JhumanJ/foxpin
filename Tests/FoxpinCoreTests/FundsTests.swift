@@ -135,9 +135,8 @@ struct FundsTests {
         sparse.markers.remove(at: 1)
         sparse.finish([SpeechSpan(0, 9750, text: "À corriger.")])
         let text = Composer.render(sparse)
-        #expect(text.hasPrefix("À corriger. [#1] [#3] [#4]"))
+        #expect(text.hasPrefix("À corriger. [#1] [#3] [#4]\n\n## Repères\n"))
         #expect(!text.contains("[#2]") && !text.contains("00:") && !text.contains("screenshot") && !text.contains("📷"))
-        #expect(text.components(separatedBy: "Placement approximatif").count == 2)
     }
 
     @Test func navigationAloneAndVoiceWithoutMarkers() throws {

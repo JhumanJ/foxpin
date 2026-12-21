@@ -17,13 +17,13 @@ Foxpin est une application indépendante pour **Mac Apple Silicon, macOS 14 ou s
 ## Installer et faire une première prise
 
 1. [Téléchargez la version signée](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg). Ouvrez **Foxpin.dmg**, puis **Foxpin.app**. Cliquez sur **Installer Foxpin**. L’app vérifie sa signature et celle du CLI, se copie dans **~/Applications** et rouvre le guide au premier plan. Quand le guide s’affiche, vous pouvez éjecter l’image disque. Pour un essai à l’emplacement actuel, choisissez **Continuer sans installer**.
-2. Cliquez sur **Autoriser le pointage**. Dans **Réglages Système › Confidentialité et sécurité › Accessibilité**, activez **Foxpin**. Si l’app manque, faites glisser le renard du guide dans la liste. Une fois la coche verte affichée, cliquez sur **Revenir à Foxpin**. Pour dicter uniquement, choisissez **Continuer sans le pointage** pour aller directement au micro.
+2. Cliquez sur **Autoriser le pointage**. Dans **Réglages Système › Confidentialité et sécurité › Accessibilité**, activez **Foxpin**. Si l’app manque, faites glisser le renard du guide dans la liste. Une fois la coche verte affichée, cliquez sur **Revenir à Foxpin**. Vous pouvez aussi choisir **Continuer sans le pointage**. Les deux étapes facultatives restent visibles et vous pouvez passer chacune avec **Plus tard**.
 3. **Capture écran** est facultative. Choisissez **Autoriser les captures** pour joindre une image locale de la cible à chaque repère, ou **Plus tard**. Le guide de glisser-déposer ouvre le panneau **Enregistrement de l’écran**. Si macOS rouvre Foxpin, le guide reprend selon l’autorisation réelle.
-4. **Chrome** est facultatif. Choisissez les sites de développement locaux à inclure, puis **Activer et tester Chrome** pour vérifier l’onglet actif. **Plus tard** permet de passer cette étape sans lancer de test. Si vous avez déjà activé Chrome, vous pouvez terminer les vérifications plus tard dans [Réglages › Chrome](#contexte-chrome).
-5. Pour dicter, cliquez sur **Autoriser le micro**, puis validez la demande de macOS. À l’étape **Transcription**, choisissez [OpenAI ou Parakeet](#choisir-le-moteur-de-transcription). Vous pouvez aussi choisir **Annoter sans micro**.
+4. **Chrome** est facultatif. Suivez les trois repères du schéma pour activer JavaScript dans la barre des menus de Chrome. Vous pouvez changer la langue du schéma si Chrome utilise une autre langue. De retour dans Foxpin, choisissez si vous souhaitez inclure les sites de développement locaux, puis **Activer et tester Chrome** pour vérifier l’onglet actif. **Plus tard** permet de passer cette étape sans lancer de test.
+5. Pour dicter, cliquez sur **Autoriser le micro**, puis validez la demande de macOS. À l’étape **Transcription**, choisissez [Parakeet ou OpenAI](#choisir-le-moteur-de-transcription). Vous pouvez aussi choisir **Annoter sans micro**.
 6. Retournez dans l’app à commenter. Appuyez brièvement sur **⌃⌥R**, parlez, puis maintenez **⌥** pour cliquer sur un élément ou délimiter une zone. Attendez la confirmation du pointage sur la pastille avant de viser une action sensible. Relâchez ⌥ pour interagir normalement avec l’app. Appuyez de nouveau sur **⌃⌥R**. Après la confirmation de copie, collez avec **⌘V** où vous voulez.
 
-Les étapes facultatives passées ne réapparaissent pas à chaque ouverture. Si vous utilisiez déjà Foxpin, vos choix restent en place. Vous pouvez retrouver ces deux réglages dans **Réglages › Accès** et **Réglages › Chrome**.
+Dans **Accueil**, ouvrez **Capture d’écran** ou **Google Chrome** pour revoir chaque étape séparément, même après avoir terminé le guide. Vos choix restent en place. Si Chrome est déjà activé, utilisez **Lancer le diagnostic** pour vérifier la page. Pour ajouter des repères pendant une prise, le pointage doit être actif.
 
 Foxpin copie une seule chaîne de texte simple. Le focus reste dans l’application utilisée. Une dictée sans repère donne la transcription seule. Si des actions ont été observées, la commande de chronologie est proposée à la fin. Une prise vide, annulée ou en échec ne remplace pas le presse-papier. Si la pastille annonce **Pointage suspendu**, vos clics restent actifs. La voix peut continuer seule.
 
@@ -37,14 +37,28 @@ Avec la version 1.0.8 ou une version antérieure, quittez Foxpin et installez un
 
 ### Choisir le moteur de transcription
 
-Les mêmes commandes sont disponibles dans le guide de démarrage et dans **Réglages › Voix**.
+À la première installation, Foxpin présélectionne **Parakeet Ultra**. La mention **Recommandé** apparaît pour les langues de dictée compatibles dans le guide de démarrage et dans **Réglages › Voix**. Si vous utilisiez déjà Foxpin, votre choix de moteur reste actif.
 
-- **OpenAI**. Cliquez sur **Créer une clé OpenAI** pour ouvrir la [page des clés API](https://platform.openai.com/api-keys) dans votre navigateur. Créez une clé, copiez-la dans le champ **Clé API OpenAI** de Foxpin, puis cliquez sur **Enregistrer**. Foxpin la conserve dans le Trousseau de ce Mac.
-- **Parakeet sur ce Mac**. Cliquez sur **Télécharger** pour obtenir le modèle local d’environ 630 Mo. La préparation sur le Mac peut encore prendre quelques dizaines de secondes après le transfert.
+- **Parakeet Ultra**. Cliquez sur **Télécharger** pour obtenir le modèle local d’environ 630 Mo. La préparation sur le Mac peut encore prendre quelques dizaines de secondes après le transfert.
+- **OpenAI**. Cliquez sur **Créer une clé OpenAI** pour ouvrir la [page des clés API](https://platform.openai.com/api-keys). Collez la clé dans **Clé API OpenAI**. Vous pouvez choisir **Tester la connexion** avant de cliquer sur **Enregistrer**. Seul **Enregistrer** remplace la clé dans le Trousseau de ce Mac.
 
-**Annuler** est disponible dès la connexion. Si des fichiers ont déjà été reçus, **Reprendre** permet de poursuivre en réutilisant les données disponibles. Pendant la préparation sur le Mac, l’annulation peut attendre la fin de l’étape Core ML en cours.
+Pour Parakeet, **Annuler** est disponible dès la connexion. Si des fichiers ont déjà été reçus, **Reprendre** permet de poursuivre en réutilisant les données disponibles. Pendant la préparation sur le Mac, l’annulation peut attendre la fin de l’étape Core ML en cours.
+
+Une fois le modèle installé, Foxpin le charge en arrière-plan au démarrage du micro si nécessaire. Même si vous arrêtez la prise aussitôt, la transcription utilise ce même chargement. Elle commence à l’arrêt et l’audio reste sur le Mac.
 
 Pour libérer de l’espace, choisissez **Supprimer le modèle**, puis confirmez. Cette action efface les fichiers de Parakeet, même après un téléchargement partiel. Vos prises et vos réglages sont conservés. Attendez la fin d’une prise ou d’une transcription en cours avant de supprimer le modèle. Pour réutiliser Parakeet, téléchargez-le de nouveau. Foxpin ne passe pas automatiquement à OpenAI.
+
+### Tester la connexion à OpenAI
+
+Dans **Réglages › Voix › OpenAI**, laissez le champ vide pour tester la clé enregistrée. Si vous collez une autre clé, le test utilise celle que vous venez de saisir. Il envoie une seule seconde de silence générée sur le Mac au service de transcription. Ce test peut être facturé par OpenAI. Il ne consulte ni le micro, ni vos prises, ni le glossaire. **Connexion réussie** indique que le service a accepté la requête.
+
+En cas d’erreur, consultez le message sous le bouton ou ouvrez la prise concernée dans **Historique**.
+
+- Pour une clé refusée, contrôlez la clé et vérifiez que le projet autorise la transcription avec `gpt-transcribe`. Si macOS refuse la lecture de la clé, déverrouillez le Trousseau et autorisez son accès.
+- Pour un problème de crédits ou de quota, vérifiez la [facturation de l’API](https://platform.openai.com/settings/organization/billing). [ChatGPT et l’API ont des facturations séparées](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). Un plafond de dépenses peut aussi venir de la clé, du projet ou de l’organisation. Consultez les [limites de l’API](https://platform.openai.com/settings/organization/limits).
+- Si trop de requêtes ont été envoyées ou si le service est indisponible, attendez un instant.
+
+Une fois le problème résolu, choisissez **Réessayer avec OpenAI** sur la prise. Si elle est partielle, Foxpin reprend uniquement les extraits manquants.
 
 ### Choisir les langues
 
@@ -106,6 +120,8 @@ Le tableau indique les valeurs par défaut.
 
 Une annulation laisse un trou dans la numérotation. Une nouvelle transcription garde les numéros. Dans **Réglages › Pointage**, **Enregistrer la navigation sur ce Mac** est activé pour une nouvelle installation. Foxpin respecte le choix enregistré sur les installations existantes, même si la valeur enregistrée correspondait à l’ancien réglage par défaut. Uniquement pendant une prise, la chronologie locale garde les clics ordinaires, les défilements groupés et les changements d’app. Elle peut aussi indiquer un changement de page ou la présence d’un dialogue quand les observations le permettent. L’aide locale propose `foxpin timeline` seulement si Foxpin a enregistré au moins une de ces actions, y compris pour une dictée sans repère. Le parcours reste sur le Mac. La navigation seule ne remplace jamais le presse-papiers. Les actions ne produisent ni image, ni repère, ni appel de transcription supplémentaire.
 
+Quand Foxpin dispose de temps fiables pour chaque mot, il place le repère au plus près du clic ou du début du glisser. Si vous cliquez au début d’un mot, le repère le précède. Vers la fin du mot, il le suit. Un clic pendant une pause reste entre les mêmes mots. Par exemple, si vous cliquez juste avant de dire « là », vous obtenez « déplace ce bouton [#1] là ». Sans temps fiables, Foxpin garde la phrase entière. La précision de chaque repère reste consultable dans l’historique et avec `foxpin inspect` ou `foxpin timeline`. Elle ne figure pas dans le texte copié.
+
 Dans **Historique › Repères**, chaque geste garde son temps à la milliseconde et son placement dans la dictée. Ouvrez la fiche pour copier une commande d’inspection ciblée ou obtenir le chemin de son image. **Copier la commande timeline** donne accès à toute la chronologie. **Texte à coller**, **Recopier** et `foxpin show` utilisent le texte enregistré à l’origine, y compris les horodatages des anciennes prises.
 
 Vous pouvez continuer à travailler pendant la finalisation. Attendez sa fin avant de lancer une autre prise. En cas d’échec, ouvrez **Historique** pour relancer les plages manquantes ou copier volontairement le texte partiel. Si le disque est indisponible, la prise reste en mémoire avec une option de sauvegarde et une copie de secours sans référence locale. Quitter avant de sauvegarder perd cette version en mémoire.
@@ -126,6 +142,7 @@ Pour les clics ordinaires, le réglage général des sites locaux ne suffit pas.
 Le **diagnostic** vise l’onglet actif de la première fenêtre indiquée par Chrome, même sur un autre bureau. Il vérifie le centre, puis quelques autres points visibles. Le script renvoie seulement des états, sans texte de la page, sélecteur, nom de composant ni chemin de fichier.
 
 - Foxpin retient l’indice le plus précis pour chaque technologie, avec sa provenance et sa position au centre ou ailleurs dans la fenêtre. Un composant vérifié via DevTools ailleurs peut ainsi remplacer un simple style détecté au centre. À qualité égale, le centre reste prioritaire.
+- **Composant confirmé** signifie que Foxpin a relié un composant au point testé. **Partiel** indique un indice utile, par exemple un fichier, une annotation JSX, un style ou la présence du moteur. L’accès à Chrome peut fonctionner même si aucun composant ne peut être confirmé.
 - **Noms de composants indisponibles** signifie que Foxpin détecte Vue ou React sans pouvoir nommer les composants. **Aucun aux points testés** ne permet pas de conclure pour toute la page. Si la page se charge encore, relancez le diagnostic une fois le contenu visible.
 
 Un **repère** se limite à la cible sous le pointeur dans la fenêtre visible. Il ne reprend jamais les composants trouvés ailleurs par le diagnostic. Foxpin vérifie la fenêtre, l’onglet, l’URL, l’origine, la géométrie et l’identité de la réponse. Si ces contrôles échouent, ou pour la barre d’outils et les autres navigateurs, Foxpin peut utiliser l’accessibilité macOS (AX).
@@ -134,13 +151,19 @@ Quand les [métadonnées Vue](https://github.com/vuejs/core/blob/main/packages/r
 
 La mention **Vue DevTools** indique que Foxpin a retrouvé le composant d’un élément précis grâce à un registre Vue 3 accessible. La simple présence de l’extension ne suffit pas. Si Vue Tracer expose déjà une position vérifiable, `inspect --components` indique sa provenance. Aucune extension ni installation dans le projet annoté n’est nécessaire.
 
-En l’absence de composant identifié, `inspect --dom` permet de rechercher le bouton dans le code par son `data-testid`, par exemple `funds-workspace-create-support-button`. Jusqu’à quatre identifiants de conteneurs peuvent aider à retrouver la bonne section. Vérifiez le chemin et la ligne dans le dépôt ouvert.
+Pour retrouver la bonne instance, combinez `foxpin inspect UUID {numeroRepere} --components --dom --json`. Le repère indique la route filtrée, les identifiants de la cible et jusqu’à quatre `data-testid` de parents. La mention **unique** et les nombres comme **×3** décrivent les occurrences au moment du geste, dans le document ou le DOM fantôme concerné. Dans un tableau, la position observée peut changer après un tri.
+
+L’app et `foxpin inspect` ne parcourent aucun projet. Avec le [skill foxpin-feedback](../Skills/foxpin-feedback/SKILL.md), l’agent peut ensuite chercher la balise d’appel dans le dépôt ouvert. Il vérifie les attributs transmis, les propriétés et les boucles. Deux boutons peuvent venir du même appel et un seul bouton visible peut correspondre à deux branches du code. Dans ce cas, l’agent signale l’ambiguïté.
+
+Sur une page **Storybook** reconnue, Foxpin distingue l’interface de Storybook, la story dans son cadre et l’aperçu autonome. Il conserve l’identifiant vérifié de la story, par exemple `tableaux--actions`, sans ses arguments. Un bouton de l’interface de Storybook n’est jamais attribué à la story sélectionnée.
+
+Quand la page contient déjà `data-tsd-source` ou `data-insp-path`, Foxpin peut indiquer un fichier et une position pour la cible ou pour un parent identifié séparément. Ces annotations seules ne confirment ni un composant React ni une ligne d’appel. Aucune extension, aucun serveur MCP et aucune modification du projet ne sont nécessaires.
 
 [Chrome exécute le JavaScript des événements Apple dans un contexte isolé](https://chromium.googlesource.com/chromium/src/%2B/refs/heads/main/chrome/browser/ui/cocoa/applescript/tab_applescript.mm). Les objets Vue peuvent donc rester invisibles même si tous les accès sont accordés. Avec Vite, Foxpin peut relier un identifiant de style présent dans le HTML à un fichier `.vue`. Il indique si le style concerne la cible, un sous-élément ou un parent. Ce lien seul ne prouve ni la définition du composant, ni son emplacement d’appel, ni un numéro de ligne.
 
 Pour **React**, Foxpin rapproche le contrôle et son icône de leurs composants respectifs. Il indique **React DevTools** si un registre lisible confirme le Fiber courant, puis utilise les informations accessibles directement sur le rendu ou ses annotations. Une position JSX sur la balise HTML décrit le rendu. Un usage dans le parent exige une position distincte et un lien vérifiable entre le parent et le composant. Les versions de production et React 19 peuvent ne donner aucun emplacement.
 
-Pour **Nuxt**, une page, un layout ou un composant peut préciser le contexte Vue du repère. [Nuxt DevTools et Vue DevTools](https://nuxt.com/modules/devtools/features) fournissent des indices distincts. La mention **Nuxt DevTools** exige un lien vérifié entre l’application et le composant rendu. Un template repéré dans le DOM conserve sa propre provenance. La présence d’un panneau ou de `#__nuxt` ne suffit jamais. Les détails sont disponibles dans `foxpin inspect UUID {numeroRepere} --components`.
+Pour **Nuxt**, une page, un layout ou un composant peut préciser le contexte Vue du repère. [Nuxt DevTools et Vue DevTools](https://nuxt.com/modules/devtools/features) fournissent des indices distincts. Foxpin peut vérifier un composant via une racine Nuxt accessible. Il peut aussi recouper une position déjà observée sur la cible avec le calque ou le panneau visible de l’inspecteur. Un survol peut dater d’une sélection précédente. Il ne suffit jamais à attribuer un composant ou une ligne. Foxpin n’active aucun panneau et ne simule aucun clic. Les détails sont disponibles dans `foxpin inspect UUID {numeroRepere} --components`.
 
 Foxpin lit aussi les annotations déjà présentes dans le HTML, dont `data-v-inspector` pour Vue, les positions [React Dev Inspector](https://github.com/zthxxx/react-dev-inspector/blob/dev/packages/inspector/src/Inspector/types.ts) et les couples composant/fichier JSX de Sentry. Sans indice Vue ou React, le repère conserve les informations disponibles dans le DOM, dont le libellé, le sélecteur vérifié ou marqué ambigu, la géométrie et les styles calculés.
 
@@ -170,6 +193,18 @@ foxpin skill install --agent claude
 Le lien `~/.local/bin/foxpin` pointe vers le binaire de l’app. Pour choisir un autre dossier, utilisez `install-cli --bin /chemin/absolu`. L’installateur ne modifie aucun profil shell. Assurez-vous que l’agent hérite du bon `PATH`. Un fichier existant différent est signalé, même si c’est un lien périmé.
 
 Le [skill fourni](../Skills/foxpin-feedback/SKILL.md) s’installe dans `~/.agents/skills/foxpin-feedback/` pour [Codex](https://developers.openai.com/codex/skills/) ou `~/.claude/skills/foxpin-feedback/` pour [Claude Code](https://code.claude.com/docs/en/skills). Rechargez l’agent si nécessaire. Pour l’invoquer explicitement, utilisez **`$foxpin-feedback`** ou **`/foxpin-feedback`**. Un collage ne garantit pas son activation. `foxpin skill status --agent codex` indique son état, `foxpin skill uninstall --agent codex` le retire uniquement s’il est géré et intact. Remplacez `codex` par `claude` pour l’autre environnement.
+
+### Retrouver les sources dans le projet ouvert
+
+Avec Python 3, l’agent peut utiliser le script installé avec le skill. Depuis la racine du projet, remplacez `UUID` et `{numeroRepere}` par les valeurs de la prise. Pour Claude Code, utilisez `~/.claude` à la place de `~/.agents`.
+
+```sh
+foxpin inspect UUID {numeroRepere} --components --dom --json | python3 -I -S "$HOME/.agents/skills/foxpin-feedback/sources.py"
+```
+
+Le script lit les sources locales sans réseau ni exécution du projet. Pour **Nuxt**, il recoupe les catalogues générés déjà présents avec les imports, les alias, les balises `Lazy` et les fichiers existants. Pour **Storybook**, il cherche l’export dans les fichiers `*.stories.*` en s’aidant de l’index ou du manifeste local quand ils existent. Les positions proposées correspondent à la version du dépôt sur ce Mac. L’agent vérifie encore l’instance à l’aide du contexte du repère, par exemple le tableau, la colonne et la ligne. Sans Python, le skill décrit la même recherche manuelle.
+
+Une mise à jour du skill conserve vos fichiers personnalisés. Si le guide ou le script a été modifié, l’installateur le signale et ne l’écrase pas.
 
 ### Essai reproductible sans installation
 
@@ -205,13 +240,13 @@ Dans les commandes de fin d’export, l’identifiant de la prise remplace déj�
 | `screenshot UUID {numeroRepere}` | 📷 signale un recadrage enregistré. La commande renvoie le chemin absolu d’un seul PNG et un saut de ligne. `--full` exige une fenêtre conservée pour ce repère. `--json` inclut les dimensions. |
 | `doctor` | Version, schéma, racine, binaire et skill. Les permissions Mac se vérifient dans l’app. |
 | `models` | État local des moteurs. |
-| `transcribe /chemin/audio.m4a` | Transcription explicite par OpenAI ou avec `--local` pour Parakeet. `--auto` choisit la détection de langue. |
+| `transcribe /chemin/audio.m4a` | Ajoutez `--local` pour utiliser Parakeet. Sans cette option, la commande utilise OpenAI quel que soit le choix du moteur dans l’app. `--auto` choisit la détection de langue. |
 
 Utilisez `--help` avec chaque commande et `--json` pour les consultations structurées. Les erreurs arrivent sur stderr. Les statuts sont 0 pour un succès, 2 pour les arguments, 3 pour une prise absente ou expirée, 4 pour un repère absent, 5 pour une ressource indisponible, 6 pour une archive invalide ou un accès refusé, 7 pour un conflit. Les lectures ne demandent ni clé, ni réseau, ni accès au micro ou au navigateur. Les arguments de session acceptent exclusivement un UUID canonique et, pour une cible, un entier positif. Aucune résolution implicite de `latest`.
 
 ## Confidentialité et stockage
 
-- **Voix.** Le moteur [OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text/) utilise `gpt-transcribe` après l’arrêt. Seuls les morceaux audio et les paramètres choisis sont envoyés. La requête transmet les langues choisies et le glossaire facultatif. En mode automatique, elle omet les langues. Sans temps par mot, Foxpin place les repères en bord de segment et signale une seule fois l’approximation. Les heures exactes restent dans l’historique, `timeline` et `inspect`. Après un téléchargement explicite, [Parakeet Ultra](https://huggingface.co/FluidInference/parakeet-ultra-coreml) utilise les temps locaux disponibles. Ses fichiers restent dans `~/.foxpin/models/parakeet-ultra/`. Aucun changement de fournisseur automatique.
+- **Voix.** [Parakeet Ultra](https://huggingface.co/FluidInference/parakeet-ultra-coreml) traite la prise sur le Mac. Ses fichiers restent dans `~/.foxpin/models/parakeet-ultra/`. Si vous choisissez [OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text/), Foxpin envoie à `gpt-transcribe` après l’arrêt les morceaux audio, les langues choisies et le glossaire facultatif. En mode automatique, la requête omet les langues. Les heures exactes des repères restent dans l’historique, `timeline` et `inspect`.
 - **Captures.** Recadrage local seul par défaut, fenêtre entière en option ou **Sans image**. Le menu permet de couper les images pendant une prise pour les gestes suivants. L’absence d’autorisation n’empêche pas les repères. Des données privées peuvent rester visibles à proximité de la zone sélectionnée. Utilisez les exclusions d’applications et de domaines ainsi que le mode sans image avant de montrer une page sensible.
 - **Sauvegarde audio.** Dans **Réglages › Confidentialité**, **Conserver l’audio après transcription** garde une copie locale après succès pendant 1, 3 ou 7 jours. Une nouvelle installation utilise 1 jour par défaut. Désactiver l’option masque le choix du délai. Les changements s’appliquent aux prochaines transcriptions réussies, réessais compris, à compter de leur réussite. Les échéances déjà enregistrées sont conservées. Une transcription partielle ou en échec garde son audio pour réessayer tant que la prise existe.
 - **Historique.** `~/.foxpin/sessions/<uuid>/` contient `session.json` (schéma 1), `transcript.txt`, `prompt.md`, les PNG disponibles et éventuellement `audio.m4a`. Le réglage **Conserver les prises pendant** propose 1, 7, 14, 30 ou 90 jours, avec 7 jours par défaut pour une nouvelle installation. Foxpin demande confirmation avant de réduire cette durée. L’expiration de l’audio seul préserve les repères, le texte et les images. Supprimer la prise efface aussi son audio et rend les commandes associées inutilisables. Le texte déjà collé reste utilisable. Les installations existantes conservent leurs choix de sauvegarde et d’historique. Une ancienne prise sans échéance audio conserve son fichier jusqu’à l’expiration de la prise. Le nettoyage a lieu à l’échéance quand Foxpin est ouvert, après le traitement en cours si nécessaire, ou à la prochaine ouverture si l’app est fermée.

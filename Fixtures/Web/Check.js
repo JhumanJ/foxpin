@@ -80,12 +80,38 @@
       window.__vue_tracer__={hasData:true,vnodeToPos:store};
       store.set(traceButton.__vnode.props,["components/CalendarButton.vue",3,5]);
       store.set(vnode.props,["domains/calendar/components/CalendarToolbar.vue",47,10]);
+      vnode.props["data-v-inspector"]="components/DifferentParent.vue:22:6";
       const trace=point(traceButton).web;
       pass(trace.template?.line===3 && trace.usage?.via==="vue-tracer" &&
         trace.usage.file==="domains/calendar/components/CalendarToolbar.vue" && trace.usage.line===47 &&
         trace.usage.column===10 && !touched,"Trace Vue et appel vérifié séparément",trace);
+      traceButton.setAttribute("data-sentry-source-file","OtherPanel.tsx");
+      traceButton.setAttribute("data-sentry-component","OtherPanel");
+      delete traceButton.__vueParentComponent;
+      pass(point(traceButton).web.template?.via==="vue-tracer" && !point(traceButton).web.components,
+        "Une position Vue Tracer exacte prime sur une annotation d’un autre framework");
+      traceButton.__vnode.type="span";
+      traceButton.setAttribute("data-v-inspector","components/Somewhere.vue:3:4");
+      pass(!point(traceButton).web.framework,"Annotations contradictoires sans preuve directe");
+      traceButton.__vnode.type="button";traceButton.__vueParentComponent=control;
+      for (const key of ["data-sentry-source-file","data-sentry-component","data-v-inspector"])
+        traceButton.removeAttribute(key);
       store.set(vnode.props,["components/Other.vue",47,10]);
       pass(!point(traceButton).web.usage,"Aucun appel déduit d'un autre propriétaire");
+      vnode.props["data-v-inspector"]="domains/calendar/components/CalendarToolbar.vue:42:5";
+      pass(point(traceButton).web.usage?.via==="vnode-inspector","Attribut de l’appel vérifié si la trace ne correspond pas");
+      control.isUnmounted=true;
+      const stale=point(traceButton).web;
+      pass(!stale.components && !stale.usage && !stale.template,"Instance démontée écartée sur le nœud");
+      control.isUnmounted=false;
+      const original=control.type;
+      control.type={};
+      pass(!point(traceButton).web.components && point(traceButton).web.template?.line===3,
+        "Pas de promotion du parent d’une cible anonyme malgré sa position connue");
+      control.type=original;
+      traceButton.__vnode.el=first;
+      pass(!point(traceButton).web.components && !point(traceButton).web.template,"VNode associé à un autre élément ignoré");
+      traceButton.__vnode.el=traceButton;
       store.set(traceButton.__vnode.props,["node_modules/ui/components/Panel.vue",14,3]);
       pass(!point(traceButton).web.template,"Dépendance du traceur exclue");
       Object.defineProperty(window.__vue_tracer__,"vnodeToPos",{get(){ touched++; throw Error("getter"); }});
@@ -162,6 +188,11 @@
       pass(status.version===1 && status.nonce===id && status.diagnostic?.vue==="styles" &&
         status.diagnostic.dom && !status.web &&
         !/\.vue|Valider|Checkout|aabbcc/.test(JSON.stringify(status)),"Diagnostic de styles sans contenu",status);
+      glyph.__vueParentComponent={type:{__name:"CheckGlyph"}};
+      const glyphOnly=point(glyph).web;
+      pass(glyphOnly.leafComponent?.name==="CheckGlyph" && !glyphOnly.components &&
+        diagnostic().diagnostic.vue==="styles","Le composant de l’icône ne confirme pas celui du bouton");
+      delete glyph.__vueParentComponent;
       // The final sample must still be considered when the center already
       // provides a style, a source position, or a component of the same kind.
       const last=document.createElement("button");

@@ -23,15 +23,19 @@ struct HistoryView: View {
         let dom = web.dom
         if [
             web.address, web.usage?.display, dom?.tableCell?.header, dom?.tableCell?.rowLabel, dom?.selector,
-            web.componentTitle, web.nuxt?.label, web.nuxt?.source.display,
+            web.componentTitle, web.nuxt?.label, web.nuxt?.source.display, web.storybook?.label,
+            web.template?.display, web.ancestorAnnotation?.source.display, web.nuxtInspector?.label, dom?.rowPosition,
         ]
         .contains(where: contains) {
             return true
         }
         return web.vueStyles?.contains(where: { contains($0.file) }) == true
+            || web.sourceAnnotations?.contains(where: { contains($0.source.display) || contains($0.source.via) })
+                == true
             || web.components?.contains(where: { contains($0.name) || contains($0.definition?.file) }) == true
             || dom?.context?.contains(where: { contains($0.text) }) == true
             || dom?.identifiers?.values.contains(where: contains) == true
+            || dom?.ancestorTestIDs?.contains(where: contains) == true
     }
     private var selected: Session? { studio.sessions.first { $0.id == studio.selected } }
     var body: some View {
@@ -189,9 +193,14 @@ struct HistoryView: View {
             if s.status != .complete || s.audio != nil {
                 HStack {
                     if s.status != .complete {
-                        Readiness(
-                            s.speech.compactMap(\.failure).first?.message ?? s.warnings.first?.message
-                                ?? localizedText("Prise incomplète"), false)
+                        if s.engine == .openAI, let reason = s.speechFailure {
+                            OpenAIErrorView(reason: reason) { studio.screen = .voice }
+                        } else {
+                            Readiness(
+                                s.speechFailure?.message ?? s.warnings.first?.message
+                                    ?? localizedText("Prise incomplète"),
+                                false)
+                        }
                     } else {
                         Label(audioLabel(s), systemImage: "waveform").foregroundStyle(.secondary).font(.caption)
                     }
@@ -199,7 +208,7 @@ struct HistoryView: View {
                     if s.audio != nil {
                         let title = s.status == .complete ? localizedText("Retranscrire") : localizedText("Réessayer")
                         Button(s.engine == .openAI ? localizedText("%@ avec OpenAI", title) : title) { studio.retry(s) }
-                            .disabled(studio.phase.busy).help(
+                            .fixedSize().disabled(studio.phase.busy).help(
                                 s.speech.contains(where: { $0.failure != nil })
                                     ? localizedText("Reprendre les extraits manquants avec le moteur de cette prise")
                                     : localizedText("Retranscrire l’audio disponible avec le moteur de cette prise"))
@@ -292,7 +301,9 @@ private struct HistoryRow: View {
             }
             Text(
                 verbatim: s.transcript.isEmpty
-                    ? s.markers.first?.shortLabel ?? localizedText("Transcription incomplète") : s.transcript
+                    ? s.speechFailure?.message ?? s.markers.first?.shortLabel
+                        ?? localizedText("Transcription incomplète")
+                    : s.transcript
             )
             .font(.system(size: 13, weight: .medium)).lineLimit(2).multilineTextAlignment(.leading)
         }.padding(11).frame(maxWidth: .infinity, alignment: .leading)
@@ -333,8 +344,9 @@ private struct MarkerView: View {
         guard !marker.protected else { return marker.shortLabel }
         guard let dom = marker.web?.dom else { return source }
         let location = dom.context?.first(where: { $0.text != marker.shortLabel })?.text
-        let position = cell.map { [$0.label, $0.rowLabel].compactMap { $0 }.joined(separator: " · ") }
-        return [location, position, source].compactMap { $0 }.joined(separator: " · ")
+        let position =
+            cell.map { [$0.label, $0.rowLabel].compactMap { $0 }.joined(separator: " · ") } ?? dom.rowPosition
+        return [marker.web?.storybook?.label, location, position, source].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var source: String {
@@ -343,6 +355,7 @@ private struct MarkerView: View {
                 let name = usage.display.split(separator: "/").last.map(String.init) ?? usage.display
                 return [
                     page.componentTitle, page.nuxt?.label, localizedText("Usage"), name, page.components?.last?.name,
+                    page.nuxtInspector?.source == usage ? page.nuxtInspector?.label : nil,
                 ]
                 .compactMap { $0 }
                 .joined(separator: " · ")
@@ -352,9 +365,13 @@ private struct MarkerView: View {
                 return [page.componentTitle, page.nuxt?.label, chain].compactMap { $0 }.joined(separator: " · ")
             }
             if let source = page.template {
-                return [page.nuxt?.label, source.display].compactMap { $0 }.joined(separator: " · ")
+                return [page.nuxt?.label, source.display, page.nuxtInspector?.label].compactMap { $0 }
+                    .joined(separator: " · ")
             }
             if let ancestor = page.ancestorAnnotation { return "\(ancestor.source.display) · \(ancestor.label)" }
+            if let annotation = page.sourceAnnotations?.first {
+                return "\(annotation.source.display) · \(annotation.label)"
+            }
             if let style = page.vueStyles?.first { return "\(style.file) · \(style.label)" }
             return [page.componentFramework?.title, page.address].compactMap { $0 }.joined(separator: " · ")
         }

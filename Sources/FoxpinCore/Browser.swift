@@ -59,6 +59,12 @@ package struct WebRequest: Encodable, Sendable {
     package let region: Box?
     package let since: Double
     package let diagnostic: Bool
+    // Used only to corroborate a DOM observation. Neither the query nor the selection
+    // is passed into the JavaScript probe, even on an allowed origin.
+    fileprivate let selectedStory: String?
+    private enum CodingKeys: String, CodingKey {
+        case nonce, origin, path, u, v, region, since, diagnostic
+    }
     package init(
         url: String, policy: Policy, surface: Box, point: Point, region: Box?,
         since: Date, nonce: UUID = UUID(), diagnostic: Bool = false
@@ -71,6 +77,7 @@ package struct WebRequest: Encodable, Sendable {
         self.diagnostic = diagnostic
         self.origin = origin
         path = parsed.percentEncodedPath.isEmpty ? "/" : parsed.percentEncodedPath
+        selectedStory = diagnostic || region != nil ? nil : StorybookSelection.selectedID(in: parsed)
         u = pair.x
         v = pair.y
         self.since = since.timeIntervalSince1970 * 1000
@@ -143,13 +150,15 @@ package struct WebResult: Sendable {
             (raw.dom?.scope?.count ?? 0) <= 6, (raw.css?.count ?? 0) <= 28, (raw.intersects?.count ?? 0) <= 5,
             (raw.dom?.label?.count ?? 0) <= 120, (raw.dom?.selector?.count ?? 0) <= 240,
             (raw.dom?.identifiers?.count ?? 0) <= 6, (raw.dom?.context?.count ?? 0) <= 5,
-            (raw.dom?.ancestorTestIDs?.count ?? 0) <= 4,
+            (raw.dom?.ancestorTestIDs?.count ?? 0) <= 4, (raw.sourceAnnotations?.count ?? 0) <= 2,
+            (raw.dom?.ancestorTestIDMatches?.count ?? 0) <= 4, (raw.dom?.identifierMatches?.count ?? 0) <= 5,
             (raw.dom?.nodePath?.count ?? 0) <= 48, (raw.dom?.tableCell?.rowPath?.count ?? 0) <= 48,
             region == nil ? raw.dom != nil && raw.regionCssPx == nil : raw.dom == nil && raw.regionCssPx != nil,
             var web = Sanitizer.web(raw)
         else { throw Reason.invalidResponse }
         web.pageGroup = nil  // Never accept a grouping tag supplied by the page.
         Sanitizer.capturedLabels(&web)
+        if web.storybook?.id != request.selectedStory { web.storybook = nil }
         let rect = try Geometry.validate(
             web.viewport, surface: surface, at: point, css: web.dom?.rectCssPx ?? web.regionCssPx,
             ax: region == nil ? ax?.rectPt : nil, region: region, displayScale: displayScale)
@@ -172,7 +181,10 @@ package struct WebResult: Sendable {
             web.usage = nil
             web.template = nil
             web.ancestorAnnotation = nil
+            web.sourceAnnotations = nil
+            web.storybook = nil
             web.nuxt = nil
+            web.nuxtInspector = nil
             web.vueStyles = nil
             web.css = nil
             web.layout = nil
@@ -189,7 +201,8 @@ package struct WebResult: Sendable {
             web: web, rectPt: rect,
             warning: reply.reason
                 ?? (web.components == nil && web.leafComponent == nil && web.vueStyles == nil
-                    && web.template == nil && web.ancestorAnnotation == nil && region == nil ? .noMetadata : nil),
+                    && web.template == nil && web.ancestorAnnotation == nil && web.sourceAnnotations == nil
+                    && region == nil ? .noMetadata : nil),
             documentStarted: reply.documentStarted)
     }
 }

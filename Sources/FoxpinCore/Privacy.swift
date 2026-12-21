@@ -65,7 +65,7 @@ package enum Privacy {
             options: .regularExpression) != nil
     }
 
-    private static func sourceFile(_ path: String, jsx: Bool, tracer: Bool = false) -> String? {
+    static func sourceFile(_ path: String, jsx: Bool, tracer: Bool = false) -> String? {
         guard path.utf8.count <= 800, !path.contains("..") else { return nil }
         // Never treat a URL's host or a network share's server as a source root.
         let raw = path.replacingOccurrences(of: "\\", with: "/").prefix { $0 != "?" && $0 != "#" }

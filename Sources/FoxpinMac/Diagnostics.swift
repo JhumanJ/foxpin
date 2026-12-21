@@ -50,7 +50,7 @@ package enum Diagnostics {
             localizedText("Automatisation") + " · \(automation().label)",
             localizedText("Extracteur")
                 + " · \(FileManager.default.isReadableFile(atPath:js.path) ? localizedText("inclus") : localizedText("absent"))",
-            "Skill · \(FileManager.default.isReadableFile(atPath:Resources.skill.path) ? localizedText("inclus") : localizedText("absent"))",
+            "Skill · \(SkillInstaller().available ? localizedText("inclus") : localizedText("absent"))",
         ].joined(separator: "\n")
     }
 }

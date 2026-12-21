@@ -8,32 +8,32 @@ struct PreferencesTests {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }
         var settings = Preferences()
-        settings.beginGuide(screenAccess: false)
+        settings.beginGuide()
         #expect(settings.contextStep == .capture)
         settings.resumeAccess = "ScreenCapture"
         settings.resumeInGuide = true
         try settings.save(root: home)
         var resumed = try Preferences.load(root: home)
-        resumed.beginGuide(screenAccess: false)
+        resumed.beginGuide()
         #expect(resumed == settings)
-        resumed.beginGuide(screenAccess: true)
-        #expect(resumed.contextStep == .chrome)
+        #expect(resumed.contextStep == .capture)
+        // Only a deliberate choice or confirmed grant in Studio can finish this step.
         settings.advanceGuide()
-        #expect(settings == resumed)
+        #expect(settings.contextStep == .chrome)
         settings.resumeAccess = nil
         settings.resumeInGuide = nil
         try settings.save(root: home)
         var next = try Preferences.load(root: home)
-        next.beginGuide(screenAccess: false)
+        next.beginGuide()
         #expect(next.contextStep == .chrome)
         next.advanceGuide()
         try next.save(root: home)
         var finished = try Preferences.load(root: home)
-        finished.beginGuide(screenAccess: false)
+        finished.beginGuide()
         var earlier = Preferences()
         earlier.hasSeenGuide = true
         #expect(finished == earlier)
-        earlier.beginGuide(screenAccess: false)
+        earlier.beginGuide()
         #expect(earlier == finished)
         #expect(!finished.chrome && finished.origins.isEmpty && finished.contextStep == nil)
     }
@@ -42,14 +42,46 @@ struct PreferencesTests {
         var settings = Preferences()
         settings.imageMode = .off
         settings.localSites = false
-        settings.beginGuide(screenAccess: false)
+        settings.beginGuide()
         #expect(settings.contextStep == .chrome)
         settings.advanceGuide()
         #expect(settings.contextStep == nil && settings.imageMode == .off && !settings.localSites)
-        var configured = Preferences()
-        configured.chrome = true
-        configured.beginGuide(screenAccess: true)
-        #expect(configured.contextStep == nil && configured.chrome)
+    }
+
+    @Test func enabledChromeStillGetsSetupOnce() throws {
+        var original = Preferences()
+        original.chrome = true
+        original.localSites = false
+        original.origins = ["https://example.org"]
+        var current = original
+        current.beginGuide()
+        #expect(current.contextStep == .capture)
+        current.advanceGuide()
+        #expect(current.contextStep == .chrome)
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        try current.save(root: home)
+        var resumed = try Preferences.load(root: home)
+        resumed.beginGuide()
+        #expect(resumed == current)
+        resumed.advanceGuide()
+        resumed.beginGuide()
+        original.hasSeenGuide = true
+        #expect(resumed == original)
+    }
+
+    @Test func resumingOnePermissionDoesNotRestartCompletedGuide() {
+        for request in ["ScreenCapture", "Automation"] {
+            var old = Preferences()
+            old.hasSeenGuide = true
+            old.chrome = true
+            old.imageMode = .off
+            old.resumeAccess = request
+            old.resumeInGuide = true
+            var resumed = old
+            resumed.beginGuide()
+            #expect(resumed.contextStep == nil && resumed == old)
+        }
     }
 
     @Test func firstRunAfterRenameOnlyReadsFormerSettings() throws {

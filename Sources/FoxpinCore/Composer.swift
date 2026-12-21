@@ -8,27 +8,40 @@ package enum Composer {
 
     // Only assign word positions if those words can be found verbatim in the returned text.
     // The string, including the punctuation between the tokens, is always the engine's string.
-    private static func boundaries(_ span: SpeechSpan) -> [(String.Index, Int, Int)]? {
+    private typealias Boundary = (index: String.Index, start: Int, end: Int)
+    private static func boundaries(_ span: SpeechSpan) -> [Boundary]? {
         guard let words = span.words, !words.isEmpty else { return nil }
-        var result: [(String.Index, Int, Int)] = []
+        var result: [Boundary] = []
         var cursor = span.text.startIndex
-        var last = span.startMs
+        var lastStart = span.startMs
+        var lastEnd = span.startMs
         for word in words {
             let token = word.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !token.isEmpty, word.startMs >= last - 100, word.startMs <= word.endMs,
+            guard !token.isEmpty, word.startMs >= lastStart, word.startMs >= lastEnd - 100,
+                word.endMs >= lastEnd, word.startMs <= word.endMs, word.endMs <= span.endMs,
                 let match = span.text.range(of: token, options: .literal, range: cursor..<span.text.endIndex),
                 !span.text[cursor..<match.lowerBound].contains(where: { $0.isLetter || $0.isNumber })
             else { return nil }
-            if match.lowerBound == span.text.startIndex
-                || span.text[span.text.index(before: match.lowerBound)].isWhitespace
+            if result.isEmpty {
+                result.append((span.text.startIndex, span.startMs, word.startMs))
+            } else if span.text[span.text.index(before: match.lowerBound)].isWhitespace,
+                !token.allSatisfy(\.isPunctuation)
             {
-                result.append((match.lowerBound, last, word.startMs))
+                // Every instant in a pause belongs to the same gap. For a small overlap
+                // the only shared boundary is the midpoint, not the entire overlap.
+                if lastEnd <= word.startMs {
+                    result.append((match.lowerBound, lastEnd, word.startMs))
+                } else {
+                    let middle = word.startMs + (lastEnd - word.startMs) / 2
+                    result.append((match.lowerBound, middle, middle))
+                }
             }
             cursor = match.upperBound
-            last = word.endMs
+            lastStart = word.startMs
+            lastEnd = word.endMs
         }
         guard !span.text[cursor...].contains(where: { $0.isLetter || $0.isNumber }) else { return nil }
-        result.append((span.text.endIndex, last, span.endMs))
+        result.append((span.text.endIndex, lastEnd, span.endMs))
         return result
     }
 
@@ -47,25 +60,37 @@ package enum Composer {
             let inside = remaining.prefix { $0.offsetMs < span.endMs }
             remaining = remaining.dropFirst(inside.count)
             if let error = span.failure {
-                output.append("⟦\(error.message)⟧")
+                // Account diagnostics belong in the local UI, not in agent feedback.
+                let message: String
+                switch error {
+                case .missingKey, .keychainRead, .rejectedKey, .openAIQuota, .openAICredits, .openAISpendingLimit,
+                    .openAIPermission, .openAIModel:
+                    message = localizedText("Transcription incomplète")
+                default: message = error.message
+                }
+                output.append("⟦\(message)⟧")
                 for m in inside { output.append(annotate(m, .segment)) }
             } else if !inside.isEmpty, let positions = boundaries(span) {
                 var cursor = span.text.startIndex
-                var floor = 0
+                var annotated = ""
+                var gap = 0
                 for m in inside {
-                    let t = m.offsetMs
-                    func cost(_ i: Int) -> Int {
-                        let (_, a, b) = positions[i]
-                        return max(0, max(a - t, t - b)) - min(85, max(0, b - a) / 3)
+                    // Both lists are chronological. Advance only when the following
+                    // gap is closer than the preceding one, with ties going left.
+                    while gap + 1 < positions.count,
+                        m.offsetMs - positions[gap].end > positions[gap + 1].start - m.offsetMs
+                    {
+                        gap += 1
                     }
-                    let best = (floor..<positions.count).min { cost($0) < cost($1) } ?? floor
-                    floor = best
-                    let end = positions[best].0
-                    output.append(String(span.text[cursor..<end]).trimmingCharacters(in: .whitespaces))
-                    output.append(annotate(m, .word))
+                    let end = positions[gap].index
+                    annotated += span.text[cursor..<end]
+                    if let last = annotated.last, !last.isWhitespace { annotated += " " }
+                    annotated += annotate(m, .word)
+                    if end != span.text.endIndex { annotated += " " }
                     cursor = end
                 }
-                output.append(String(span.text[cursor...]))
+                annotated += span.text[cursor...]
+                output.append(annotated)
             } else {
                 // A pause may separate two chunks. Continuous speech is never split by word counts.
                 for m in inside where m.offsetMs - span.startMs <= 80 { output.append(annotate(m, .pause)) }
@@ -106,12 +131,8 @@ package enum Composer {
         }
         if s.speech.isEmpty && !s.transcript.isEmpty { lines.append(s.transcript) }
         if !s.speech.isEmpty {
-            let alignment = align(s)
-            let text = alignment.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let text = align(s).text.trimmingCharacters(in: .whitespacesAndNewlines)
             if !text.isEmpty { lines.append(text) }
-            if alignment.placements.values.contains(.segment) {
-                lines.append(localizedText("Placement approximatif dans la dictée."))
-            }
         }
         if !s.markers.isEmpty {
             section(localizedText("Repères"))

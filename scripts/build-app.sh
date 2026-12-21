@@ -42,7 +42,8 @@ if [[ "$mode" == debug ]]; then
 fi
 cp Resources/Inspect.js NOTICE.md LICENSE "$c/Resources/"
 cp -R ThirdParty Resources/Brand "$c/Resources/"
-cp -R Skills/foxpin-feedback "$c/Resources/Skills/"
+mkdir -p "$c/Resources/Skills/foxpin-feedback"
+cp Skills/foxpin-feedback/{SKILL.md,sources.py} "$c/Resources/Skills/foxpin-feedback/"
 swift scripts/make-icon.swift "$work/AppIcon.iconset"
 iconutil -c icns "$work/AppIcon.iconset" -o "$c/Resources/AppIcon.icns"
 cp Resources/Brand/icone.png build/Foxpin.png
@@ -84,7 +85,9 @@ codesign "${sign[@]}" "$c/Helpers/foxpin"
 entitlements=Resources/Foxpin.entitlements
 # Ad hoc and self-signed builds lack the team ID required for dyld to load
 # an embedded framework. Never grant this exception to a distribution build.
-if [[ "${FOXPIN_DISTRIBUTION:-0}" != 1 ]] && codesign -dv "$sparkle" 2>&1 | grep -Fxq 'TeamIdentifier=not set'; then
+# Consume all of codesign's output. With pipefail, grep -q can cause a SIGPIPE
+# and silently skip the local exception even after matching the team ID.
+if [[ "${FOXPIN_DISTRIBUTION:-0}" != 1 ]] && codesign -dv "$sparkle" 2>&1 | grep -Fx 'TeamIdentifier=not set' >/dev/null; then
   entitlements="$work/local.entitlements"
   cp Resources/Foxpin.entitlements "$entitlements"
   /usr/libexec/PlistBuddy -c 'Add :com.apple.security.cs.disable-library-validation bool true' "$entitlements"

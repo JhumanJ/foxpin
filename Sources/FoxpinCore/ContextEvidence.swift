@@ -51,8 +51,20 @@ extension DOMTarget {
             unique = false
         }
         identifiers = nil
+        identifierMatches = nil
         ancestorTestIDs = nil
+        ancestorTestIDMatches = nil
+        tableRow = nil
     }
+
+    static let anchorKeys = ["data-testid", "data-test", "data-cy", "data-qa", "id"]
+
+    static func matchSuffix(_ count: Int?) -> String {
+        guard let count else { return "" }
+        return count == 1 ? " (" + localizedText("unique") + ")" : " (×\(count))"
+    }
+
+    package var rowPosition: String? { tableRow.map { localizedText("ligne %lld", $0) } }
 }
 
 extension Sanitizer {
@@ -125,15 +137,34 @@ extension Sanitizer {
             for (name, value) in attributes { kept[name] = attribute(name, value) }
         }
         d.identifiers = kept.isEmpty ? nil : kept
+        if let counts = d.identifierMatches {
+            let valid = counts.filter { key, count in
+                DOMTarget.anchorKeys.contains(key) && kept[key] != nil && (1...8192).contains(count)
+            }
+            d.identifierMatches = valid.isEmpty ? nil : valid
+            // A direct selector cannot be unique when the same literal occurs twice.
+            for (key, count) in valid where count > 1 {
+                guard let value = kept[key] else { continue }
+                if d.selector == (key == "id" ? "#" + value : "[\(key)=\"\(value)\"]") { d.unique = false }
+            }
+        }
+        if let counts = d.ancestorTestIDMatches,
+            counts.count != d.ancestorTestIDs?.count || !counts.allSatisfy({ (1...8192).contains($0) })
+        {
+            d.ancestorTestIDMatches = nil
+        }
         if let parents = d.ancestorTestIDs,
             !(1...4).contains(parents.count)
                 || !parents.allSatisfy({
-                    (1...34).contains($0.utf8.count) && attribute("data-testid", $0) == $0
+                    ($0.utf8.count <= 34 || (d.ancestorTestIDMatches != nil && descriptiveTestID($0)))
+                        && attribute("data-testid", $0) == $0
                         && !Privacy.sensitiveName($0)
                 })
         {
             d.ancestorTestIDs = nil
+            d.ancestorTestIDMatches = nil
         }
+        if d.tag != "tr" || d.tableCell != nil || !(1...8192).contains(d.tableRow ?? 0) { d.tableRow = nil }
         d.evidence = d.evidence?.sanitized()
         if let path = d.nodePath,
             d.scope?.isEmpty == false || !(1...48).contains(path.count) || !path.allSatisfy({ (1...8192).contains($0) })
@@ -190,13 +221,17 @@ extension Sanitizer {
         // narrower long-ID rule at ingestion, never when reopening a take.
         if let id = d.identifiers?["data-testid"], id.utf8.count >= 35, restricted || !descriptiveTestID(id) {
             d.identifiers?["data-testid"] = nil
+            d.identifierMatches?["data-testid"] = nil
         }
         if restricted {
+            d.identifierMatches = nil
             d.ancestorTestIDs = nil
+            d.ancestorTestIDMatches = nil
             if d.label != d.tableCell?.header { d.label = nil }
             d.identifiers?["aria-label"] = nil
         }
         if d.identifiers?.isEmpty == true { d.identifiers = nil }
+        if d.identifierMatches?.isEmpty == true { d.identifierMatches = nil }
         if d.label == nil { d.labelSource = nil }
         let longTestID =
             d.selector?.range(

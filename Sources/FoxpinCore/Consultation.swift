@@ -52,6 +52,9 @@ package struct Detail: Encodable {
     package var assets: Assets?
     package var framework: WebFramework?
     package var nuxt: NuxtEvidence?
+    package var nuxtInspector: NuxtInspection?
+    package var sourceAnnotations: [SourceAnnotation]?
+    package var storybook: StorybookSelection?
     package var components: [Component]?
     package var leafComponent: Component?
     package var slot: String?
@@ -90,8 +93,11 @@ package struct Detail: Encodable {
                 ax = m.ax
                 if ax == nil { missing.append(part) }
             case .components:
+                storybook = web?.storybook
+                sourceAnnotations = web?.sourceAnnotations
                 framework = web?.componentFramework
                 nuxt = web?.nuxt
+                nuxtInspector = web?.nuxtInspector
                 components = web?.components
                 vueStyles = web?.vueStyles
                 leafComponent = web?.leafComponent
@@ -100,11 +106,12 @@ package struct Detail: Encodable {
                 template = web?.template
                 ancestorAnnotation = web?.ancestorAnnotation
                 if (components ?? []).isEmpty && leafComponent == nil && usage == nil && template == nil
-                    && ancestorAnnotation == nil && vueStyles == nil
+                    && ancestorAnnotation == nil && vueStyles == nil && sourceAnnotations == nil && storybook == nil
                 {
                     missing.append(part)
                 }
             case .dom:
+                storybook = web?.storybook
                 dom = web?.dom
                 regionCssPx = web?.regionCssPx
                 viewport = web?.viewport
@@ -127,6 +134,7 @@ package struct Detail: Encodable {
     package func human(_ marker: Marker, sections: Set<Section>) -> String {
         var lines = ["[#\(number)] \(Composer.time(offsetMs)) · \(placement.title)"]
         if sections.isEmpty { lines.append(Composer.card(marker)) }
+        if !sections.isEmpty, let storybook { lines.append(storybook.label) }
         func box(_ value: Box) -> String {
             String(format: "x=%.1f y=%.1f %.1f×%.1f", value.x, value.y, value.width, value.height)
         }
@@ -151,18 +159,27 @@ package struct Detail: Encodable {
             lines.append(line)
         }
         if let slot { lines.append(localizedText("Slot Vue") + " · " + slot) }
-        if let usage { lines.append(localizedText("Usage observé") + " · \(usage.display) (\(usage.via))") }
+        func corroboration(_ source: SourceLocation) -> String {
+            guard let nuxtInspector, nuxtInspector.source == source else { return "" }
+            return " · " + nuxtInspector.label
+        }
+        if let usage {
+            lines.append(localizedText("Usage observé") + " · \(usage.display) (\(usage.via))" + corroboration(usage))
+        }
         if let template {
             let label =
                 template.via == "react-sentry"
                 ? localizedText("Fichier indiqué")
                 : (framework == .react ? localizedText("JSX rendu") : localizedText("Template observé"))
-            var line = "\(label) · \(template.display) (\(template.via))"
+            var line = "\(label) · \(template.display) (\(template.via))" + corroboration(template)
             if nuxt?.source == template, let nuxt { line += " · " + nuxt.label }
             lines.append(line)
         }
         if let ancestor = ancestorAnnotation {
             lines.append("\(ancestor.label) · \(ancestor.source.display) (\(ancestor.source.via))")
+        }
+        for item in sourceAnnotations ?? [] {
+            lines.append("\(item.label) · \(item.source.display) (\(item.source.via))")
         }
         for style in vueStyles ?? [] {
             lines.append("\(style.file) · \(style.label) (Vite)")
@@ -177,11 +194,18 @@ package struct Detail: Encodable {
                 ].compactMap { $0 }.joined(separator: " · "))
             for item in d.context ?? [] { lines.append(item.title + " · " + item.text) }
             if let ids = d.ancestorTestIDs, !ids.isEmpty {
-                lines.append("DOM · " + ids.map { "[data-testid=\"\($0)\"]" }.joined(separator: " › "))
+                let trail = ids.enumerated().map { index, id in
+                    "[data-testid=\"\(id)\"]" + DOMTarget.matchSuffix(d.ancestorTestIDMatches?[index])
+                }
+                lines.append("DOM · " + trail.joined(separator: " › "))
             }
             if let attributes = d.identifiers {
-                lines.append(attributes.keys.sorted().map { "\($0)=\(attributes[$0]!)" }.joined(separator: " · "))
+                let fields = attributes.keys.sorted().map { key in
+                    "\(key)=\(attributes[key]!)" + DOMTarget.matchSuffix(d.identifierMatches?[key])
+                }
+                lines.append(fields.joined(separator: " · "))
             }
+            if let row = d.rowPosition { lines.append(row) }
             if let cell = d.tableCell { lines.append(cell.label + (cell.rowLabel.map { " · " + $0 } ?? "")) }
             if let tokens = d.textClasses, !tokens.isEmpty {
                 lines.append(localizedText("Classes") + " · " + tokens.joined(separator: " "))

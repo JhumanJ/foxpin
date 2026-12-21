@@ -347,6 +347,7 @@ struct TransportTests {
             reply(#""diagnostic":{"dom":true,"vue":"unknown"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"tracer"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unseen","nuxt":"nearbyDevtools"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"unseen","sourceAnnotation":"devtools"}"#),
             reply(#""reason":"permissionDenied""#), reply(status + #","reason":"sensitive""#),
             reply(#""web":{}"#), valid + Data(repeating: 32, count: 513 - valid.count),
         ] {
@@ -375,6 +376,13 @@ struct TransportTests {
             reply(#""diagnostic":{"dom":true,"vue":"nearbyDevtools"}"#), request: diagnostic)
         #expect(report.vue == .nearbyDevtools && report.detected == [.vue])
         #expect(report.guidance.title.contains("Vue DevTools") && report.guidance.detail.contains("ailleurs"))
+        try report.receiveDiagnostic(
+            reply(#""diagnostic":{"dom":true,"vue":"unseen","sourceAnnotation":"nearbyTemplate"}"#),
+            request: diagnostic)
+        #expect(report.detected.isEmpty && report.annotationLabel == "Partiel · Source ailleurs dans la fenêtre")
+        #expect(report.guidance.title == report.annotationLabel)
+        try report.receiveDiagnostic(valid, request: diagnostic)
+        #expect(report.annotationLabel == nil)
     }
 
     @Test func chromeChecks() {

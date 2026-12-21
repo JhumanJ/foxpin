@@ -109,6 +109,26 @@ package struct AudioPlan {
     }
 }
 
+extension Reason {
+    fileprivate var blocksRemainingSpeech: Bool {
+        switch self {
+        case .missingKey, .keychainRead, .rejectedKey, .openAIPermission, .openAIQuota, .openAICredits,
+            .openAISpendingLimit, .openAIModel, .cancelled, .localModel:
+            true
+        default: false
+        }
+    }
+}
+
+extension Session {
+    /// A permanent refusal on one parallel request matters more than, for example,
+    /// an earlier segment returning no speech. Preserve every individual span.
+    package var speechFailure: Reason? {
+        let failures = speech.compactMap(\.failure)
+        return failures.first { $0.blocksRemainingSpeech && $0 != .cancelled } ?? failures.first
+    }
+}
+
 package enum Transcriber {
     /// Retry spans are the actual prior audio intervals, never recomputed from today's settings.
     package static func run(
@@ -164,9 +184,9 @@ package enum Transcriber {
             }
             while let span = await group.next() {
                 merge(span)
-                // Do not upload the rest of a long take with credentials already rejected.
-                // Keep actual intervals, so a later recovery can fill each hole.
-                if let reason = span.failure, [.missingKey, .rejectedKey, .cancelled, .localModel].contains(reason) {
+                // Once the provider refuses the whole take, retain unsubmitted intervals
+                // for a manual retry and let only the already running requests finish.
+                if let reason = span.failure, reason.blocksRemainingSpeech {
                     for interval in intervals.dropFirst(next) {
                         merge(SpeechSpan(interval.lowerBound / 16, (interval.upperBound + 15) / 16, failure: reason))
                     }

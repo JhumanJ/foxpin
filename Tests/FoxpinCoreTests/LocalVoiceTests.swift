@@ -40,6 +40,7 @@ struct LocalVoiceTests {
         if !Parakeet.installed { try await Parakeet.download { _ in } }
         try #require(Parakeet.installed)
         let engine = Parakeet(automatic: false)
+        async let warmup: Void = Parakeet.preload()
         let id = current.session.id
         let board = NSPasteboard.withUniqueName()
         defer { board.releaseGlobally() }
@@ -49,6 +50,7 @@ struct LocalVoiceTests {
         let result = await pipeline.stop(
             current, samples: samples, durationMs: samples.count / 16,
             engine: engine, keepAudio: true)
+        await warmup
         guard case .archived(let saved) = result else { throw Reason.localModel }
         let aligned = Composer.align(saved.session)
         let words = saved.session.speech.flatMap { $0.words ?? [] }
@@ -85,8 +87,14 @@ struct LocalVoiceTests {
         try #require(Parakeet.installed)
         let samples = try RecordingFile.load(home.appendingPathComponent("1.aiff"))
         let engine = Parakeet(automatic: false)
-        _ = try await engine.recognize(samples[...])
+        // This is a new process. Exercise an immediate stop with a cold runtime.
+        async let warmup: Void = Parakeet.preload()
+        let recognized = try await engine.recognize(samples[...])
+        await warmup
+        #expect(recognized.text.localizedCaseInsensitiveContains("bouton"))
+        #expect(recognized.words?.isEmpty == false)
         try await Parakeet.removeModel()
+        await Parakeet.preload()
         #expect(!Parakeet.hasFiles)
         await #expect(throws: Reason.localModel) { _ = try await engine.recognize(samples[...]) }
         #expect(try store.reader(id).prompt() == prompt)

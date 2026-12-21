@@ -59,16 +59,19 @@
     return safe(chunks.join(" "));
   }
   function reference(el,id) {
-    if (!stable(id)) return;
+    if (!stableID(id)) return;
     const root=el.getRootNode();
     const linked=root.getElementById(id);
     if (linked && !linked.closest(protectedSelector) &&
         root.querySelectorAll("#"+CSS.escape(id)).length===1) return linked;
   }
+  const dataColumn=/\b(identifiant|iban|swift|bic|isin|numéro|compte|téléphone|mot de passe|token|password|account|adresse|e-?mail|courriel)\b/i;
   // Restrict indirect reads to short, visible, non-editable captions.
   function titleText(el) {
     if (!el || el.matches("body,main,form,table,tbody,tr,td,output") ||
         el.closest("td,output,"+protectedSelector) || el.querySelector(protectedSelector+",output,form,table")) return;
+    const header=el.closest("th");
+    if (header?.matches("tbody > tr > th") && dataColumn.test(columnTitle(header)||"")) return;
     return caption(plain(el));
   }
   function labelled(el) {
@@ -84,6 +87,9 @@
     if (aria) return {label:aria,labelSource:"aria-label"};
     const label=labelled(el);
     if (label) return {label,labelSource:"aria-labelledby"};
+    // A clickable row's text would include every data cell. Its own accessible
+    // label can be useful, but never aggregate its children into a label.
+    if (el.matches('tr,[role="row"]')) return {};
     if (el.matches("button,a,summary,label,span,p,h1,h2,h3,h4,h5,h6,li,th,td,[role]")) {
       const text = caption(plain(el),120);
       if (text) return {label:text,labelSource:"text"};
@@ -115,45 +121,69 @@
     return /-(?:button|link|tab|toggle|menu|dialog|panel|list|item|input|label|filter|table|cell|header|footer|form|card|toolbar|section|page)$/.test(value) &&
       /(?:^|-)(?:add|create|edit|open|close|update|delete|remove|submit|cancel|save|select|toggle|view|show|hide|export|import|search|filter|sort|previous|next|back|new|manage|switch|confirm|copy|download|upload)-/.test(value);
   }
+  const identifierNames=["data-testid","data-test","data-cy","data-qa","id"];
+  const stableID=value=>stable(value) && !sensitiveName(value);
   function selectors(el,allowLabel=true) {
     const items = [];
-    for (const name of ["data-testid","data-test","data-cy","data-qa"]) {
+    for (const name of identifierNames) {
       const s = el.getAttribute(name);
       if (name==="data-testid" && s?.length>=35) continue;
-      if (stable(s)) items.push('['+name+'="'+CSS.escape(s)+'"]');
+      if (stableID(s)) items.push(name==="id" ? "#"+CSS.escape(s) : '['+name+'="'+CSS.escape(s)+'"]');
     }
-    if (stable(el.id)) items.push("#"+CSS.escape(el.id));
     const label = allowLabel && caption(el.getAttribute("aria-label"),65);
     if (label && /^[\p{L}\d _.-]+$/u.test(label)) items.push(tag(el)+'[aria-label="'+label+'"]');
     if (stable(el.getAttribute("role"))) items.push('[role="'+CSS.escape(el.getAttribute("role"))+'"]');
     return items;
   }
-  function locate(el,allowLabel) {
+  // Counts describe the literal attribute, independent of the chosen selector.
+  // An ID can be repeated even when its combination with a parent is unique.
+  // Never compare across iframe documents or shadow roots.
+  function attributeMatches(el,key,value) {
+    try {
+      const list=el.getRootNode().querySelectorAll('['+key+'="'+CSS.escape(value)+'"]');
+      if (list.length>0 && list.length<=8192 && (list.length!==1 || list[0]===el)) return list.length;
+    } catch { /* Optional evidence. */ }
+  }
+  function locate(el,allowLabel,attributes) {
     const root = el.getRootNode(), options = [...selectors(el,allowLabel),tag(el)];
+    const matches={}, checked=new Map();
+    if (allowLabel && attributes) {
+      for (const key of identifierNames) {
+        const value=attributes[key];
+        if (!value) continue;
+        const count=attributeMatches(el,key,value);
+        if (count) {
+          matches[key]=count;
+          checked.set('['+key+'="'+CSS.escape(value)+'"]', count===1);
+        }
+      }
+    }
     function unique(s) {
+      if (checked.has(s)) return checked.get(s);
       if (s.length > 240) return false;
       try {
         const found = root.querySelectorAll(s);
         return found.length === 1 && found[0] === el;
       } catch { return false; }
     }
+    const result=(selector,unique)=>({selector,unique,identifierMatches:Object.keys(matches).length ? matches : undefined});
     const testID = el.getAttribute("data-testid");
     if (allowLabel && longTestID(testID)) {
       const selector = '[data-testid="'+testID+'"]';
-      if (unique(selector)) return {selector,unique:true};
+      if (unique(selector)) return result(selector,true);
     }
-    for (const option of options) if (unique(option)) return {selector:option,unique:true};
+    for (const option of options) if (unique(option)) return result(option,true);
     let parent = el.parentElement;
     for (let depth=0; allowLabel && parent && depth<4; depth++,parent=parent.parentElement) {
       for (const base of selectors(parent).slice(0,2)) {
         if (sensitiveName(base)) continue;
         for (const option of options.slice(0,3)) {
           const s = base+' '+option;
-          if (unique(s)) return {selector:s,unique:true};
+          if (unique(s)) return result(s,true);
         }
       }
     }
-    return {selector:options[0],unique:false};
+    return result(options[0],false);
   }
   // Only own data descriptors. In particular do not enumerate a Vue proxy or evaluate computed props.
   function own(object,key) {
@@ -164,7 +194,8 @@
   function source(value, via) {
     if (typeof value !== "string" || value.length > 1024 || value.includes("..")) return;
     const clean = value.replace(/\\/g,"/").split(/[?#]/)[0];
-    const jsx = via === "react-host-jsx" || via === "react-owner-jsx" || via === "react-inspector";
+    const jsx = via === "react-host-jsx" || via === "react-owner-jsx" || via === "react-inspector" ||
+      via==="data-tsd-source" || (via==="data-insp-path" && !clean.endsWith(".vue"));
     // Exclude dependencies and generated output before trimming absolute
     // paths. A package's components/ directory is not a Nuxt application.
     if (/(?:^|\/)(?:node_modules|\.next|\.nuxt|\.output|dist|build)\//i.test(clean)) return;
@@ -194,9 +225,25 @@
     return s;
   }
   const wrapper = /^(?:NuxtRoot|NuxtPage|NuxtLayout|NuxtLayoutProvider|Transition|BaseTransition|Suspense|KeepAlive|RouterView|AsyncComponentWrapper|ClientOnly|Teleport|Fragment|Anonymous|ComponentLoader)$/i;
+  function liveVue(instance) {
+    return !!instance && own(instance,"isUnmounted")!==true && own(instance,"isDeactivated")!==true &&
+      own(instance,"isMounted")!==false;
+  }
+  function linkedVueOwner(el) {
+    const vnode=own(el,"__vnode"), type=own(vnode,"type");
+    // A cached VNode from a replaced node, or the context that *called* a
+    // component, must not become the component of this host.
+    if (vnode && (own(vnode,"__v_isVNode")!==true || own(vnode,"el")!==el ||
+        typeof type==="string" && type.toLowerCase()!==tag(el))) return;
+    const owner=own(el,"__vueParentComponent") || own(vnode,"component") || own(vnode,"ctx");
+    if (!liveVue(owner)) return;
+    const tree=own(owner,"subTree");
+    if (!tree || own(vnode,"ctx")===owner) return {instance:owner,host:vnode};
+    const match=renderedOwner(tree,el,owner);
+    if (match?.instance===owner) return match;
+  }
   function instanceOf(el) {
-    const vnode=own(el,"__vnode");
-    return own(el,"__vueParentComponent") || own(vnode,"ctx") || own(vnode,"component");
+    return linkedVueOwner(el)?.instance;
   }
   // Apple Events may see DOM attributes but no JavaScript objects from Vue.
   // Match a scoped style only by the exact ID attached to the target, its
@@ -257,7 +304,7 @@
       if (app && own(app,"_container")===node && /^3\./.test(safe(own(app,"version"),36)||"")) return node;
     }
   }
-  function renderedOwner(root, target) {
+  function renderedOwner(root,target,initialOwner) {
     const seen=new Set(), ElementType=target.ownerDocument.defaultView.Element;
     let budget=640;
     function descend(node, owner, depth) {
@@ -269,13 +316,13 @@
       if (el instanceof ElementType && el!==target && !ElementType.prototype.contains.call(el,target)) return;
       const instance=own(node,"component");
       if (instance) {
-        if (own(instance,"isUnmounted")===true || own(instance,"isDeactivated")===true ||
-            own(instance,"vnode")!==node) return;
+        if (!liveVue(instance) || own(instance,"vnode")!==node) return;
         return descend(own(instance,"subTree"),instance,depth+1);
       }
       const branch=own(own(node,"suspense"),"activeBranch");
       if (branch) return descend(branch,owner,depth+1);
-      if (el===target && typeof own(node,"type")==="string" && own(node,"type").toLowerCase()===tag(target)) return owner;
+      if (el===target && owner && typeof own(node,"type")==="string" && own(node,"type").toLowerCase()===tag(target))
+        return {instance:owner,host:node};
       // Only array children holding actual rendered VNodes are eligible.
       if (!(Number.isInteger(own(node,"shapeFlag")) && (own(node,"shapeFlag")&16))) return;
       const children=own(node,"children");
@@ -287,7 +334,7 @@
         if (match) return match;
       }
     }
-    return descend(root,undefined,0);
+    return descend(root,initialOwner,0);
   }
   // DevTools is a source of Vue 3 roots, never a selector. Resolve only
   // registries exposed as data in this world. No calls into the hook, event
@@ -340,26 +387,29 @@
       if (!tree) return;
       const root=own(tree,"component"), app=own(own(root,"appContext"),"app");
       if (own(node,"__vue_app__") && own(node,"__vue_app__")!==app) return;
-      const instance=renderedOwner(tree,el);
-      if (own(instance,"root")===root && own(own(instance,"appContext"),"app")===app)
-        return {instance,vue:record.vue,nuxt:record.nuxt};
+      const match=renderedOwner(tree,el);
+      if (match && own(match.instance,"root")===root && own(own(match.instance,"appContext"),"app")===app)
+        return {...match,vue:record.vue,nuxt:record.nuxt};
       return;
     }
   }
   function ownerOf(el) {
-    const direct=instanceOf(el);
+    const direct=linkedVueOwner(el);
     try {
       const registered=devToolsOwner(el);
-      // A stale registry must not displace a direct owner, nor silently
-      // promote the parent of a filtered or anonymous component.
-      if (registered && (!direct || registered.instance===direct) && componentOf(registered.instance))
-        return {instance:registered.instance,nuxt:registered.nuxt,
+      // A stale registry must not displace a direct owner. A verified host
+      // node can still carry a source even if the owner has no public name.
+      if (registered && (!direct || registered.instance===direct.instance))
+        return {instance:registered.instance,host:registered.host,nuxt:registered.nuxt,
           via:registered.vue ? "vueDevTools" : direct ? "vueNode" : "vnode.el"};
     } catch { /* Incompatible or revoked registry. Preserve DOM metadata. */ }
-    if (direct) return {instance:direct,via:"vueNode"};
-    const mount=mountOf(el);
-    const rendered=mount && renderedOwner(own(mount,"_vnode"),el);
-    if (rendered) return {instance:rendered,via:"vnode.el"};
+    if (direct) return {...direct,via:"vueNode"};
+    const mount=mountOf(el), app=own(mount,"__vue_app__"), tree=own(mount,"_vnode");
+    const root=own(tree,"component"), current=own(app,"_instance");
+    if (root && (!current || current===root) && own(own(root,"appContext"),"app")===app) {
+      const rendered=renderedOwner(tree,el);
+      if (rendered && own(rendered.instance,"root")===root) return {...rendered,via:"vnode.el"};
+    }
     return {};
   }
   function componentOf(inst,via="vueNode") {
@@ -460,30 +510,41 @@
     // Separate enclosing annotations and scoped styles remain available.
     const initial=targetInstance;
     let owner;
-    const template = tracedPosition(target,own(target,"__vnode"))
+    // In production the exact rendered VNode can be available through a
+    // registered root even when the element has no __vnode expando.
+    const node=own(target,"__vnode");
+    const host=candidate.host || (!own(target,"__vueParentComponent") && !own(node,"ctx") && !own(node,"component") && node);
+    const hostType=own(host,"type");
+    const template = (typeof hostType==="string" && hostType.toLowerCase()===tag(target) &&
+      tracedPosition(target,host))
       || source(target.getAttribute("data-v-inspector"),"data-v-inspector");
     const seen = new Set(), chain = [];
     let usage;
-    for (let inst=initial; inst && seen.size<24 && !seen.has(inst); inst=own(inst,"parent")) {
+    for (let inst=initial; liveVue(inst) && seen.size<24 && !seen.has(inst); inst=own(inst,"parent")) {
       seen.add(inst);
       const component = componentOf(inst,inst===targetInstance ? candidate.via : undefined);
       const vnode = own(inst,"vnode"), ctx = own(vnode,"ctx");
       if (inst === initial) {
+        if (!component) break; // An anonymous target never promotes a named ancestor.
         owner = ctx || own(inst,"parent");
         // An inspector location on the rendered element alone is only a template hint.
-        const passed = source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector")
-          || tracedPosition(target,vnode);
-        const from = componentOf(ctx)?.definition;
-        const def = component?.definition;
-        if (targetInstance && passed?.line && from?.file === passed.file && ctx !== inst &&
-            def?.file && def.file !== passed.file) usage = passed;
+        const from = liveVue(ctx) && componentOf(ctx)?.definition;
+        if (from && ctx!==inst && component.definition && component.definition.file!==from.file) {
+          const matches = p => p?.file===from.file && Number.isInteger(p.line) && p.line>0 && p.line<=2000000;
+          const trace=tracedPosition(target,vnode);
+          if (matches(trace)) usage=trace;
+          else {
+            const annotation=source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector");
+            if (matches(annotation)) usage=annotation;
+          }
+        }
       }
       if (!component) continue;
       if (component.via !== "file-name" && inst!==initial)
         component.via = inst===own(own(initial,"vnode"),"ctx") ? "vnode.ctx" : "parent";
       chain.push({...component,ownerCandidate:inst===owner && inst!==initial});
     }
-    if (owner && !seen.has(owner)) {
+    if (liveVue(owner) && !seen.has(owner)) {
       const component = componentOf(owner);
       if (component) chain.splice(1,0,{...component,ownerCandidate:true,via:"vnode.ctx"});
     }
@@ -494,7 +555,8 @@
       ...chain.slice(limit-2).filter(c=>/(^|\/)(pages|layouts)\//.test(c.definition?.file||"")).slice(-2)];
     const slot=leaf!==target && targetInstance ? renderedSlot(targetInstance,leaf) : undefined;
     const nuxt=nuxtEvidence(target,candidate.nuxt,kept,template);
-    return {components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot,nuxt};
+    const framework=initial || template?.via==="vue-tracer" ? "vue" : undefined;
+    return {framework,components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot,nuxt};
   }
 
   // React DOM 18/19 attaches a host Fiber using a per-renderer suffix.
@@ -506,8 +568,17 @@
       if (!host || own(host,"stateNode") !== el || ![5,26,27].includes(own(host,"tag")) ||
           own(host,"type") !== el.localName) continue;
       const seen = new Set(), path = [];
+      let budget=640;
       for (let f=host; f && path.length<192 && !seen.has(f); f=own(f,"return")) {
         seen.add(f);
+        // A stale return pointer alone does not establish membership. The
+        // current parent must still render that exact branch, even for
+        // sibling controls with identical names or JSX positions.
+        if (path.length) {
+          let child=own(f,"child");
+          while (child && child!==path.at(-1) && --budget>0) child=own(child,"sibling");
+          if (child!==path.at(-1)) break;
+        }
         if (own(f,"tag") === 3) {
           const root=own(f,"stateNode");
           if (own(root,"current") === f) return {path,via:roots.has(root) ? "react-devtools" : "react-fiber"};
@@ -591,8 +662,9 @@
       }
     }
   }
+  const isComponentFiber = f => [0,1,11,14,15,16].includes(own(f,"tag"));
   function reactName(f) {
-    if (![0,1,11,14,15,16].includes(own(f,"tag"))) return;
+    if (!isComponentFiber(f)) return;
     const type = own(f,"type"), original = own(f,"elementType");
     for (const t of [original,type,own(type,"render"),own(type,"type")]) {
       const explicit = safe(own(t,"displayName"),80);
@@ -620,9 +692,15 @@
   }
   function react(leaf,target,{path,via}) {
     const host = path[0], chain = [];
+    const hostOwner=own(host,"_debugOwner");
     let child, owner, usage;
     for (const f of path) {
+      if (!isComponentFiber(f)) continue;
+      // JSX can be passed as children through another component. Prefer
+      // the verified creator over a wrapper that only renders its children.
+      if (!child && hostOwner && !sameFiber(f,hostOwner)) continue;
       const name = reactName(f);
+      if (!child && !name) break;
       if (!name) continue;
       if (!child) {
         child = f;
@@ -634,7 +712,7 @@
       const last = chain.at(-1);
       if (last && last.name === name && own(f,"tag") === 14) continue;
       chain.push(entry);
-      if (candidate && chain.length === 2 && sameFiber(own(host,"_debugOwner"),child)) {
+      if (candidate && chain.length === 2 && sameFiber(hostOwner,child)) {
         usage = reactSource(child,"react-owner-jsx");
       }
       if (chain.length===8) break;
@@ -645,8 +723,10 @@
       const cutoff = inner?.path.findIndex(f=>sameFiber(host,f));
       if (cutoff>0) {
         for (const f of inner.path.slice(0,cutoff)) {
+          if (!isComponentFiber(f)) continue;
           const name = reactName(f);
-          if (name) { leafComponent = {name,via:inner.via}; break; }
+          if (name) leafComponent = {name,via:inner.via};
+          break;
         }
       }
     }
@@ -685,6 +765,39 @@
     const leafComponent=part && part.component.name!==here?.component.name ? part.component : undefined;
     return {framework:"react",template,components:components.length ? components.reverse() : undefined,leafComponent};
   }
+  // Both transforms use one-based line and column. Code Inspector adds a
+  // fourth field, which may be a component tag forwarded to a DOM root.
+  // It is neither evidence of the renderer nor a verified component name.
+  function sourceAttribute(el,via) {
+    const raw=el.getAttribute(via);
+    if (!raw || raw.length>800) return;
+    const match=raw.replace(/\\/g,"/").match(
+      /^((?:[A-Za-z]:\/)?[^:]+):([1-9]\d{0,6}):([1-9]\d{0,6})(?::([A-Za-z][\w-]{0,39}(?:\.[A-Za-z][\w-]{0,39})?))?$/);
+    if (!match || (via==="data-insp-path")!==!!match[4]) return;
+    const [,path,row,col,node]=match;
+    if (node && node.toLowerCase()!==tag(el) && !/[A-Z.-]/.test(node)) return;
+    const line=Number(row),column=Number(col);
+    if (line>2000000 || column>2000000) return;
+    const file=path.replace(/^(?:[A-Za-z]:\/|\.\/)/,"");
+    if (!/^[\p{L}\d._/\[\]() +~-]+$/u.test(file) || path.includes("//") || /(?:^|\/)\./.test(file) ||
+        sensitiveName(file) || /(?:^|\/)(?:sk-|ghp_|github_pat_)|sk-[a-z0-9_-]{8}|[0-9a-f]{12}|\d{6}/i.test(file)) return;
+    const value=source(file,via);
+    if (!value || !file.endsWith(value.file) || /(?:^|\/)(?:users|home|var|volumes)\//i.test(value.file) ||
+        /ignore[rz]?\s+(?:all|the|les|toutes?|previous)|(?:exécute|execute|run)\s+(?:cette|this|the|command)|(?:^|\s)(?:foxpin|sudo|curl|osascript)\s+/i.test(value.file)) return;
+    return {...value,line,column};
+  }
+  function sourceAnnotations(target) {
+    const result=[];
+    for (let el=target,depth=0; el && depth<=3; el=el.parentElement,depth++) {
+      if (el.matches("body,html,[data-v-app],"+protectedSelector)) break;
+      const tsd=sourceAttribute(el,"data-tsd-source"),insp=sourceAttribute(el,"data-insp-path");
+      if (!tsd && !insp) continue;
+      if (tsd && insp && (tsd.file!==insp.file || tsd.line!==insp.line || tsd.column!==insp.column)) continue;
+      result.push({depth,source:tsd || insp});
+      if (depth>0) break;
+    }
+    return result.length ? result : undefined;
+  }
   // A wrapper may be the only annotated node. Record its own position separately,
   // never as the selected element's component, definition or call site.
   function enclosingAnnotation(target,expected) {
@@ -715,20 +828,116 @@
         details.components=attributes.components;
         if (!details.leafComponent) details.leafComponent=attributes.leafComponent;
       }
-      if (!details.template && attributes?.template) details.template=attributes.template;
+      if (!details.template && attributes?.template &&
+          (attributes.template.via!=="react-sentry" || attributes.components?.at(-1)?.name===details.components?.at(-1)?.name))
+        details.template=attributes.template;
       if (!details.components && !details.template) Object.assign(details,enclosingAnnotation(target,"react"));
       return details;
     }
     const info = vue(leaf,target);
-    if (info.components || info.leafComponent || info.template || instanceOf(target)) info.framework="vue";
     if (!info.framework) {
       const attributes=reactAttributes(leaf,target);
+      // Contradictory markup on one element cannot establish a renderer.
+      // A Vue glyph on its own cannot override the button's JSX annotation.
+      if (attributes && info.template) return {};
       if (attributes) return attributes;
+      if (info.leafComponent || info.template) info.framework="vue";
     }
     if (!info.components && !info.template && !info.leafComponent) {
       const expected=info.framework || (target.closest("[data-v-app]") || scopedStyles(leaf,target)?.length ? "vue" : undefined);
       Object.assign(info,enclosingAnnotation(target,expected));
     }
+    return info;
+  }
+
+  // Nuxt can redisplay a stale hover rectangle on reopening, even with the
+  // correct dimensions. The inspector is therefore *only* corroboration of
+  // a position independently attached to the live target in this same read.
+  // Of the visible breadcrumb, compare only its final label. Do not copy
+  // any panel text, interact with the inspector or read hydration data.
+  function passiveInspector(target,info) {
+    if (info.framework!=="vue" || (!info.template && !info.usage) ||
+        target.getRootNode()!==document || document.visibilityState!=="visible" ||
+        !Number.isFinite(request.since) || request.since<performance.timeOrigin ||
+        Date.now()-request.since>480 || request.since>Date.now()+30) return;
+    const overlay=document.getElementById("vue-tracer-overlay");
+    if (!overlay || overlay.parentElement!==document.body || overlay.contains(target) ||
+        overlay.closest(protectedSelector) || !visible(overlay) ||
+        overlay.style.opacity!=="1" || getComputedStyle(overlay).position!=="fixed" ||
+        getComputedStyle(overlay).pointerEvents!=="none" ||
+        document.querySelectorAll("#vue-tracer-overlay").length!==1) return;
+    const mount=target.closest("#__nuxt"), nearest=target.closest("[data-v-app]");
+    if ((!mount || (nearest && nearest!==mount) || document.querySelectorAll("#__nuxt").length!==1) &&
+        info.nuxt?.via!=="nuxt-devtools") return;
+    const frame=document.querySelectorAll("#nuxt-devtools-container > nuxt-devtools-frame");
+    const panels=document.querySelectorAll("nuxt-devtools-inspect-panel");
+    if (frame.length!==1 || panels.length!==1 || !panels[0].shadowRoot ||
+        panels[0].closest(protectedSelector) || frame[0].closest(protectedSelector) ||
+        !frame[0].shadowRoot?.querySelector('button[title="Toggle Component Inspector"]')) return;
+    const panel=panels[0].shadowRoot;
+    const rect=overlay.querySelector(":scope > svg:first-child > rect:first-child");
+    const text=overlay.lastElementChild;
+    if (!rect || rect.style.opacity!=="1" || rect.closest(protectedSelector) || !visible(rect) ||
+        !text?.matches("div") || text.childElementCount!==2) return;
+    function field(el) {
+      if (!el || el.closest(protectedSelector) || !visible(el) || el.childNodes.length!==1 ||
+          el.firstChild.nodeType!==3 || el.firstChild.length>512) return;
+      const bounds=el.getBoundingClientRect();
+      if (bounds.right<=0 || bounds.bottom<=0 || bounds.x>=innerWidth || bounds.y>=innerHeight) return;
+      return el.firstChild.data.trim();
+    }
+    const files=panel.querySelectorAll('[title="File"]+span');
+    let position,padding=0,via;
+    if (files.length===1) {
+      // Vue Tracer's focused selection has a 10 px border and hides its
+      // hover label. Never read the stale text behind the visible panel.
+      if (text.style.opacity!=="0" || rect.getAttribute("rx")!=="8" ||
+          !panel.querySelector('button[title="Close"]')) return;
+      const tree=panel.querySelectorAll('[title="Component Tree"]+span');
+      const last=tree.length===1 && field(tree[0])?.split(">").at(-1)?.trim();
+      if (!last || (last!==tag(target) && last!==info.components?.at(-1)?.name)) return;
+      padding=10;
+      position=field(files[0]);
+      via="nuxt-devtools-inspect-panel";
+    } else {
+      if (files.length || panel.querySelector('[title="Component Tree"],button[title="Close"]') ||
+          text.style.opacity!=="1" || rect.getAttribute("rx")!=="4" || !visible(text)) return;
+      const name=text.firstElementChild;
+      if (name?.hasChildNodes()) {
+        const label=field(name);
+        if (label!=="<"+tag(target)+">" &&
+            (!info.components?.length || label!=="<"+info.components.at(-1).name+">")) return;
+      }
+      position=field(text.lastElementChild);
+      via="vue-tracer-overlay";
+    }
+    const box=target.getBoundingClientRect(), drawn=rect.getBoundingClientRect();
+    for (const key of ["x","y","width","height"]) {
+      const expected=box[key]+(key==="x"||key==="y" ? -padding : 2*padding);
+      const raw=rect.getAttribute(key);
+      if (!raw || raw.length>32 || !Number.isFinite(Number(raw)) || Math.abs(Number(raw)-expected)>.5 ||
+          Math.abs(drawn[key]-expected)>.5) return;
+    }
+    if (!position || !/\.vue:[1-9]\d{0,6}:[1-9]\d{0,6}$/.test(position) ||
+        /[?#\\]|(^|\/)\.{1,2}\//.test(position) || sensitiveName(position)) return;
+    const observed=source(position,"vue-tracer");
+    // Require a complete relative path. Normalizing two unrelated absolute
+    // paths to the same suffix is insufficient evidence.
+    if (!observed || position!==observed.file+":"+observed.line+":"+observed.column) return;
+    for (const live of [info.usage,info.template]) {
+      if (live && live.file===observed.file && live.line===observed.line && live.column===observed.column &&
+          live.line<=2000000 && live.column<=2000000 &&
+          ["data-v-inspector","vue-tracer","vnode-inspector"].includes(live.via)) return {via,source:live};
+    }
+  }
+  function targetEvidence(leaf,target) {
+    let info={};
+    try { info=componentsFor(leaf,target); } catch { /* DOM annotations are independent of renderer access. */ }
+    info.sourceAnnotations=sourceAnnotations(target);
+    try {
+      const extra=passiveInspector(target,info);
+      if (extra) info.nuxtInspector=extra;
+    } catch { /* An unsupported panel must not discard stronger native evidence. */ }
     return info;
   }
 
@@ -786,14 +995,23 @@
     }
     return path.length ? path.reverse() : undefined;
   }
+  function columnTitle(cell) {
+    const row=cell.parentElement, head=row.parentElement.parentElement?.tHead;
+    if (!head || head.rows.length!==1 || row.cells.length>96) return;
+    const labels=head.rows[0];
+    if (labels.cells.length!==row.cells.length) return;
+    for (const c of labels.cells) if (c.rowSpan!==1 || c.colSpan!==1) return;
+    const header=labels.cells[cell.cellIndex];
+    if (header?.matches('th:not([scope="row"]):not([scope="rowgroup"])')) return titleText(header);
+  }
   // An explicit row heading is a caption. Other cells, including the first
   // ordinary data cell, are never used as labels for neighbouring targets.
   function tableCell(el,path) {
-    const cell=el.closest("td"), row=cell?.parentElement, body=row?.parentElement;
+    const cell=el.closest("td,th"), row=cell?.parentElement, body=row?.parentElement;
     if (!cell || !body?.matches("tbody") || !row.matches("tr") || cell.cellIndex<0 ||
         row.sectionRowIndex<0 || row.cells.length>96) return;
     const table=body.parentElement;
-    if (!table?.matches("table")) return;
+    if (!table?.matches("table") || table!==el.closest("table")) return;
     const position={row:row.sectionRowIndex+1,column:cell.cellIndex+1};
     if (table.tBodies.length>1 || body.querySelector(':scope > tr > [rowspan]:not([rowspan="1"])')) return;
     for (const c of row.cells) if (c.colSpan!==1) return;
@@ -804,26 +1022,24 @@
     }
     const headings=Array.from(row.cells).filter(c=>c.matches('th[scope="row"]'));
     if (headings.length===1) position.rowLabel=titleText(headings[0]);
-    if (!position.rowLabel && visible(row)) position.rowLabel=caption(row.getAttribute("aria-label"));
-    const head=table.tHead;
-    if (!head || head.rows.length!==1) return position;
-    const labels=head.rows[0];
-    if (labels.cells.length!==row.cells.length) return position;
-    for (const c of labels.cells) if (c.rowSpan!==1 || c.colSpan!==1) return position;
-    const header=labels.cells[cell.cellIndex];
-    if (header?.matches('th:not([scope="row"]):not([scope="rowgroup"])') &&
-        !header.closest(protectedSelector) && !header.querySelector(protectedSelector)) {
-      position.header=titleText(header);
-    }
+    if (!position.rowLabel && visible(row)) position.rowLabel=caption(row.getAttribute("aria-label")) || caption(labelled(row));
+    position.header=columnTitle(cell);
     return position;
+  }
+  // A role=button on <tr> can make it the semantic target. Its ordinal
+  // describes the rendered tbody only, never a record ID or a source line.
+  function tableRow(el) {
+    if (!el.matches("table > tbody > tr") || el.parentElement.parentElement.tBodies.length!==1) return;
+    const n=el.sectionRowIndex;
+    if (n>=0 && n<8192 && el.parentElement.rows[n]===el) return n+1;
   }
   function identifiers(el,allowLabel) {
     const out={};
-    for (const key of ["data-testid","id","data-test","data-cy","data-qa"]) {
+    for (const key of identifierNames) {
       const value=el.getAttribute(key);
       if (key==="data-testid" && value?.length>=35) {
         if (allowLabel && longTestID(value)) out[key]=value;
-      } else if (stable(value)) out[key]=value;
+      } else if (stableID(value)) out[key]=value;
     }
     const aria=allowLabel && caption(el.getAttribute("aria-label"),65);
     if (aria) out["aria-label"]=aria;
@@ -838,13 +1054,16 @@
   // In Chrome's isolated world framework objects may be hidden. A few literal
   // parent IDs allow the agent to check the code in its existing workspace.
   function testAncestors(target) {
-    const ids=[];
+    const ids=[],matches=[];
     for (let p=target.parentElement,i=0; p && i<16 && ids.length<4; p=p.parentElement,i++) {
       if (p.matches("html,body,"+protectedSelector)) break;
       const id=p.getAttribute("data-testid");
-      if (id && id.length<=34 && stable(id) && !sensitiveName(id) && !ids.includes(id)) ids.push(id);
+      if (!id || ids.includes(id) || !(id.length<=34 ? stableID(id) : longTestID(id))) continue;
+      ids.push(id);
+      matches.push(attributeMatches(p,"data-testid",id));
     }
-    return ids.length ? ids.reverse() : undefined;
+    if (ids.length) return {ancestorTestIDs:ids.reverse(),
+      ancestorTestIDMatches:matches.every(Boolean) ? matches.reverse() : undefined};
   }
   function contextFor(el,label,allowLabel) {
     const result=[], used=new Set([label]), kinds=new Set();
@@ -861,15 +1080,19 @@
       if (kind==="table") return titleText(container.caption);
       // Do not pick a heading belonging to a nested card, form or dialog.
       const accepted=heading+',legend,[data-slot="card-title"]';
-      let budget=16;
+      let budget=16, candidate;
       for (let item=container.firstElementChild; item && --budget>=0; item=item.nextElementSibling) {
-        if (item===el || item.contains(el)) break;
-        if (item.matches(accepted)) return titleText(item);
+        if (item===el) break;
         if (item.matches('header,[data-slot="card-header"]')) {
-          for (let child=item.firstElementChild; child && --budget>=0; child=child.nextElementSibling)
-            if (child.matches(accepted)) return titleText(child);
+          for (let child=item.firstElementChild; child && --budget>=0; child=child.nextElementSibling) {
+            if (child===el || child.contains(el)) break;
+            if (child.matches(accepted)) candidate=child;
+          }
         }
+        if (item.contains(el)) break;
+        if (item.matches(accepted)) candidate=item;
       }
+      if (budget>=0 && candidate) return titleText(candidate);
     }
     if (allowLabel) {
       // Only a native button can have a label here. Other labelable fields
@@ -987,9 +1210,9 @@
     const visited=new Set(), found={vue:"unseen"}, score={};
     // At equal confidence keep the center. Only diagnostic statuses leave
     // this pass, never names, positions, paths or an adjacent marker.
-    const rank={runtime:1,styles:2,template:3,tracer:4,center:5,devtools:6};
+    const rank={runtime:1,styles:2,template:3,tracer:4,inspector:4,center:5,devtools:6};
     const nearby={runtime:"runtime",styles:"nearbyStyles",template:"nearbyTemplate",tracer:"nearbyTracer",
-      center:"nearby",devtools:"nearbyDevtools"};
+      center:"nearby",devtools:"nearbyDevtools",inspector:"nearbyInspector"};
     function offer(kind,level,position) {
       if (rank[level]<=(score[kind]||0)) return;
       score[kind]=rank[level];
@@ -1000,19 +1223,21 @@
       if (!target || sample.isolated || sample.sensitive || visited.has(leaf)) return;
       visited.add(leaf);
       try {
-        const info=componentsFor(leaf,target);
+        const info=targetEvidence(leaf,target);
+        if (info.sourceAnnotations) offer("sourceAnnotation","template",position);
         const kind=info.framework;
         if (kind) {
           offer(kind,"runtime",position);
           if (info.template || info.ancestorAnnotation)
             offer(kind,info.template?.via==="vue-tracer" ? "tracer" : "template",position);
-          for (const selected of [info.components?.at(-1),info.leafComponent]) {
-            if (!selected || selected.via==="react-sentry") continue;
+          const selected=info.components?.at(-1);
+          if (selected && selected.via!=="react-sentry") {
             const tools=["vueDevTools","vueDevTools.file-name","react-devtools"].includes(selected.via);
             offer(kind,tools ? "devtools" : "center",position);
           }
           if (info.nuxt) offer("nuxt",info.nuxt.via==="nuxt-devtools" ? "devtools" :
             info.nuxt.via==="vue" ? "center" : "template",position);
+          if (info.nuxtInspector) offer("nuxt","inspector",position);
         }
         if (!kind && (mountOf(target) || instanceOf(leaf) || target.closest("[data-v-app]")))
           offer("vue","runtime",position);
@@ -1050,6 +1275,46 @@
         (mount && !mount.childElementCount && !own(mount,"__vue_app__")))) found.vue="loading";
     return reply({diagnostic:{dom:true,...found}});
   }
+  // Storybook keeps the original iframe src when the selection changes. Match
+  // the *live* preview URL with the manager, never an old src or a sidebar link.
+  // The only new output is a bounded CSF id and which document owns this hit.
+  function storybook(target,scope) {
+    const direct=location.pathname.endsWith("/iframe.html");
+    const nested=scope.length===1 && scope[0]==="iframe #storybook-preview-iframe";
+    if (scope.length && (!nested || direct)) return;
+    let doc=document;
+    if (!direct) {
+      const frame=document.getElementById("storybook-preview-iframe");
+      if (!frame?.matches('#root iframe[data-is-storybook="true"]') || !visible(frame) ||
+          frame.closest(protectedSelector) || document.querySelectorAll("#storybook-preview-iframe").length!==1 ||
+          document.querySelectorAll('iframe[data-is-storybook="true"]').length!==1) return;
+      doc=frame.contentDocument;
+      if (!doc || doc.defaultView?.origin!==origin ||
+          (request.since && doc.defaultView.performance.timeOrigin>request.since+30)) return;
+      if (nested ? target.ownerDocument!==doc : !target.closest("#root") || target===frame) return;
+    }
+    const canvas=doc.getElementById("storybook-root");
+    if (!canvas || canvas.closest(protectedSelector) || !visible(canvas) ||
+        !doc.body.classList.contains("sb-show-main") || !doc.getElementById("storybook-docs")?.hidden ||
+        doc.querySelectorAll("#storybook-root").length!==1 ||
+        ((direct || nested) && (canvas===target || !canvas.contains(target)))) return;
+    const current=doc.defaultView.location;
+    if (current.origin!==origin || !current.pathname.endsWith("/iframe.html") ||
+        current.search.length>4096 || location.search.length>4096) return;
+    const preview=new URLSearchParams(current.search);
+    if (preview.has("path") || preview.getAll("id").length!==1 || preview.getAll("viewMode").length!==1 ||
+        preview.get("viewMode")!=="story") return;
+    const id=preview.get("id");
+    if (id.length>34 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*--[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) ||
+        sensitiveName(id) || /\d{5}|[0-9a-f]{9}|(?:^|-)(?:sk|ghp|jwt|otp|key|auth|api)(?:-|$)/.test(id) ||
+        caption(id,34)!==id) return;
+    if (!direct) {
+      const manager=new URLSearchParams(location.search);
+      if (manager.has("id") || manager.has("viewMode") || manager.getAll("path").length!==1 ||
+          manager.get("path")!=="/story/"+id) return;
+    }
+    return {id,context:direct ? "preview" : nested ? "iframe" : "manager"};
+  }
   function normalizedPath() {
     let hide = false;
     if (/^\/(?:Users|home|private|Volumes|var)\//i.test(location.pathname)) return "/:id";
@@ -1086,27 +1351,27 @@
     const {target,leaf,box,scope,isolated} = sample;
     const ancestors = [];
     for (let p=target.parentElement; p && ancestors.length<3 && tag(p)!=="html"; p=p.parentElement) {
-      ancestors.push(tag(p)+(stable(p.id) ? "#"+p.id : ""));
+      ancestors.push(tag(p)+(stableID(p.id) ? "#"+p.id : ""));
     }
     const dom = {tag:tag(target),role:role(target),leaf:tag(leaf),scope,ancestors,
       rectCssPx:box(target)};
     if (!isolated) {
+      try { web.storybook=storybook(target,scope); } catch { /* Optional, never probe a foreign frame. */ }
       if (!scope.length) dom.nodePath=nodePath(target);
       dom.tableCell=tableCell(target,dom.nodePath);
-      const dataColumn=/\b(identifiant|iban|swift|bic|isin|numéro|compte|téléphone|mot de passe|token|password|account|adresse|e-?mail|courriel)\b/i;
+      if (!dom.tableCell) dom.tableRow=tableRow(target);
       const allowLabel=!target.closest('[aria-hidden="true"]') &&
         (target.matches(interactive) || !dataColumn.test(dom.tableCell?.header||""));
-      Object.assign(dom,locate(target,allowLabel));
-      if (allowLabel) Object.assign(dom,labelOf(target));
       dom.identifiers=identifiers(target,allowLabel);
-      if (allowLabel) dom.ancestorTestIDs=testAncestors(target);
+      Object.assign(dom,locate(target,allowLabel,dom.identifiers));
+      if (allowLabel) Object.assign(dom,labelOf(target),testAncestors(target));
       dom.context=contextFor(target,dom.label,allowLabel);
       dom.evidence=textEvidence(target);
       if (target.hasAttribute("disabled") || target.getAttribute("aria-disabled")==="true") dom.disabled=true;
       if (target.getAttribute("aria-selected")==="true") dom.selected=true;
       Object.assign(web,stylesFor(target,box));
       dom.textClasses=typography(target);
-      try { Object.assign(web,componentsFor(leaf,target)); } catch { /* Renderer internals are optional. */ }
+      try { Object.assign(web,targetEvidence(leaf,target)); } catch { /* Renderer internals are optional. */ }
       if (web.framework!=="react" && !web.components?.length && !web.usage) {
         try { web.vueStyles=scopedStyles(leaf,target); } catch { /* Optional, independent of the DOM hit. */ }
       }
