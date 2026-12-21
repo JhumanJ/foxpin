@@ -32,7 +32,8 @@ enum Funds {
             // This WebKit fixture runs at 100% zoom on both standard and Retina displays.
             let displayScale = try #require(rawWeb.viewport.devicePixelRatio)
             var result = try WebResult.decode(
-                data, request: request, surface: surface, point: point, ax: nil, region: nil, displayScale: displayScale)
+                data, request: request, surface: surface, point: point, ax: nil, region: nil, displayScale: displayScale
+            )
             result.web.pageGroup = policy.pages.tag(tab, pid: 5, documentStarted: result.documentStarted)
             var marker = Marker(number: i + 1, offsetMs: offset, point: point)
             marker.web = result.web
@@ -147,9 +148,14 @@ struct FundsTests {
         #expect(Composer.render(s).isEmpty)
         s.finish([SpeechSpan(200, 800, text: "Garde cet ordre.")])
         let text = Composer.render(s)
-        #expect(text.hasPrefix("Garde cet ordre."))
-        #expect(text.contains("foxpin timeline " + s.id))
-        #expect(!text.contains("screenshot") && !text.contains("inspect") && !text.contains("Google Chrome"))
+        #expect(
+            text == """
+                Garde cet ordre.
+
+                **Foxpin CLI · Contexte supplémentaire facultatif**
+                `foxpin timeline \(s.id)` · Parcours utilisateur, clics et navigation pendant la prise
+                """)
+        #expect(Composer.render(s, localHelp: false) == "Garde cet ordre.")
         #expect(Composer.emergency(s) == "Garde cet ordre.")
         let events = TimelineEntry.entries(s)
         #expect(events.compactMap(\.action) == s.actions)

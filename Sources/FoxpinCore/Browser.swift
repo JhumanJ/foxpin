@@ -143,6 +143,7 @@ package struct WebResult: Sendable {
             (raw.dom?.scope?.count ?? 0) <= 6, (raw.css?.count ?? 0) <= 28, (raw.intersects?.count ?? 0) <= 5,
             (raw.dom?.label?.count ?? 0) <= 120, (raw.dom?.selector?.count ?? 0) <= 240,
             (raw.dom?.identifiers?.count ?? 0) <= 6, (raw.dom?.context?.count ?? 0) <= 5,
+            (raw.dom?.ancestorTestIDs?.count ?? 0) <= 4,
             (raw.dom?.nodePath?.count ?? 0) <= 48, (raw.dom?.tableCell?.rowPath?.count ?? 0) <= 48,
             region == nil ? raw.dom != nil && raw.regionCssPx == nil : raw.dom == nil && raw.regionCssPx != nil,
             var web = Sanitizer.web(raw)
@@ -177,7 +178,7 @@ package struct WebResult: Sendable {
             web.dom?.tableCell = nil
             web.dom?.evidence = nil
             web.dom?.context = nil
-            web.dom?.identifiers = nil
+            web.dom?.removeCrossOriginIdentifiers()
             web.dom?.nodePath = nil
             web.dom?.textClasses = nil
             web.dom?.label = nil

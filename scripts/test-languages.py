@@ -27,6 +27,8 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
     env = dict(os.environ, FOXPIN_HOME=str(home))
     env.pop("FOXPIN_LANGUAGE", None)
     outputs = set()
+    footer_titles = set()
+    filters = "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
     stable = {}
 
     def run(*args):
@@ -35,6 +37,9 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
     for language in ("fr", "en", "es", "de", "zh-Hans", "ja", "pt-BR", "it", "ko", "ru"):
         (home / "preferences.json").write_text(json.dumps(dict(profile, interfaceLanguage=language)))
         strings = plistlib.loads((resources / (language + ".lproj") / "Localizable.strings").read_bytes())
+        footer_titles.add(strings["Contexte supplémentaire facultatif"])
+        for flag in ("--components", "--dom", "--css", "--ax"):
+            assert strings[filters].count(f"`{flag}`") == 1, (language, flag)
         help_text = run("--help").decode()
         outputs.add(help_text)
         assert strings["Un repère et son temps"] in help_text, language
@@ -46,5 +51,5 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
             payload = run(*args, "--json")
             assert json.loads(payload)
             assert payload == stable.setdefault(args, payload)
-    assert len(outputs) == 10
-    print("10 langues du CLI · aide et temps localisés · JSON et recopie identiques")
+    assert len(outputs) == len(footer_titles) == 10
+    print("10 langues du CLI · aide, temps et pied d’export localisés · JSON et recopie identiques")

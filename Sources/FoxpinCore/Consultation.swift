@@ -132,6 +132,7 @@ package struct Detail: Encodable {
         if let components {
             for c in components {
                 var label = c.name + (c.ownerCandidate == true ? " · " + localizedText("parent possible") : "")
+                if c.fromVueDevTools { label += " · Vue DevTools" }
                 if let definition = c.definition {
                     label += " · " + localizedText("définition") + " \(definition.display) (\(definition.via))"
                 }
@@ -140,6 +141,7 @@ package struct Detail: Encodable {
         }
         if let leafComponent {
             var line = localizedText("Sous-élément") + " · \(leafComponent.name)"
+            if leafComponent.fromVueDevTools { line += " · Vue DevTools" }
             if let file = leafComponent.definition {
                 line += " · " + localizedText("définition") + " \(file.display) (\(file.via))"
             }
@@ -169,6 +171,9 @@ package struct Detail: Encodable {
                     box(d.rectCssPx) + " CSS px",
                 ].compactMap { $0 }.joined(separator: " · "))
             for item in d.context ?? [] { lines.append(item.title + " · " + item.text) }
+            if let ids = d.ancestorTestIDs, !ids.isEmpty {
+                lines.append("DOM · " + ids.map { "[data-testid=\"\($0)\"]" }.joined(separator: " › "))
+            }
             if let attributes = d.identifiers {
                 lines.append(attributes.keys.sorted().map { "\($0)=\(attributes[$0]!)" }.joined(separator: " · "))
             }

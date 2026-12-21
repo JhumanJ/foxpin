@@ -44,6 +44,17 @@ extension TextEvidence {
     }
 }
 
+extension DOMTarget {
+    mutating func removeCrossOriginIdentifiers() {
+        if Sanitizer.hasDescriptiveSelector(self) {
+            selector = nil
+            unique = false
+        }
+        identifiers = nil
+        ancestorTestIDs = nil
+    }
+}
+
 extension Sanitizer {
     // Drop account numbers, IBANs, ISINs and BIC-like codes in local labels.
     // Apply this also to fresh web and AX labels without changing older archives.
@@ -58,7 +69,36 @@ extension Sanitizer {
         return value
     }
 
+    // Keep the exception to the opaque-token filter specific to a descriptive data-testid.
+    private static let controlNames: Set<Substring> = [
+        "button", "link", "tab", "toggle", "menu", "dialog", "panel", "list", "item", "input", "label", "filter",
+        "table", "cell", "header", "footer", "form", "card", "toolbar", "section", "page",
+    ]
+    private static let controlActions: Set<Substring> = [
+        "add", "create", "edit", "open", "close", "update", "delete", "remove", "submit", "cancel", "save", "select",
+        "toggle", "view", "show", "hide", "export", "import", "search", "filter", "sort", "previous", "next", "back",
+        "new", "manage", "switch", "confirm", "copy", "download", "upload",
+    ]
+    private static func descriptiveTestID(_ raw: String) -> Bool {
+        guard (35...80).contains(raw.utf8.count),
+            raw.range(of: #"\A[a-z]{2,14}(?:-[a-z]{2,14}){3,8}\z"#, options: .regularExpression) != nil,
+            raw.range(
+                of:
+                    #"token|secret|password|bearer|session|credential|cookie|authorization|apikey|private|accesskey|authkey|[a-f]{9}|\b(?:api|key|auth|sk|ghp|otp|jwt|radix|headlessui|reka)\b"#,
+                options: .regularExpression) == nil
+        else { return false }
+        let words = raw.split(separator: "-")
+        guard let last = words.last, controlNames.contains(last) else { return false }
+        return words.dropLast().contains(where: controlActions.contains)
+    }
+
+    static func hasDescriptiveSelector(_ d: DOMTarget) -> Bool {
+        guard let id = d.identifiers?["data-testid"], descriptiveTestID(id) else { return false }
+        return d.selector == "[data-testid=\"\(id)\"]"
+    }
+
     private static func attribute(_ name: String, _ raw: String) -> String? {
+        if name == "data-testid", descriptiveTestID(raw) { return raw }
         if name == "aria-label" { return localLabel(raw, limit: 65) }
         if name == "aria-haspopup" {
             return ["true", "false", "menu", "listbox", "tree", "grid", "dialog"].contains(raw) ? raw : nil
@@ -85,6 +125,15 @@ extension Sanitizer {
             for (name, value) in attributes { kept[name] = attribute(name, value) }
         }
         d.identifiers = kept.isEmpty ? nil : kept
+        if let parents = d.ancestorTestIDs,
+            !(1...4).contains(parents.count)
+                || !parents.allSatisfy({
+                    (1...34).contains($0.utf8.count) && attribute("data-testid", $0) == $0
+                        && !Privacy.sensitiveName($0)
+                })
+        {
+            d.ancestorTestIDs = nil
+        }
         d.evidence = d.evidence?.sanitized()
         if let path = d.nodePath,
             d.scope?.isEmpty == false || !(1...48).contains(path.count) || !path.allSatisfy({ (1...8192).contains($0) })
@@ -137,13 +186,24 @@ extension Sanitizer {
         if let header = d.tableCell?.header { d.tableCell?.header = localLabel(header) }
         d.label = localLabel(d.label, limit: 120)
         let restricted = sensitiveColumn(d)
+        // A dotted test ID could appear in earlier archives. Enforce the
+        // narrower long-ID rule at ingestion, never when reopening a take.
+        if let id = d.identifiers?["data-testid"], id.utf8.count >= 35, restricted || !descriptiveTestID(id) {
+            d.identifiers?["data-testid"] = nil
+        }
         if restricted {
+            d.ancestorTestIDs = nil
             if d.label != d.tableCell?.header { d.label = nil }
             d.identifiers?["aria-label"] = nil
-            if d.identifiers?.isEmpty == true { d.identifiers = nil }
         }
+        if d.identifiers?.isEmpty == true { d.identifiers = nil }
         if d.label == nil { d.labelSource = nil }
-        if restricted && d.selector?.contains("[aria-label") == true || localLabel(d.selector, limit: 240) == nil {
+        let longTestID =
+            d.selector?.range(
+                of: #"(?i)\[\s*data-testid\s*=\s*["']?[^"'\]]{35}"#, options: .regularExpression) != nil
+        if restricted && d.selector?.contains("[aria-label") == true
+            || ((longTestID || localLabel(d.selector, limit: 240) == nil) && !hasDescriptiveSelector(d))
+        {
             d.selector = nil
             d.unique = false
         }

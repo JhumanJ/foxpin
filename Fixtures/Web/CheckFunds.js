@@ -64,6 +64,9 @@
       a.context.some(h=>h.kind==="section" && h.text==="Placements") &&
       !JSON.stringify(markers).includes("VALEUR"),"Contexte du tableau sans valeurs financières");
     pass(before===document.body.innerHTML,"Aucune mutation pendant l’inspection");
+    identifiant.parentElement.setAttribute("data-testid","customer-jane-doe");
+    pass(!JSON.stringify(point(identifiant)).includes("customer-jane-doe"),"Aucun identifiant de parent en colonne sensible");
+    identifiant.parentElement.removeAttribute("data-testid");
     const other=point($("section+section td p")).web.dom;
     pass(a.tableCell.rowPath.join(".")!==other.tableCell.rowPath.join(".") &&
       other.context.some(h=>h.kind==="section" && h.text==="Archives"),"Tableaux répétés, lignes distinctes");
@@ -136,6 +139,64 @@
     pass(clamp.lineClamp==="2" && clamp.scrollHeight>clamp.clientHeight,"Clamp et débordement vertical mesuré");
     document.body.innerHTML="<div>".repeat(50)+"<button>Action</button>"+"</div>".repeat(50);
     pass(!point($("button")).web.dom.nodePath,"Aucun chemin incomplet en profondeur excessive");
+    const longID="funds-workspace-create-support-button";
+    document.body.innerHTML='<main data-testid="funds-workspace-page"><header><button>Créer un support</button></header></main><button>Annuler</button>';
+    const action=$("button");
+    action.setAttribute("data-testid",longID);
+    const html=document.body.innerHTML;
+    const identified=point(action).web;
+    pass(identified.dom.unique && identified.dom.selector==='[data-testid="'+longID+'"]' &&
+      identified.dom.identifiers?.["data-testid"]===longID && document.body.innerHTML===html &&
+      !identified.components && !identified.usage,"Identifiant descriptif long et unique en contexte isolé");
+    const another=action.cloneNode(true);
+    action.after(another);
+    pass(!point(action).web.dom.unique,"Identifiant long répété sans unicité supposée");
+    another.remove();
+    for (const unsafe of ["company-workspace-create-secret-button","company-workspace-create-apikey-button",
+      "company-workspace-create-123456-button","company-workspace-create-key-button",
+      "company-workspace-create-opaqueXYZ-button","company-workspace-create-abcdefabcdef-button",
+      "company-workspace-create-opaquezzzzzzzzzzzzzzzzzzzz-button","company-workspace-new-credential-button",
+      "company-workspace-ordinary-support-button","company-workspace-create-support-token"]) {
+      action.setAttribute("data-testid",unsafe);
+      pass(!JSON.stringify(point(action)).includes(unsafe),"Identifiant opaque ou sensible écarté");
+    }
+    action.removeAttribute("data-testid");
+    action.id=longID;
+    action.setAttribute("aria-label",longID);
+    pass(!JSON.stringify(point(action)).includes(longID),"Aucune exception sur id ou aria-label");
+    document.body.innerHTML='<main data-testid="calendar-page"><div data-testid="agenda-calendar-panel"><section data-testid="agenda-calendar-surface"><button data-testid="calendar-week-view-button">Semaine</button></section></div></main>';
+    const week=$("button");
+    const calendar=point(week).web;
+    pass(calendar.dom.unique && calendar.dom.ancestorTestIDs?.join("/")===
+      "calendar-page/agenda-calendar-panel/agenda-calendar-surface" &&
+      !calendar.framework && !calendar.usage && !calendar.components,"Chemin DOM du calendrier sans inventer de composant");
+    week.setAttribute("data-v-inspector","/Users/demo/Checkout/client/domains/workflows/components/AgendaCalendarToolbar.vue:47:10");
+    const annotated=point(week).web;
+    pass(annotated.template?.file==="domains/workflows/components/AgendaCalendarToolbar.vue" &&
+      annotated.template.line===47 && !annotated.usage,"Chemin métier du template sans préfixe local");
+    for (const segment of ["sales-v2","finance_2"]) {
+      const file="src/domains/"+segment+"/components/Panel.vue";
+      week.setAttribute("data-v-inspector",file+":12:4");
+      pass(point(week).web.template?.file===file,"Domaine versionné conservé");
+    }
+    for (const segment of ["ghp_sample1234","token_Abc123","FR76ABCD1234567","api-key-xyz","cookieJar","API_KEY_x",
+      "ABCDDEF0XXX","aef123acdf","ZxY7XwV8WuT9TsR1","YZabcdefGHIjklmnOPQrstuv"]) {
+      week.setAttribute("data-v-inspector","src/modules/"+segment+"/components/Panel.vue:12:4");
+      pass(point(week).web.template?.file==="components/Panel.vue","Domaine sensible ou opaque écarté");
+    }
+    week.removeAttribute("data-v-inspector");
+    week.parentElement.setAttribute("aria-hidden","true");
+    pass(!point(week).web.dom.ancestorTestIDs,"Aucun identifiant de parent masqué");
+    week.parentElement.removeAttribute("aria-hidden");
+    for (const id of ["api-key-AbCdXyZ","API_KEY-AbCdXyZ","auth.key-xyz"]) {
+      week.parentElement.setAttribute("data-testid",id);
+      pass(!JSON.stringify(point(week)).includes(id),"Identifiant sensible du parent écarté");
+    }
+    const parents=Array.from({length:6},(_,i)=>'section-'+i);
+    document.body.innerHTML=parents.map(id=>'<div data-testid="'+id+'">').join("")+
+      '<button data-testid="calendar-week-view-button">Semaine</button>'+"</div>".repeat(6);
+    pass(point($("button")).web.dom.ancestorTestIDs?.join("/")===parents.slice(-4).join("/"),
+      "Quatre ancêtres proches au plus, du parent extérieur vers la cible");
     return JSON.stringify({tests,markers});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

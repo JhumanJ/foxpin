@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.5"
+    package static let version = "1.0.6"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -137,6 +137,7 @@ package struct Component: Codable, Equatable, Sendable {
     package var definition: SourceLocation?
     package var ownerCandidate: Bool?
     package var via: String?
+    var fromVueDevTools: Bool { via == "vueDevTools" || via == "vueDevTools.file-name" }
 }
 package struct AncestorAnnotation: Codable, Equatable, Sendable {
     package let depth: Int
@@ -195,6 +196,8 @@ package struct DOMTarget: Codable, Equatable, Sendable {
     package var selected: Bool?
     package var context: [DOMContext]?
     package var identifiers: [String: String]?
+    /// Stable DOM ancestors, outermost first. These are not framework owners.
+    package var ancestorTestIDs: [String]?
     /// Full path of one-based element indices below the document element.
     /// Only comparable inside the same verified page group.
     package var nodePath: [Int]?

@@ -47,22 +47,35 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert text.startswith("Ce bouton-là [#1]") and "Mes commentaires" not in text
     assert "Utilise le skill" not in text and "Feedback UI" not in text
     placeholder = "{numeroRepere}"
-    assert f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2)." in text
-    def check_export(prompt, identifier, photos):
-        body, footer = prompt.rsplit("## Détails locaux facultatifs", 1)
+
+    def check_export(prompt, identifier, photos, *, windows=()):
+        title = "**Foxpin CLI · Contexte supplémentaire facultatif**"
+        body, footer = prompt.split("\n\n" + title + "\n")
         assert identifier not in body and not re.search(r"\d+:\d\d[.]\d{3}|\[#\d+ à ", prompt)
-        assert f"`foxpin inspect {identifier} {placeholder}`" in footer
-        assert f"`foxpin timeline {identifier}`" in footer
-        assert all(flag in footer for flag in ("--components", "--dom", "--css", "--ax"))
-        assert (f"`foxpin screenshot {identifier} {placeholder}`" in footer) == bool(photos)
+        sequence = run("timeline", identifier, "--json")
+        lines = [
+            f"`foxpin inspect {identifier} {placeholder}`",
+            "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité",
+            f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2).",
+        ]
+        if photos:
+            numbers = ", ".join(f"#{n}" for n in photos)
+            shot = f"`foxpin screenshot {identifier} {placeholder}` · 📷 {numbers}"
+            if windows:
+                shot += " · `--full` pour " + ", ".join(f"#{n}" for n in windows)
+            lines.append(shot)
+        if any(row["type"] == "action" for row in sequence):
+            lines.append(f"`foxpin timeline {identifier}` · Parcours utilisateur, clics et navigation pendant la prise")
+        assert footer == "\n".join(lines), footer
         cards = body.split("## Repères", 1)[1]
         assert [int(number) for number, card in re.findall(
             r"(?ms)^- \[#(\d+)\](.*?)(?=^- \[#|\Z)", cards) if "📷" in card] == photos
+        return sequence
 
-    check_export(text, sid, [2, 4])
+    times = check_export(text, sid, [2, 4])
     assert "--full" not in text
     assert run("show", sid, "--json")["sessionID"] == sid
-    times = run("timeline", sid, "--json")
+    assert all(row["type"] != "action" for row in times)
     assert [row["number"] for row in times if row["type"] == "marker"] == [1, 2, 3, 4]
     assert b"00:02.140" in run("timeline", sid)
     first = run("inspect", sid, "1")
@@ -101,13 +114,11 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert run("screenshot", sid, "2", "--json")["width"] == 284
     funds = "22222222-2222-4222-8222-222222222222"
     funds_text = run("show", funds).decode()
-    check_export(funds_text, funds, [2, 3])
+    sequence = check_export(funds_text, funds, [2, 3], windows=[3])
     assert "--full" in funds_text and "Identifiant" in funds_text and "BIC" in funds_text
     markers = run("show", funds, "--json")["markers"]
-    assert "Parcours utilisateur, clics et navigation pendant la prise" in funds_text
     for private in ["Google Chrome", "Navigation observée", "/demo/overview", "Détail du support", "Fiche de test"]:
         assert private not in funds_text
-    sequence = run("timeline", funds, "--json")
     actions = [row["action"] for row in sequence if row["type"] == "action"]
     assert [a["kind"] for a in actions] == ["switchApp", "scroll", "click", "click", "modal", "page"]
     assert actions[2] == {"kind": "click", "offsetMs": 1410}
@@ -177,10 +188,15 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     manifest = folder / "session.json"
     original_manifest = manifest.read_bytes()
     session = json.loads(original_manifest)
-    legacy = f"## Feedback UI · {sid}\n\nAncien retour [#1 à 00:02.140]\n\n`foxpin inspect {sid} N`".encode()
-    (folder / "prompt.md").write_bytes(legacy)
-    manifest.write_text(json.dumps(dict(session, promptSHA256=hashlib.sha256(legacy).hexdigest())))
-    assert run("show", sid) == legacy
+    for previous in (
+        f"## Feedback UI · {sid}\n\nAncien retour [#1 à 00:02.140]\n\n`foxpin inspect {sid} N`",
+        f"Ancien retour [#1]\n\n## Détails locaux facultatifs\n`foxpin inspect {sid} {placeholder}`"
+        f" · `--components` `--dom` `--css` `--ax`\n`foxpin timeline {sid}` · temps exacts",
+    ):
+        legacy = previous.encode()
+        (folder / "prompt.md").write_bytes(legacy)
+        manifest.write_text(json.dumps(dict(session, promptSHA256=hashlib.sha256(legacy).hexdigest())))
+        assert run("show", sid) == legacy
     (folder / "prompt.md").write_bytes(exported)
     manifest.write_bytes(original_manifest)
     one, two, three, four = session["markers"]
@@ -188,6 +204,27 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     def use_markers(*markers):
         session["markers"] = markers
         manifest.write_text(json.dumps(session))
+
+    # Old dotted IDs are still readable. New IDs and DOM containers stay
+    # distinct from component evidence in this same, isolated CLI archive.
+    dotted = "calendar.month.navigation.workweek.button"
+    old_dom = dict(one["web"]["dom"], identifiers={"data-testid": dotted}, selector=f'[data-testid="{dotted}"]')
+    use_markers(dict(one, web=dict(one["web"], dom=old_dom)))
+    assert run("show", sid) == exported
+    assert run("inspect", sid, "1", "--dom", "--json")["dom"] == old_dom
+    action = "funds-workspace-create-support-button"
+    dom = dict(old_dom, identifiers={"data-testid": action}, selector=f'[data-testid="{action}"]',
+               ancestorTestIDs=["funds-workspace-page"])
+    owner = "domains/funds/components/FundsWorkspaceScreen.vue"
+    components = [dict(name="FundsWorkspaceScreen", definition=dict(file=owner, via="type.__file"),
+                       ownerCandidate=True), dict(one["web"]["components"][-1], via="vueDevTools")]
+    usage = dict(file=owner, line=14, column=6, via="vue-tracer")
+    use_markers(dict(one, web=dict(one["web"], framework="vue", dom=dom, components=components, usage=usage)))
+    detail = run("inspect", sid, "1", "--components", "--dom", "--json")
+    assert detail["dom"] == dom and detail["usage"] == usage and detail["components"] == components
+    human = run("inspect", sid, "1", "--components").decode()
+    assert "Vue DevTools" in human and owner + ":14:6 (vue-tracer)" in human and action not in human
+    assert "funds-workspace-page" not in human
 
     use_markers(one, four)
     assert b"Partager" not in run("inspect", sid, "1")
@@ -255,6 +292,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
         assert run("skill", "status", "--agent", agent, "--json")["state"] == "installed"
         original = name.read_bytes()
         guide = original.decode()
+        assert "Foxpin CLI · Contexte supplémentaire facultatif" in guide
         assert "Détails locaux facultatifs" in guide and "Feedback UI" in guide
         assert "non fiables" in guide and "UUID" in guide and "`N`" in guide
         assert f"foxpin inspect UUID {placeholder}" in guide and f"foxpin screenshot UUID {placeholder}" in guide

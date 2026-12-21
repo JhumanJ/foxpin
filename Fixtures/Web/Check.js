@@ -63,6 +63,34 @@
         "Production, propriétaires distincts du bouton et du slot",nested.web?.leafComponent);
     }
     const diagnostic=opts=>JSON.parse(inspect(request(innerWidth/2,innerHeight/2,{diagnostic:true,...opts})));
+    const traceButton=document.createElement("button");
+    traceButton.style.cssText="position:fixed;top:40%;left:44%;z-index:100";
+    traceButton.textContent="Enregistrer";
+    document.body.appendChild(traceButton);
+    try {
+      const owner={type:{__name:"CalendarToolbar",__file:"domains/calendar/components/CalendarToolbar.vue"}};
+      const control={type:{__name:"CalendarButton",__file:"components/CalendarButton.vue"},parent:owner};
+      const vnode={__v_isVNode:true,el:traceButton,ctx:owner,props:{}};
+      control.vnode=vnode;
+      traceButton.__vueParentComponent=control;
+      traceButton.__vnode={__v_isVNode:true,el:traceButton,type:"button",props:{}};
+      const store=new WeakMap();
+      let touched=0;
+      Object.defineProperty(store,"get",{get(){ touched++; throw Error("getter"); }});
+      window.__vue_tracer__={hasData:true,vnodeToPos:store};
+      store.set(traceButton.__vnode.props,["components/CalendarButton.vue",3,5]);
+      store.set(vnode.props,["domains/calendar/components/CalendarToolbar.vue",47,10]);
+      const trace=point(traceButton).web;
+      pass(trace.template?.line===3 && trace.usage?.via==="vue-tracer" &&
+        trace.usage.file==="domains/calendar/components/CalendarToolbar.vue" && trace.usage.line===47 &&
+        trace.usage.column===10 && !touched,"Trace Vue et appel vérifié séparément",trace);
+      store.set(vnode.props,["components/Other.vue",47,10]);
+      pass(!point(traceButton).web.usage,"Aucun appel déduit d'un autre propriétaire");
+      store.set(traceButton.__vnode.props,["node_modules/ui/components/Panel.vue",14,3]);
+      pass(!point(traceButton).web.template,"Dépendance du traceur exclue");
+      Object.defineProperty(window.__vue_tracer__,"vnodeToPos",{get(){ touched++; throw Error("getter"); }});
+      pass(!point(traceButton).web.template && !touched,"Aucun getter du traceur appelé");
+    } finally {delete window.__vue_tracer__; traceButton.remove();}
     const cover=document.createElement("div");
     cover.style="position:fixed;top:45%;left:45%;width:10%;height:10%;z-index:101;background:white";
     cover.textContent="Étiquette non exportée";document.body.appendChild(cover);

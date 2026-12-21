@@ -204,8 +204,10 @@ struct MarkerCards {
 
     private func sources(_ web: WebObservation) -> [String] {
         var result: [String] = []
-        if let framework = web.framework { result.append(framework.title) }
         let components = web.components ?? []
+        if let framework = web.framework {
+            result.append(components.last?.fromVueDevTools == true ? "Vue DevTools" : framework.title)
+        }
         if !components.isEmpty {
             let names = components.map(\.name)
             let relevant = components.enumerated().filter { i, c in

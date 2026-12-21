@@ -44,24 +44,39 @@ package enum Privacy {
             return SourceLocation(file: file, via: source.via)
         }
         let jsx = ["react-host-jsx", "react-owner-jsx", "react-inspector"].contains(source.via)
+        let tracer = source.via == "vue-tracer"
         guard
-            jsx
+            jsx || tracer
                 || ["type.__file", "data-v-inspector", "vnode-inspector", "verified-inspector-location"].contains(
                     source.via),
-            let file = sourceFile(source.file, jsx: jsx)
+            let file = sourceFile(source.file, jsx: jsx, tracer: tracer)
         else { return nil }
         source.file = file
         if source.via == "type.__file" || !(1...2_000_000).contains(source.line ?? 0) { source.line = nil }
-        if jsx && source.line == nil { return nil }
+        if (jsx || tracer) && source.line == nil { return nil }
         if source.line == nil || !(1...2_000_000).contains(source.column ?? 0) { source.column = nil }
         return source
     }
     package static func vueFile(_ path: String) -> String? { sourceFile(path, jsx: false) }
-    private static func sourceFile(_ path: String, jsx: Bool) -> String? {
+    static func sensitiveName(_ name: String) -> Bool {
+        name.range(
+            of:
+                #"(?i)token|secret|password|bearer|session|credential|cookie|authorization|private|(?:api|access|auth)[._-]?key"#,
+            options: .regularExpression) != nil
+    }
+
+    private static func sourceFile(_ path: String, jsx: Bool, tracer: Bool = false) -> String? {
         guard path.utf8.count <= 800, !path.contains("..") else { return nil }
-        let parts =
-            path.replacingOccurrences(of: "\\", with: "/").split(whereSeparator: { $0 == "?" || $0 == "#" })
-            .first?.split(separator: "/") ?? []
+        // Never treat a URL's host or a network share's server as a source root.
+        let raw = path.replacingOccurrences(of: "\\", with: "/").prefix { $0 != "?" && $0 != "#" }
+        let parts = String(raw).replacingOccurrences(
+            of: #"^(?:[A-Za-z][A-Za-z0-9+.-]*:)?//[^/]*"#, with: "", options: .regularExpression
+        ).split(separator: "/")
+        if tracer && parts.contains(where: { $0.lowercased() == "node_modules" }) { return nil }
+        let privateRoots = ["users", "home", "private", "var", "volumes"]
+        func eligible(_ index: Int) -> Bool {
+            index == 0 || !privateRoots.contains(parts[index - 1].lowercased())
+        }
         let roots = [
             "components", "layouts", "pages", "views", "app", "src", "features", "ui", "modules", "widgets", "packages",
         ]
@@ -70,13 +85,27 @@ package enum Privacy {
                 ["components", "pages", "layouts", "views", "features", "widgets", "modules"].contains(String($0))
             }) ?? parts.lastIndex(where: { roots.contains(String($0)) })
         else { return nil }
-        if start > 0, ["app", "src"].contains(parts[start - 1]),
-            start < 2 || !["Users", "home"].contains(parts[start - 2])
+        // A single named feature disambiguates otherwise identical component paths.
+        // Never widen the suffix to an arbitrary project or workstation directory.
+        if start >= 2, parts[start] == "components",
+            ["domains", "features", "modules"].contains(parts[start - 2]), eligible(start - 2)
         {
+            let name = String(parts[start - 1])
+            if name.range(of: #"^[A-Za-z][A-Za-z0-9_-]{0,33}\z"#, options: .regularExpression) != nil,
+                !privateRoots.contains(name.lowercased()), name.lowercased() != "node_modules",
+                Sanitizer.localLabel(name) == name, !sensitiveName(name),
+                name.range(of: #"(?i)[0-9a-f]{9}|[a-z0-9]{20}"#, options: .regularExpression) == nil,
+                name.count < 16 || !name.contains(where: \.isNumber)
+            {
+                start -= 2
+            }
+        }
+        if start > 0, ["app", "src"].contains(parts[start - 1]), eligible(start - 1) {
             start -= 1
-        } else if start >= 2, parts[start - 2] == "resources", parts[start - 1] == "js" {
+        } else if start >= 2, parts[start - 2] == "resources", parts[start - 1] == "js", eligible(start - 2) {
             start -= 2
         }
+        guard eligible(start) else { return nil }
         if jsx && parts.contains(where: { ["node_modules", ".next", "build", "dist"].contains(String($0)) }) {
             return nil
         }

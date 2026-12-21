@@ -10,6 +10,13 @@ extension ChromeReport {
         framework == .react ? react : vue
     }
 
+    package func sourceName(for framework: WebFramework) -> String {
+        switch evidence(for: framework) {
+        case .devtools, .nearbyDevtools: "Vue DevTools"
+        default: framework.title
+        }
+    }
+
     /// Show the first actionable cause. A skipped probe is not a failed probe.
     package var guidance: (title: String, detail: String) {
         if let reason {
@@ -104,16 +111,16 @@ extension ChromeReport {
                     )
                 }
                 let framework = detected.first ?? .vue
-                let name = framework.title
+                let name = sourceName(for: framework)
                 switch evidence(for: framework) {
-                case .center:
+                case .center, .devtools:
                     return (
                         localizedText("Chrome et %@ sont prêts", name),
                         localizedText(
                             "Foxpin a trouvé des composants au centre. Pendant une prise, chaque repère vérifie sa propre cible."
                         )
                     )
-                case .nearby:
+                case .nearby, .nearbyDevtools:
                     return (
                         localizedText("Chrome et %@ sont prêts", name),
                         localizedText(
@@ -173,7 +180,7 @@ extension ChromeReport {
 extension ChromeReport.Detection {
     fileprivate var identified: Bool {
         switch self {
-        case .center, .nearby, .styles, .nearbyStyles, .runtime, .template: true
+        case .center, .nearby, .devtools, .nearbyDevtools, .styles, .nearbyStyles, .runtime, .template: true
         case .unseen, .loading: false
         }
     }

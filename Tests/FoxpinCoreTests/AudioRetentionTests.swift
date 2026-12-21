@@ -13,6 +13,7 @@ struct AudioRetentionTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let store = ArchiveStore(root: home)
         var take = try Acceptance.snapshot()
+        take.session.actions = [Navigation(.scroll, 300)]
         take.images[2]?.window = Acceptance.png(640, 480)
         let published = take.session.createdAt.addingTimeInterval(60)
         let saved = try store.save(take, audio: audio, audioRetention: days, now: published)

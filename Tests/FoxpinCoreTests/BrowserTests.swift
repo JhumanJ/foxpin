@@ -92,6 +92,32 @@ struct WebTests {
         }
     }
 
+    @Test func vueDevToolsIdentifiesAComponentButCannotProveItsCallSite() throws {
+        var reply = try #require(JSONSerialization.jsonObject(with: observed("production")) as? [String: Any])
+        var web = try #require(reply["web"] as? [String: Any])
+        web["framework"] = "vue"
+        web["components"] = [["name": "BaseButton", "via": "vueDevTools"]]
+        web["template"] = ["file": "components/BaseButton.vue", "line": 7, "via": "data-v-inspector"] as [String: Any]
+        web["usage"] = ["file": "components/PublishActions.vue", "line": 9, "via": "vueDevTools"] as [String: Any]
+        reply["web"] = web
+        let result = try WebResult.decode(
+            JSONSerialization.data(withJSONObject: reply), request: request(), surface: surface, point: target,
+            ax: nil, region: nil, displayScale: fixtureScale("production"))
+        var marker = Marker(number: 7, offsetMs: 200, point: target)
+        marker.web = result.web
+        let detail = Detail(marker, sections: [.components])
+        let text = detail.human(marker, sections: [.components])
+        #expect(detail.framework == .vue && detail.template?.display == "components/BaseButton.vue:7")
+        #expect(detail.usage == nil && !text.contains("PublishActions.vue"))
+        #expect(text.contains("BaseButton") && text.contains("Vue DevTools"))
+        #expect(Composer.card(marker).contains("Vue DevTools"))
+        let json = try #require(JSONSerialization.jsonObject(with: Coding.encoder.encode(detail)) as? [String: Any])
+        let components = try #require(json["components"] as? [[String: Any]])
+        #expect(components.last?["via"] as? String == "vueDevTools")
+        marker.web?.framework = .react
+        #expect(Detail(marker, sections: [.components]).components == nil)
+    }
+
     @Test func scopedStylesRemainEvidenceWithoutClaimingAnOwner() throws {
         let capture = try #require(JSONSerialization.jsonObject(with: observed("production")) as? [String: Any])
         let req = try request()
@@ -319,6 +345,8 @@ struct TransportTests {
             reply(status, version: 2), reply(status, id: UUID().key),
             reply(#""diagnostic":{"dom":false,"vue":"styles"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unknown"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"devtools"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"nearbyDevtools"}"#),
             reply(#""reason":"permissionDenied""#), reply(status + #","reason":"sensitive""#),
             reply(#""web":{}"#), valid + Data(repeating: 32, count: 513 - valid.count),
         ] {
@@ -340,6 +368,13 @@ struct TransportTests {
         try report.receiveDiagnostic(
             reply(#""diagnostic":{"dom":true,"vue":"nearbyStyles"}"#), request: diagnostic)
         #expect(report.vue == .nearbyStyles && report.guidance.detail.contains("ailleurs"))
+        try report.receiveDiagnostic(reply(#""diagnostic":{"dom":true,"vue":"devtools"}"#), request: diagnostic)
+        #expect(report.vue == .devtools && report.detected == [.vue])
+        #expect(report.guidance.title.contains("Vue DevTools") && report.guidance.detail.contains("au centre"))
+        try report.receiveDiagnostic(
+            reply(#""diagnostic":{"dom":true,"vue":"nearbyDevtools"}"#), request: diagnostic)
+        #expect(report.vue == .nearbyDevtools && report.detected == [.vue])
+        #expect(report.guidance.title.contains("Vue DevTools") && report.guidance.detail.contains("ailleurs"))
     }
 
     @Test func chromeChecks() {

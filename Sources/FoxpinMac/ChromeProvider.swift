@@ -44,7 +44,7 @@ package struct ChromeReport: Sendable {
     package var allowed: Bool?
     package var dom: Bool?
     package enum Detection: String, Decodable, Sendable {
-        case center, nearby, styles, nearbyStyles, runtime, template, unseen, loading
+        case center, nearby, devtools, nearbyDevtools, styles, nearbyStyles, runtime, template, unseen, loading
     }
     package var vue: Detection?
     package var react: Detection?
@@ -76,7 +76,8 @@ package struct ChromeReport: Sendable {
             else { throw Reason.invalidResponse }
             throw reason
         }
-        guard let status = reply.diagnostic, status.dom, status.react != .styles, status.react != .nearbyStyles
+        guard let status = reply.diagnostic, status.dom,
+            ![Detection.styles, .nearbyStyles, .devtools, .nearbyDevtools].contains(where: { $0 == status.react })
         else { throw Reason.invalidResponse }
         dom = true
         vue = status.vue

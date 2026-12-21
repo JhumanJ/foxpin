@@ -11214,6 +11214,71 @@
         }
       }
     },
+    "Contexte supplémentaire facultatif": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexte supplémentaire facultatif"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional additional context"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto adicional opcional"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionaler Zusatzkontext"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选的补充上下文"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加のコンテキスト（任意）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contexto extra opcional"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contesto aggiuntivo facoltativo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가 컨텍스트(선택 사항)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дополнительный контекст (необязательно)"
+          }
+        }
+      }
+    },
     "Continuer avec cette copie": {
       "extractionState": "manual",
       "localizations": {
@@ -14204,71 +14269,6 @@
         }
       }
     },
-    "Détails locaux facultatifs": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détails locaux facultatifs"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional local details"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalles locales opcionales"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optionale lokale Details"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可选的本地详情"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ローカルの詳細（任意）"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalhes locais opcionais"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dettagli locali facoltativi"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "선택적 로컬 세부 정보"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дополнительные локальные данные"
-          }
-        }
-      }
-    },
     "En attente du contenu": {
       "extractionState": "manual",
       "localizations": {
@@ -16605,6 +16605,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Доступные фильтры"
+          }
+        }
+      }
+    },
+    "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinable filters · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibility"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtros combinables · `--components` archivos fuente · `--dom` estructura · `--css` estilos · `--ax` accesibilidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kombinierbare Filter · `--components` Quelldateien · `--dom` Struktur · `--css` Stile · `--ax` Barrierefreiheit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可组合筛选项 · `--components` 源文件 · `--dom` 结构 · `--css` 样式 · `--ax` 辅助功能"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "併用できるフィルター · `--components` ソース · `--dom` 構造 · `--css` スタイル · `--ax` アクセシビリティ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtros combináveis · `--components` arquivos-fonte · `--dom` estrutura · `--css` estilos · `--ax` acessibilidade"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtri combinabili · `--components` sorgenti · `--dom` struttura · `--css` stili · `--ax` accessibilità"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "함께 사용할 수 있는 필터 · `--components` 소스 · `--dom` 구조 · `--css` 스타일 · `--ax` 손쉬운 사용"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Совместимые фильтры · `--components` исходники · `--dom` структура · `--css` стили · `--ax` универсальный доступ"
           }
         }
       }
@@ -38514,71 +38579,6 @@
         }
       }
     },
-    "chemin du PNG local des repères 📷": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "chemin du PNG local des repères 📷"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "local PNG path for 📷 markers"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ruta del PNG local de los marcadores 📷"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "lokaler PNG-Pfad für 📷"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "📷 标记的本地 PNG 路径"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "📷 のローカル PNG パス"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "caminho do PNG local de 📷"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "percorso PNG locale per 📷"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "📷 마커의 로컬 PNG 경로"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "путь к локальному PNG для 📷"
-          }
-        }
-      }
-    },
     "cible non confirmée": {
       "extractionState": "manual",
       "localizations": {
@@ -41825,71 +41825,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "таблица"
-          }
-        }
-      }
-    },
-    "temps exacts": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "temps exacts"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "exact times"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tiempos exactos"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "genaue Zeiten"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "精确时间"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正確な時刻"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tempos exatos"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tempi esatti"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정확한 시간"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "точное время"
           }
         }
       }

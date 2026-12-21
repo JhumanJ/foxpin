@@ -131,11 +131,11 @@ struct ChromeView: View {
                     }
                     ForEach(report.detected, id: \.self) { framework in
                         HStack {
-                            Text(localizedText("Contexte %@", framework.title))
+                            Text(localizedText("Contexte %@", report.sourceName(for: framework)))
                             Spacer()
                             switch report.evidence(for: framework) {
-                            case .center: Readiness(localizedText("Composants au centre"), true)
-                            case .nearby: Readiness(localizedText("Composants dans la fenêtre"), true)
+                            case .center, .devtools: Readiness(localizedText("Composants au centre"), true)
+                            case .nearby, .nearbyDevtools: Readiness(localizedText("Composants dans la fenêtre"), true)
                             case .styles: Readiness(localizedText("Fichiers liés aux styles"), true)
                             case .nearbyStyles: Readiness(localizedText("Fichiers repérés dans la fenêtre"), true)
                             case .runtime: Readiness(localizedText("Noms de composants indisponibles"), nil)

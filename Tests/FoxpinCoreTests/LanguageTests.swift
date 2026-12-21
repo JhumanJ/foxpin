@@ -46,6 +46,8 @@ struct LanguageTests {
 
     @Test func tenOutputLanguagesKeepObservedDataAndCommands() throws {
         var exports = Set<String>()
+        var titles = Set<Substring>()
+        var filters = Set<Substring>()
         for language in AppLanguage.allCases {
             _ = try #require(language.resources)
             var s = try Funds.sample().session
@@ -54,6 +56,14 @@ struct LanguageTests {
             s.warnings.append(.audioInterrupted)
             let export = AppLanguage.$output.withValue(.it) { Composer.render(s) }
             exports.insert(export)
+            let lines = export.split(separator: "\n")
+            titles.insert(try #require(lines.first { $0.hasPrefix("**Foxpin CLI · ") && $0.hasSuffix("**") }))
+            let filter = try #require(lines.first { $0.contains("`--components`") })
+            filters.insert(filter)
+            for flag in ["--dom", "--css", "--ax"] { #expect(filter.contains("`\(flag)`")) }
+            #expect(export.contains("\n`foxpin inspect \(s.id) {numeroRepere}`\n"))
+            #expect(
+                export.contains(language.localized("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).")))
             #expect(export.contains("## " + language.localized("Repères")))
             #expect(export.contains(language.localized("Prise interrompue. La fin de la dictée peut manquer.")))
             let detail = AppLanguage.$output.withValue(language) { localizedText("même cible que #%lld", 2) }
@@ -62,13 +72,15 @@ struct LanguageTests {
             #expect(detail.contains("#2") && export.contains(detail))
             for token in [
                 "Dans ce tableau [#1]", "BIC", "Identifiant", "text-neutral-900", "DataTable.vue",
-                "foxpin inspect \(s.id) {numeroRepere}", "--css", "--dom", "foxpin timeline", "foxpin screenshot",
+                "`foxpin timeline \(s.id)`", "`foxpin screenshot \(s.id) {numeroRepere}` · 📷 #2",
             ] {
                 #expect(export.contains(token))
             }
             #expect(!export.contains("00:") && !export.contains("%lld") && !export.contains("%@"))
         }
         #expect(exports.count == 10)
+        #expect(titles.count == 10)
+        #expect(filters.count == 10)
     }
 
     @Test func localizedPluralForms() {

@@ -98,11 +98,12 @@ enum Acceptance {
     #expect(actual == String(expected.dropLast()))
     #expect(actual.hasPrefix("Ce bouton-là [#1]"))
     #expect(!actual.contains("Mes commentaires") && !actual.contains("Utilise le skill"))
-    let sessionLines = actual.split(separator: "\n").filter { $0.contains(source.id) }
-    #expect(sessionLines.count == 3)
-    #expect(sessionLines[0].hasPrefix("`foxpin inspect \(source.id) {numeroRepere}`"))
-    #expect(sessionLines[1].hasPrefix("`foxpin timeline \(source.id)`"))
-    #expect(sessionLines[2].hasPrefix("`foxpin screenshot \(source.id) {numeroRepere}`"))
+    let sessionLines = actual.components(separatedBy: "\n").filter { $0.contains(source.id) }
+    #expect(
+        sessionLines == [
+            "`foxpin inspect \(source.id) {numeroRepere}`",
+            "`foxpin screenshot \(source.id) {numeroRepere}` · 📷 #2, #4",
+        ])
     var silent = source
     silent.finish([])
     #expect(Composer.render(silent).hasPrefix("## Repères\n- [#1]"))
@@ -113,4 +114,35 @@ enum Acceptance {
         "4 repères · \(cards.count) caractères, \(cards.utf8.count) octets. Total \(actual.count) caractères, \(actual.utf8.count) octets"
     )
     #expect(cards.count <= 4 * 300)
+}
+
+@Test(arguments: [false, true], [false, true])
+func localHelpUsesRecordedAssetsAndActions(captures: Bool, navigation: Bool) throws {
+    let home = try makeTemp()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let store = ArchiveStore(root: home)
+    var take = try Acceptance.snapshot()
+    if captures {
+        take.images[4]?.window = Acceptance.png(640, 480)
+    } else {
+        // The input markers still reference crops. Only saved images may be advertised.
+        take.images.removeAll()
+    }
+    if navigation { take.session.actions = [Navigation(.click, 2310)] }
+    let saved = try store.save(take)
+    let id = saved.session.id
+    let body = Composer.render(saved.session, localHelp: false)
+    #expect(body.hasPrefix("Ce bouton-là [#1]"))
+    #expect(!body.contains(id) && !body.contains("Foxpin CLI") && !body.contains("{numeroRepere}"))
+    #expect(body.contains("📷") == captures)
+    var footer = """
+        **Foxpin CLI · Contexte supplémentaire facultatif**
+        `foxpin inspect \(id) {numeroRepere}`
+        Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
+        Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).
+        """
+    if captures { footer += "\n`foxpin screenshot \(id) {numeroRepere}` · 📷 #2, #4 · `--full` pour #4" }
+    if navigation { footer += "\n`foxpin timeline \(id)` · Parcours utilisateur, clics et navigation pendant la prise" }
+    #expect(saved.prompt == body + "\n\n" + footer)
+    #expect(try store.reader(id).prompt().utf8.elementsEqual(saved.prompt.utf8))
 }

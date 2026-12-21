@@ -60,6 +60,8 @@
                 studio.report.vue = .nearby
                 try await render(host, to: folder.appendingPathComponent("chrome-mixed.png"))
                 studio.report.react = nil
+                studio.report.vue = .devtools
+                try await render(host, to: folder.appendingPathComponent("chrome-devtools.png"))
                 studio.report.vue = .styles
                 try await render(host, to: folder.appendingPathComponent("chrome-vue.png"))
                 studio.report.vue = .runtime

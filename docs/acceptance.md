@@ -18,6 +18,12 @@ Exécuter à la racine du projet. Les vérifications de base n’exigent ni clé
 
 Les scénarios de référence produisent [quatre gestes entre plusieurs applications](../Fixtures/expected.md) et [des repères voisins dans un tableau](../Fixtures/funds.expected.md). Leurs données sont synthétiques.
 
+### Contexte Vue et monde isolé
+
+`scripts/test-web.sh` compare le même bouton dans deux mondes JavaScript WebKit. En développement et en production, [la fixture Vue DevTools](../Fixtures/Web/CheckVueDevTools.js) utilise deux applications Vue 3 et simule les registres. Elle teste l’identité du nœud, la provenance, un registre vide ou incompatible, un autre composant, une racine périmée et les champs protégés. Dans le monde isolé, seul le style relié au bouton est attendu. Les scénarios complémentaires vérifient les positions Vue Tracer, les identifiants longs et les limites de confidentialité.
+
+Pour contrôler le transport réel, utilisez une page Vue de test autorisée dans Chrome. Lancez le diagnostic, puis pointez une cible connue. Comparez les résultats de `inspect --components --dom` avec la page. Un fichier de style seul ne doit produire ni composant identifié ni ligne d’appel, même si DevTools affiche ces informations dans son propre panneau.
+
 ## Parcours manuel à quatre gestes
 
 La page de développement réelle et la session de référence sont indépendantes. Le scénario de référence fixe le numéro de ligne 42 pour illustrer un dépôt fictif. La page fournie utilise deux appels aux lignes 9 et 10 de [PublishActions.vue](../Fixtures/Web/components/PublishActions.vue).

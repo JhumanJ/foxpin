@@ -55,6 +55,6 @@ Foxpin puts only text on the clipboard. Screenshots and the activity timeline st
 
 Use Parakeet for on-device dictation, or choose OpenAI to send audio and transcription settings using your own key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
 
-Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker, open its saved crop or check the timeline.
+Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker, open its saved crop or check the timeline. The [example export](Fixtures/funds.expected.md) lists saved crops next to 📷. Foxpin suggests `screenshot` only when a crop is available and `timeline` only when it recorded navigation.
 
 [MIT license](LICENSE) · [Credits](NOTICE.md) · [Release guide](docs/releases.md) · [Report a security issue](SECURITY.md)

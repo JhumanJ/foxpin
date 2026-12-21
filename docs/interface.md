@@ -99,6 +99,8 @@ Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du si
 
 <img src="screens/site-icons.png" width="650" alt="Autorisations de sites avec vignette locale, initiale et bouton Retirer">
 
+**Contexte Vue DevTools** indique qu’un composant a pu être relié à un élément testé via le registre Vue DevTools. Chrome peut isoler ce registre, même si l’extension est installée.
+
 **Fichiers Vue détectés** indique que les styles de la page ont pu être reliés à des fichiers Vue. Le lien précis avec la cible est déterminé à chaque geste. Un fichier de style seul ne donne pas la ligne d’appel du composant.
 
 <img src="screens/chrome-vue.png" width="820" alt="Élément du centre identifié, fichiers Vue retrouvés à partir des styles">

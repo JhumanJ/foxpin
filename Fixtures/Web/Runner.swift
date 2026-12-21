@@ -32,10 +32,12 @@ struct Runner {
             }
             if build == "dev" {
                 try await examples(web, output: dir.appendingPathComponent("build"))
-                try await checkIsolatedWorld(html: html, source: js)
                 try await checkFunds(dir: dir, source: js)
             }
             let major = build.hasPrefix("react18-") ? 18 : build.hasPrefix("react19-") ? 19 : 0
+            if major == 0 {
+                try await checkVueWorlds(dir: dir, build: build, html: html, source: js)
+            }
             let test = major == 0 ? check : reactCheck
             let program = "return await (\n\(test)\n)(\n\(js)\n,\(build.hasSuffix("dev")),\(major));"
             let result = try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: .page)
@@ -111,9 +113,8 @@ struct Runner {
         }
     }
 
-    /// Chrome's Apple Events expose DOM attributes in an isolated JS world.
-    /// Use a separate fixture with Vite's style attributes to exercise that boundary.
-    private static func checkIsolatedWorld(html: String, source: String) async throws {
+    /// Compare the same live Vue apps and target in the page and in an isolated JS world.
+    private static func checkVueWorlds(dir: URL, build: String, html: String, source: String) async throws {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1100, height: 800), configuration: config)
@@ -124,16 +125,29 @@ struct Runner {
             <script>addEventListener("DOMContentLoaded", () => document.getElementById("options").setAttribute("data-v-d1ef879d", ""));</script>
             """
         web.loadHTMLString(
-            html.replacingOccurrences(of: "</head>", with: fixture + "</head>"),
+            html.replacingOccurrences(of: "</head>", with: fixture + "</head>")
+                .replacingOccurrences(of: "<body>", with: "<body><div id='peer' hidden></div>"),
             baseURL: URL(string: "http://localhost:3000/demo")!)
-        let mounted = "!!document.getElementById('options')?.__vueParentComponent"
+        let mounted = "!!document.getElementById('options') && !!document.getElementById('peer')?.__vue_app__"
         for _ in 0..<120 {
             if !web.isLoading, (try? await web.evaluateJavaScript(mounted)) as? Bool == true { break }
             try await Task.sleep(for: .milliseconds(25))
         }
         guard try await web.evaluateJavaScript(mounted) as? Bool == true else { throw CocoaError(.fileReadCorruptFile) }
+        let check = try String(
+            contentsOf: dir.appendingPathComponent("Fixtures/Web/CheckVueDevTools.js"), encoding: .utf8)
+        let result = try await web.callAsyncJavaScript(
+            "return (\n\(check)\n)(\n\(source)\n,\(build == "dev"));", arguments: [:], in: nil, contentWorld: .page)
+        guard let text = result as? String,
+            let report = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+            let names = report["tests"] as? [String], report["error"] == nil
+        else {
+            print("Échec du test Vue DevTools", result ?? "")
+            exit(1)
+        }
+        print("\(build) Vue DevTools · \(names.count) · \(names.joined(separator: ", "))")
         let program = """
-            if (\(mounted)) return false;
+            if (\(mounted) || window.__VUE_DEVTOOLS_GLOBAL_HOOK__ || document.getElementById("options").__vueParentComponent) return false;
             const inspect=(\n\(source)\n);
             const request={origin:location.origin,path:location.pathname,nonce:"isolated",u:.5,v:.5};
             const observation=JSON.parse(inspect(request)).web;
@@ -147,7 +161,7 @@ struct Runner {
             try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: .defaultClient) as? Bool
                 == true
         else { throw CocoaError(.fileReadCorruptFile) }
-        print("Monde isolé · style Vue de la cible retrouvé sans accès aux instances · diagnostic sans contenu")
+        print("\(build) isolé · DevTools et instances invisibles, style Vue retrouvé, diagnostic sans contenu")
     }
 
     /// The CLI example contains only synthetic crops. Never capture the desktop.

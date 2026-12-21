@@ -9,8 +9,9 @@ Dans ce tableau [#1] je veux que l’identifiant [#2] ait la même couleur que l
   sources comme #1 · x=717 y=121 · 125×14 px · même typo que #2 · couleur différente rgb(115, 115, 115) · `font-mono text-neutral-500`
 - [#4] · Identifiant · même cible que #2
 
-## Détails locaux facultatifs
+**Foxpin CLI · Contexte supplémentaire facultatif**
+`foxpin inspect 22222222-2222-4222-8222-222222222222 {numeroRepere}`
+Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
 Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).
-`foxpin inspect 22222222-2222-4222-8222-222222222222 {numeroRepere}` · `--components` `--dom` `--css` `--ax`
+`foxpin screenshot 22222222-2222-4222-8222-222222222222 {numeroRepere}` · 📷 #2, #3 · `--full` pour #3
 `foxpin timeline 22222222-2222-4222-8222-222222222222` · Parcours utilisateur, clics et navigation pendant la prise
-`foxpin screenshot 22222222-2222-4222-8222-222222222222 {numeroRepere}` · chemin du PNG local des repères 📷 · `--full` pour #3

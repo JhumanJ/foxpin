@@ -55,6 +55,18 @@
     pass(!point("#plain").web?.framework,"Cycle ignoré");
     plain.__reactFiber$fake=Object.getOwnPropertyNames($("path")).filter(k=>k.startsWith("__reactFiber$")).map(k=>$("path")[k])[0];
     pass(!point("#plain").web?.framework,"Autre cible ignorée");
+    function nestedFiber(depth) {
+      const root={tag:3,stateNode:{}};
+      root.stateNode.current=root;
+      let branch=root;
+      for(let i=0;i<depth;i++) branch={tag:7,return:branch};
+      const component={tag:0,type:{displayName:"DeepAction"},return:branch};
+      return {tag:5,stateNode:plain,type:"button",return:component};
+    }
+    plain.__reactFiber$fake=nestedFiber(126);
+    pass(point("#plain").web?.components?.at(-1)?.name==="DeepAction","Bouton React à 128 niveaux");
+    plain.__reactFiber$fake=nestedFiber(192);
+    pass(!point("#plain").web?.framework,"Profondeur React bornée");
     delete plain.__reactFiber$fake;
     const diagnostic = () => point("#plain",{diagnostic:true});
     const runtime=diagnostic();

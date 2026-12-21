@@ -44,7 +44,7 @@ def verify(key, language, unit, source):
     text = unit["stringUnit"]["value"]
     check(unit["stringUnit"]["state"] == "translated" and text.strip(), key, language, "translation")
     check(parameters(text) == parameters(source), key, language, "arguments", parameters(text), parameters(source))
-    for token in ("{numeroRepere}", "--full", "--local", "--json"):
+    for token in ("{numeroRepere}", "--full", "--local", "--json", "--components", "--dom", "--css", "--ax"):
         check(text.count(token) == source.count(token), key, language, token)
 
 

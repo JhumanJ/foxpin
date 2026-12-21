@@ -43,12 +43,14 @@ package enum Sanitizer {
             context(&d)
             d.ancestors = list(d.ancestors, 3)
             d.scope = list(d.scope, 5)
-            d.selector = Privacy.clean(d.selector, limit: 240)
-            if let selector = d.selector,
-                selector.range(of: #"(?i)\[\s*(value|href|src|style|on\w+)|[;\{\}$]"#, options: .regularExpression)
-                    != nil
-            {
-                d.selector = nil
+            if !hasDescriptiveSelector(d) {
+                d.selector = Privacy.clean(d.selector, limit: 240)
+                if let selector = d.selector,
+                    selector.range(of: #"(?i)\[\s*(value|href|src|style|on\w+)|[;\{\}$]"#, options: .regularExpression)
+                        != nil
+                {
+                    d.selector = nil
+                }
             }
             if d.selector == nil { d.unique = false }
             if var cell = d.tableCell, (1...1_000_000).contains(cell.row), (1...96).contains(cell.column) {
@@ -84,7 +86,8 @@ package enum Sanitizer {
             let react = input.framework == .react
             guard (item.via == "react-fiber" || item.via == "react-sentry") == react else { return nil }
             let definition =
-                react || item.definition?.via.hasPrefix("react-") == true ? nil : Privacy.source(item.definition)
+                react || item.definition?.via.hasPrefix("react-") == true || item.definition?.via == "vue-tracer"
+                ? nil : Privacy.source(item.definition)
             return Component(
                 name: name, definition: definition,
                 ownerCandidate: item.via == "react-sentry" ? nil : item.ownerCandidate,
@@ -122,7 +125,9 @@ package enum Sanitizer {
         }
         if w.framework != .react, let usage = w.usage {
             let owners = w.components?.filter { $0.ownerCandidate == true }.compactMap { $0.definition?.file } ?? []
-            if !["verified-inspector-location", "vnode-inspector"].contains(usage.via) || usage.line == nil
+            if !["verified-inspector-location", "vnode-inspector", "vue-tracer"].contains(usage.via)
+                || usage.line == nil
+                || (usage.via == "vue-tracer" && w.components?.last?.definition == nil)
                 || !owners.contains(usage.file) || usage.file == w.components?.last?.definition?.file
             {
                 w.usage = nil
@@ -175,7 +180,7 @@ package enum Sanitizer {
         m.web = m.web.flatMap(web)
         if m.warnings.contains(.crossOrigin) {
             m.web?.dom?.context = nil
-            m.web?.dom?.identifiers = nil
+            m.web?.dom?.removeCrossOriginIdentifiers()
             m.web?.dom?.evidence = nil
             m.web?.dom?.nodePath = nil
             m.web?.dom?.tableCell?.rowLabel = nil

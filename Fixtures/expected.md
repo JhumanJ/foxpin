@@ -8,8 +8,8 @@ Ce bouton-là [#1] je veux le descendre ici. [#2] Et pour le style, inspire-toi 
   x=490 y=700 · 124×40 px · rayon 10px · graisse 600
 - [#4] 📷 · Finder · AXButton « Partager »
 
-## Détails locaux facultatifs
+**Foxpin CLI · Contexte supplémentaire facultatif**
+`foxpin inspect 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}`
+Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
 Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).
-`foxpin inspect 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · `--components` `--dom` `--css` `--ax`
-`foxpin timeline 70c45c31-3ecd-49e1-9af0-b44e139783f8` · temps exacts
-`foxpin screenshot 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · chemin du PNG local des repères 📷
+`foxpin screenshot 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · 📷 #2, #4

@@ -7,9 +7,12 @@ await mkdir("dist",{recursive:true});
 for (const dev of [true,false]) {
   const bundle = await build({
     stdin:{contents:`
-      import { createApp } from "vue";
+      import { createApp, h } from "vue";
       import FormEditor from "./pages/FormEditor.vue";
       createApp(FormEditor).mount("#app");
+      if (document.getElementById("peer")) {
+        createApp({name:"PeerActions", render:()=>h("button","Options")}).mount("#peer");
+      }
       const root=document.querySelector("#shadow").attachShadow({mode:"open"});
       root.innerHTML='<button data-testid="inside">Ombre</button>';
       window.finished=true;`,resolveDir:process.cwd()},

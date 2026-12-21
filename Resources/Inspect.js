@@ -104,10 +104,22 @@
   const tag = el => el.localName.toLowerCase();
   const role = el => safe(el.getAttribute("role"),40) || ({button:"button",a:"link",img:"img",summary:"button"})[tag(el)] || tag(el);
   const stable = s => caption(s,80) && /^[a-zA-Z_][\w.:-]{0,79}$/.test(s) && !/(?:\d{5}|[0-9a-f]{9}|^(?:radix-|headlessui-|reka-|v-\d|:r\d))/i.test(s);
+  // Keep the generic secret filter intact. The only exception is a complete,
+  // word-based action ID on its own test attribute, never a caption or prefix.
+  // Keep in sync with ContextEvidence.swift.
+  function longTestID(value) {
+    if (typeof value !== "string" || value.length<35 || value.length>80 ||
+        !/^[a-z]{2,14}(?:-[a-z]{2,14}){3,8}$/.test(value) ||
+        /token|secret|password|bearer|session|credential|cookie|authorization|apikey|private|accesskey|authkey|[a-f]{9}/.test(value) ||
+        /(?:^|-)(?:api|key|auth|sk|ghp|otp|jwt|radix|headlessui|reka)(?:-|$)/.test(value)) return false;
+    return /-(?:button|link|tab|toggle|menu|dialog|panel|list|item|input|label|filter|table|cell|header|footer|form|card|toolbar|section|page)$/.test(value) &&
+      /(?:^|-)(?:add|create|edit|open|close|update|delete|remove|submit|cancel|save|select|toggle|view|show|hide|export|import|search|filter|sort|previous|next|back|new|manage|switch|confirm|copy|download|upload)-/.test(value);
+  }
   function selectors(el,allowLabel=true) {
     const items = [];
     for (const name of ["data-testid","data-test","data-cy","data-qa"]) {
       const s = el.getAttribute(name);
+      if (name==="data-testid" && s?.length>=35) continue;
       if (stable(s)) items.push('['+name+'="'+CSS.escape(s)+'"]');
     }
     if (stable(el.id)) items.push("#"+CSS.escape(el.id));
@@ -125,10 +137,16 @@
         return found.length === 1 && found[0] === el;
       } catch { return false; }
     }
+    const testID = el.getAttribute("data-testid");
+    if (allowLabel && longTestID(testID)) {
+      const selector = '[data-testid="'+testID+'"]';
+      if (unique(selector)) return {selector,unique:true};
+    }
     for (const option of options) if (unique(option)) return {selector:option,unique:true};
     let parent = el.parentElement;
-    for (let depth=0; parent && depth<4; depth++,parent=parent.parentElement) {
-      for (const base of selectors(parent,allowLabel).slice(0,2)) {
+    for (let depth=0; allowLabel && parent && depth<4; depth++,parent=parent.parentElement) {
+      for (const base of selectors(parent).slice(0,2)) {
+        if (sensitiveName(base)) continue;
         for (const option of options.slice(0,3)) {
           const s = base+' '+option;
           if (unique(s)) return {selector:s,unique:true};
@@ -142,6 +160,7 @@
     if (!object || (typeof object !== "object" && typeof object !== "function")) return;
     try { return Object.getOwnPropertyDescriptor(object,key)?.value; } catch { return; }
   }
+  const sensitiveName = name=>/token|secret|password|bearer|session|credential|cookie|authorization|private|(?:api|access|auth)[._-]?key/i.test(name);
   function source(value, via) {
     if (typeof value !== "string" || value.length > 1024 || value.includes("..")) return;
     const clean = value.replace(/\\/g,"/").split(/[?#]/)[0];
@@ -149,14 +168,20 @@
     if (jsx && /(?:^|\/)(?:node_modules|\.next|dist|build)\//.test(clean)) return;
     const m = jsx ? clean.match(/^(.*\.[jt]sx?)$/) : clean.match(/^(.*\.vue)(?::(\d+)(?::(\d+))?)?$/i);
     if (!m) return;
-    const pieces = m[1].split("/");
+    const pieces = m[1].replace(/^(?:[A-Za-z][A-Za-z0-9+.-]*:)?\/\/[^/]*/,"").split("/").filter(Boolean);
     let at = pieces.findLastIndex(p=>["pages","components","layouts","views","features","modules","widgets"].includes(p));
     if (at < 0) at = pieces.findLastIndex(p=>["app","src","ui","packages"].includes(p));
     if (at < 0) return;
-    // Keep an immediately enclosing source root. Nuxt can contain both app/components
-    // and components. Never retain the workstation, user's name or checkout prefix.
-    if (["app","src"].includes(pieces[at-1]) && !["Users","home"].includes(pieces[at-2])) at--;
-    else if (pieces[at-2]==="resources" && pieces[at-1]==="js") at-=2;
+    // Keep a meaningful module prefix without including the machine or project root.
+    const privateFolder = name=>/^(users|home|private|var|volumes)$/i.test(name||"");
+    const feature=pieces[at-1];
+    if (at>=2 && pieces[at]==="components" && ["domains","features","modules"].includes(pieces[at-2]) &&
+        /^[A-Za-z][A-Za-z0-9_-]{0,33}$/.test(feature) && !privateFolder(feature) && !privateFolder(pieces[at-3]) &&
+        caption(feature)===feature && !sensitiveName(feature) && !/^node_modules$|[0-9a-f]{9}|[a-z0-9]{20}/i.test(feature) &&
+        (feature.length<16 || !/\d/.test(feature))) at-=2;
+    if (["app","src"].includes(pieces[at-1]) && !privateFolder(pieces[at-2])) at--;
+    else if (pieces[at-2]==="resources" && pieces[at-1]==="js" && !privateFolder(pieces[at-3])) at-=2;
+    if (privateFolder(pieces[at-1])) return;
     const file = safe(pieces.slice(at).join("/"),230);
     if (!file) return;
     const s = {file,via};
@@ -230,7 +255,7 @@
       if (app && own(app,"_container")===node && /^3\./.test(safe(own(app,"version"),36)||"")) return node;
     }
   }
-  function renderedOwner(mount, target) {
+  function renderedOwner(root, target) {
     const seen=new Set(), ElementType=target.ownerDocument.defaultView.Element;
     let budget=640;
     function descend(node, owner, depth) {
@@ -242,7 +267,8 @@
       if (el instanceof ElementType && el!==target && !ElementType.prototype.contains.call(el,target)) return;
       const instance=own(node,"component");
       if (instance) {
-        if (own(instance,"isUnmounted")===true || own(instance,"vnode")!==node) return;
+        if (own(instance,"isUnmounted")===true || own(instance,"isDeactivated")===true ||
+            own(instance,"vnode")!==node) return;
         return descend(own(instance,"subTree"),instance,depth+1);
       }
       const branch=own(own(node,"suspense"),"activeBranch");
@@ -259,21 +285,71 @@
         if (match) return match;
       }
     }
-    return descend(own(mount,"_vnode"),undefined,0);
+    return descend(root,undefined,0);
+  }
+  // DevTools is a source of Vue 3 roots, never a selector. Resolve only
+  // registries exposed as data in this world. No calls into the hook, event
+  // buffers, instance maps, component state or execution in the page world.
+  const toolRoots=new Map();
+  function registeredRoots(doc) {
+    if (toolRoots.has(doc)) return toolRoots.get(doc);
+    const roots=new Map();
+    toolRoots.set(doc,roots);
+    const view=doc.defaultView, hook=own(view,"__VUE_DEVTOOLS_GLOBAL_HOOK__");
+    for (const list of [own(view,"__VUE_DEVTOOLS_KIT_APP_RECORDS__"),own(hook,"appRecords"),own(hook,"apps")]) {
+      const count=own(list,"length");
+      if (!Array.isArray(list) || !Number.isSafeInteger(count) || count>32) continue;
+      for (let i=0;i<count;i++) {
+        const record=own(list,String(i)), app=own(record,"app") || record;
+        if (!/^3\./.test(safe(own(app,"version"),36)||"")) continue;
+        const mount=own(app,"_container");
+        if (!(mount instanceof view.Element)) continue;
+        const tree=own(mount,"_vnode"), current=own(app,"_instance");
+        const root=own(record,"rootInstance") || current || own(tree,"component");
+        const vnode=own(root,"vnode");
+        if (!vnode || (current && current!==root) || (tree && tree!==vnode) || own(vnode,"component")!==root ||
+            own(root,"root")!==root || own(root,"isMounted")!==true ||
+            own(own(root,"appContext"),"app")!==app) continue;
+        // A stale record and a live app must not compete for one container.
+        roots.set(mount,!roots.has(mount) || roots.get(mount)===vnode ? vnode : null);
+      }
+    }
+    return roots;
+  }
+  function devToolsOwner(el) {
+    const roots=registeredRoots(el.ownerDocument);
+    if (!roots.size) return;
+    for (let node=el,i=0; node && i<64; node=node.parentElement,i++) {
+      if (!roots.has(node)) continue;
+      const tree=roots.get(node);
+      if (!tree) return;
+      const root=own(tree,"component"), app=own(own(root,"appContext"),"app");
+      if (own(node,"__vue_app__") && own(node,"__vue_app__")!==app) return;
+      const instance=renderedOwner(tree,el);
+      if (own(instance,"root")===root && own(own(instance,"appContext"),"app")===app) return instance;
+      return;
+    }
   }
   function ownerOf(el) {
     const direct=instanceOf(el);
     if (direct) return {instance:direct, via:"vueNode"};
     const mount=mountOf(el);
-    if (mount) return {instance:renderedOwner(mount,el), via:"vnode.el", mount:true};
+    const rendered=mount && renderedOwner(own(mount,"_vnode"),el);
+    if (rendered) return {instance:rendered, via:"vnode.el"};
+    try {
+      const registered=devToolsOwner(el);
+      // Do not silently promote the parent of an unnamed or filtered owner.
+      if (registered && componentOf(registered)) return {instance:registered,via:"vueDevTools"};
+    } catch { /* Incompatible or revoked registry. Preserve DOM metadata. */ }
     return {};
   }
-  function componentOf(inst) {
+  function componentOf(inst,via="vueNode") {
     const type = own(inst,"type"), definition = source(own(type,"__file"),"type.__file");
     const explicit = safe(own(type,"name"),80) || safe(own(type,"__name"),80);
     const name = explicit || definition?.file.split("/").pop()?.slice(0,-4);
     if (!name || !/^[\w.-]+$/.test(name) || wrapper.test(name)) return;
-    return {name,definition,via:explicit ? "vueNode" : "file-name"};
+    if (!explicit) via=via==="vueDevTools" ? "vueDevTools.file-name" : "file-name";
+    return {name,definition,via};
   }
   // Vue's renderSlot emits a fragment keyed "_name". Require a rendered
   // child from the caller containing the leaf as well as that fragment.
@@ -317,6 +393,25 @@
     }
     return descend(own(instance,"subTree"),0);
   }
+  // vite-plugin-vue-tracer records [source, line, column] keyed by VNode
+  // props. Never touch the values of those props or call the site's methods.
+  function tracedPosition(el, vnode) {
+    try {
+      if (!vnode || own(vnode,"el")!==el || own(vnode,"__v_isVNode")!==true) return;
+      const tracer=own(el.ownerDocument.defaultView,"__vue_tracer__");
+      const store=own(tracer,"vnodeToPos"), key=own(vnode,"props");
+      if (!store || !key || own(tracer,"hasData")!==true) return;
+      const pos=WeakMap.prototype.get.call(store,key);
+      if (!Array.isArray(pos) || own(pos,"length")!==3) return;
+      const file=own(pos,"0"), line=own(pos,"1"), column=own(pos,"2");
+      if (typeof file!=="string" || !file.endsWith(".vue") || /[?#]/.test(file) ||
+          /(?:^|[\\/])node_modules[\\/]/i.test(file) ||
+          !Number.isInteger(line) || line<1 || line>2000000 ||
+          !Number.isInteger(column) || column<0 || column>2000000) return;
+      const position=source(file,"vue-tracer");
+      if (position) return {...position,line,column:column || undefined};
+    } catch { /* Optional metadata only. */ }
+  }
   function vue(leaf, target) {
     // A slotted icon may have a different render owner than its enclosing button.
     // Use the button's own vnode to locate the call site. Record the icon separately.
@@ -327,24 +422,25 @@
     // Separate enclosing annotations and scoped styles remain available.
     const initial=targetInstance;
     let owner;
-    const template = source(target.getAttribute("data-v-inspector"),"data-v-inspector");
+    const template = source(target.getAttribute("data-v-inspector"),"data-v-inspector")
+      || tracedPosition(target,own(target,"__vnode"));
     const seen = new Set(), chain = [];
     let usage;
     for (let inst=initial; inst && seen.size<24 && !seen.has(inst); inst=own(inst,"parent")) {
       seen.add(inst);
-      const component = componentOf(inst);
+      const component = componentOf(inst,inst===targetInstance ? candidate.via : undefined);
       const vnode = own(inst,"vnode"), ctx = own(vnode,"ctx");
       if (inst === initial) {
         owner = ctx || own(inst,"parent");
         // An inspector location on the rendered element alone is only a template hint.
-        const passed = source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector");
+        const passed = source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector")
+          || tracedPosition(target,vnode);
         const from = componentOf(ctx)?.definition;
         const def = component?.definition;
         if (targetInstance && passed?.line && from?.file === passed.file && ctx !== inst &&
             def?.file && def.file !== passed.file) usage = passed;
       }
       if (!component) continue;
-      if (inst===targetInstance && component.via==="vueNode") component.via=candidate.via;
       if (component.via !== "file-name" && inst!==initial)
         component.via = inst===own(own(initial,"vnode"),"ctx") ? "vnode.ctx" : "parent";
       chain.push({...component,ownerCandidate:inst===owner && inst!==initial});
@@ -354,8 +450,7 @@
       if (component) chain.splice(1,0,{...component,ownerCandidate:true,via:"vnode.ctx"});
     }
     const leafComponent = leaf!==target && leafInstance && !seen.has(leafInstance) && leafInstance!==owner
-      ? componentOf(leafInstance) : undefined;
-    if (leafComponent && leafComponent.via==="vueNode") leafComponent.via=glyph.via;
+      ? componentOf(leafInstance,glyph.via) : undefined;
     const limit = leafComponent ? 7 : 8;
     const kept = chain.length<=limit ? chain : [...chain.slice(0,limit-2),
       ...chain.slice(limit-2).filter(c=>/(^|\/)(pages|layouts)\//.test(c.definition?.file||"")).slice(-2)];
@@ -378,7 +473,7 @@
       if (!host || own(host,"stateNode") !== el || ![5,26,27].includes(own(host,"tag")) ||
           own(host,"type") !== el.localName) continue;
       const seen = new Set(), path = [];
-      for (let f=host; f && path.length<80 && !seen.has(f); f=own(f,"return")) {
+      for (let f=host; f && path.length<192 && !seen.has(f); f=own(f,"return")) {
         seen.add(f);
         if (own(f,"tag") === 3) {
           if (own(own(f,"stateNode"),"current") === f) return path;
@@ -611,7 +706,9 @@
     const out={};
     for (const key of ["data-testid","id","data-test","data-cy","data-qa"]) {
       const value=el.getAttribute(key);
-      if (stable(value)) out[key]=value;
+      if (key==="data-testid" && value?.length>=35) {
+        if (allowLabel && longTestID(value)) out[key]=value;
+      } else if (stable(value)) out[key]=value;
     }
     const aria=allowLabel && caption(el.getAttribute("aria-label"),65);
     if (aria) out["aria-label"]=aria;
@@ -622,6 +719,17 @@
         out[key]=value;
     }
     return Object.keys(out).length ? out : undefined;
+  }
+  // In Chrome's isolated world framework objects may be hidden. A few literal
+  // parent IDs allow the agent to check the code in its existing workspace.
+  function testAncestors(target) {
+    const ids=[];
+    for (let p=target.parentElement,i=0; p && i<16 && ids.length<4; p=p.parentElement,i++) {
+      if (p.matches("html,body,"+protectedSelector)) break;
+      const id=p.getAttribute("data-testid");
+      if (id && id.length<=34 && stable(id) && !sensitiveName(id) && !ids.includes(id)) ids.push(id);
+    }
+    return ids.length ? ids.reverse() : undefined;
   }
   function contextFor(el,label,allowLabel) {
     const result=[], used=new Set([label]), kinds=new Set();
@@ -762,7 +870,7 @@
     if (center.reason) return reply({reason:center.reason});
     if (center.isolated) return reply({reason:"crossOrigin"});
     const visited = new Set(), found = {vue:"unseen"};
-    const named = state=>state==="center" || state==="nearby";
+    const named = state=>["center","nearby","devtools","nearbyDevtools"].includes(state);
     function probe(sample,position) {
       const {leaf,target}=sample;
       if (!target || sample.isolated || sample.sensitive || visited.has(leaf)) return;
@@ -771,7 +879,11 @@
         const info=componentsFor(leaf,target);
         const kind=info.framework;
         if (kind && !named(found[kind]) && !["template","styles"].includes(found[kind])) {
-          if (info.components?.length || info.leafComponent) found[kind]=position;
+          if (info.components?.length || info.leafComponent) {
+            const selected=info.components?.at(-1) || info.leafComponent;
+            found[kind]=["vueDevTools","vueDevTools.file-name"].includes(selected.via)
+              ? (position==="center" ? "devtools" : "nearbyDevtools") : position;
+          }
           else if (info.template || info.ancestorAnnotation) found[kind]="template";
           else if (!found[kind] || found[kind]==="unseen") found[kind]="runtime";
         }
@@ -860,6 +972,7 @@
       Object.assign(dom,locate(target,allowLabel));
       if (allowLabel) Object.assign(dom,labelOf(target));
       dom.identifiers=identifiers(target,allowLabel);
+      if (allowLabel) dom.ancestorTestIDs=testAncestors(target);
       dom.context=contextFor(target,dom.label,allowLabel);
       dom.evidence=textEvidence(target);
       if (target.hasAttribute("disabled") || target.getAttribute("aria-disabled")==="true") dom.disabled=true;

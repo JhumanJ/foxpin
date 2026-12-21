@@ -122,25 +122,32 @@ package enum Composer {
             lines.append(localizedText("Prise interrompue. La fin de la dictée peut manquer."))
         }
         if localHelp && s.hasContent && (!s.markers.isEmpty || !s.actions.isEmpty) {
-            section(localizedText("Détails locaux facultatifs"))
+            if !lines.isEmpty { lines.append("") }
+            lines.append("**Foxpin CLI · " + localizedText("Contexte supplémentaire facultatif") + "**")
             if !s.markers.isEmpty {
+                lines.append("`foxpin inspect \(s.id) {numeroRepere}`")
+                lines.append(
+                    localizedText(
+                        "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
+                    ))
                 lines.append(localizedText("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2)."))
-                lines.append("`foxpin inspect \(s.id) {numeroRepere}` · `--components` `--dom` `--css` `--ax`")
             }
-            let purpose =
-                s.actions.isEmpty
-                ? localizedText("temps exacts")
-                : localizedText("Parcours utilisateur, clics et navigation pendant la prise")
-            lines.append("`foxpin timeline \(s.id)` · " + purpose)
             let captured = s.markers.filter(\.hasCrop)
             if !captured.isEmpty {
+                func numbers(_ markers: [Marker]) -> String {
+                    markers.map { "#\($0.number)" }.joined(separator: ", ")
+                }
                 let windows = captured.filter { $0.assets.window == Assets.path($0.number, full: true) }
-                var hint = localizedText("chemin du PNG local des repères 📷")
+                var hint = "📷 " + numbers(captured)
                 if !windows.isEmpty {
-                    let numbers = windows.prefix(6).map { "#\($0.number)" }.joined(separator: ", ")
-                    hint += " · " + localizedText("`--full` pour %@", numbers + (windows.count > 6 ? "…" : ""))
+                    hint += " · " + localizedText("`--full` pour %@", numbers(windows))
                 }
                 lines.append("`foxpin screenshot \(s.id) {numeroRepere}` · " + hint)
+            }
+            if !s.actions.isEmpty {
+                lines.append(
+                    "`foxpin timeline \(s.id)` · "
+                        + localizedText("Parcours utilisateur, clics et navigation pendant la prise"))
             }
         }
         return lines.joined(separator: "\n")
