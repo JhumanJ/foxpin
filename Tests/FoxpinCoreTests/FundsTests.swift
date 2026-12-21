@@ -29,8 +29,10 @@ enum Funds {
             let request = try WebRequest(
                 url: url, policy: policy, surface: surface, point: point, region: nil, since: Date(),
                 nonce: UUID(uuidString: "77777777-7777-4777-8777-777777777777")!)
+            // This WebKit fixture runs at 100% zoom on both standard and Retina displays.
+            let displayScale = try #require(rawWeb.viewport.devicePixelRatio)
             var result = try WebResult.decode(
-                data, request: request, surface: surface, point: point, ax: nil, region: nil, displayScale: 2)
+                data, request: request, surface: surface, point: point, ax: nil, region: nil, displayScale: displayScale)
             result.web.pageGroup = policy.pages.tag(tab, pid: 5, documentStarted: result.documentStarted)
             var marker = Marker(number: i + 1, offsetMs: offset, point: point)
             marker.web = result.web
