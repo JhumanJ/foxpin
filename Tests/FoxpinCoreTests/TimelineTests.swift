@@ -181,13 +181,16 @@ struct GestureTests {
         blocked.ax = AXTarget("AXButton", label: "Publier")
         #expect(t.publish(a, blocked, finished: false))
         let last = t.marker(for: b)!
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(25))
-            _ = t.publish(b, last, finished: true)
+        // This test and seal run on MainActor. The queued delivery can only
+        // run once seal has suspended with its continuation installed.
+        let delivery = Task { @MainActor in
+            #expect(t.phase == .finalizing)
+            #expect(t.publish(b, last, finished: true))
         }
         let start = ContinuousClock.now
         let result = await t.seal(durationMs: 320, budgetMs: 120)
         let end = ContinuousClock.now
+        await delivery.value
         let sealed = try #require(result)
         #expect(start.duration(to: end) < .milliseconds(500))
         #expect(sealed.session.markers.map(\.number) == [1, 2])
