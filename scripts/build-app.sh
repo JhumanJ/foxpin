@@ -46,7 +46,17 @@ if [[ -z "${FOXPIN_SIGN_IDENTITY:-}" && "$mode" == release ]]; then
     identity="Foxpin Local Signing"
   fi
 fi
-sign=(--force --options runtime --timestamp=none --sign "$identity")
+timestamp=--timestamp=none
+if [[ "${FOXPIN_DISTRIBUTION:-0}" == 1 ]]; then
+  # Never fall back to a local development identity for a public release.
+  if [[ "$mode" != release || ! "${FOXPIN_SIGN_IDENTITY:-}" =~ ^[0-9A-Fa-f]{40}$ ]] ||
+     ! security find-identity -v -p codesigning | grep -Fi "$identity" | grep -Fq '"Developer ID Application:'; then
+    echo "Distribution requires an explicit Developer ID Application certificate fingerprint." >&2
+    exit 1
+  fi
+  timestamp=--timestamp
+fi
+sign=(--force --options runtime "$timestamp" --sign "$identity")
 codesign "${sign[@]}" "$c/Helpers/foxpin"
 codesign "${sign[@]}" --entitlements Resources/Foxpin.entitlements "$app"
 codesign --verify --deep --strict --verbose=2 "$app"

@@ -1,0 +1,9 @@
+*
+!assets/
+!locales/
+!build.mjs
+!page.mjs
+!context.mjs
+!icons.mjs
+!nginx.conf
+!enable-download.sh

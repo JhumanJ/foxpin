@@ -44,16 +44,24 @@ The suite checks all languages against the native catalogue, the five context pa
 
 ## Public build
 
-Supply both HTTPS environment variables using the real public site address and the public release disk image URL. The example uses reserved test domains.
+Before the first release, run `FOXPIN_SITE_URL=https://getfoxpin.com node build.mjs`. Public builds link to the GitHub build instructions when no download URL is configured. They ignore `FOXPIN_DMG` and remove any previous local `dist/Foxpin.dmg`.
+
+Once the latest public GitHub release includes an asset named `Foxpin.dmg`, enable one-click downloads. Keep that exact filename on each new release so the same link stays current.
 
 ```sh
-FOXPIN_SITE_URL=https://foxpin.example \
-FOXPIN_DOWNLOAD_URL=https://downloads.example/Foxpin.dmg \
+FOXPIN_SITE_URL=https://getfoxpin.com \
+FOXPIN_DOWNLOAD_URL=https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg \
 node build.mjs
 ```
 
-This removes the local DMG from the generated site, uses the supplied release link and adds canonical URLs. The build does not distribute, sign or notarize a Mac application. Host the contents of `dist/` on a static host serving `index.html` in each directory with the usual trailing-slash redirect. No rewrite to the English page is required.
+Both public builds include canonical URLs. The build does not distribute, sign or notarize a Mac application. Host the contents of `dist/` on a static host serving `index.html` in each directory with the usual trailing-slash redirect. No rewrite to the English page is required.
 
 ## Assets
 
 The icon comes from Foxpin's approved app artwork. The alpine background and headphone product image were generated specifically for the demo. Local copies of DM Sans and Instrument Serif are distributed under their respective SIL Open Font Licenses in `assets/`.
+
+## Hosting
+
+Deploy the Dockerfile with `website/` as its build context and port 80 behind the HTTPS proxy. Serve `getfoxpin.com` and redirect `www` to the apex. Nginx serves the ten static routes and returns 404 for unknown paths.
+
+The image contains two static variants built from the same commit, with and without download links. On startup the container checks the public release URL using HEAD, following HTTPS redirects. Until a DMG is available, visitors see the build instructions. The container retries every 30 minutes until the first success, then switches the site atomically and stops checking. Later releases use the same URL immediately. There is no client-side API call or release token. See [the release guide](../docs/releases.md).

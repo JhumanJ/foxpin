@@ -39,8 +39,23 @@ async function testHostedRoutes(browser) {
     const base = process.env.FOXPIN_SITE_URL ? prefix : host.href
     for (const langId of languages) assert.ok(alternates.includes(base + (langId === 'en' ? '' : langId + '/')))
     if (process.env.FOXPIN_SITE_URL) {
+      assert.equal(await page.locator('meta[name=robots][content=noindex]').count(), 0)
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), base + path)
     }
+  }
+  if (process.env.FOXPIN_DOWNLOAD_URL) {
+    // Simulate the cross-origin attachment without contacting GitHub.
+    await page.route(new URL(process.env.FOXPIN_DOWNLOAD_URL).href, route => route.fulfill({
+      headers: { 'Content-Disposition': 'attachment; filename="Foxpin.dmg"' },
+      contentType: 'application/octet-stream', body: 'release fixture'
+    }))
+    const before = page.url()
+    const saved = page.waitForEvent('download', { timeout: 5000 })
+    await page.click('.intro .download')
+    const dmg = await saved
+    assert.equal(dmg.suggestedFilename(), 'Foxpin.dmg')
+    assert.equal(readFileSync(await dmg.path(), 'utf8'), 'release fixture')
+    assert.equal(page.url(), before)
   }
   await page.click('.pin-switch [data-pin="3"]')
   await page.click('#prompt-button')
@@ -313,7 +328,12 @@ try {
       await page.keyboard.press('Escape')
       assert.equal(await page.isVisible('#prompt'), false)
     }
-    if (!process.env.FOXPIN_DOWNLOAD_URL && !existsSync(dmgPath)) {
+    if (process.env.FOXPIN_DOWNLOAD_URL) {
+      const links = await page.locator('a.download').evaluateAll(items => items.map(item => item.href))
+      assert.deepEqual(links, Array(3).fill(new URL(process.env.FOXPIN_DOWNLOAD_URL).href))
+      assert.equal(await page.locator('#install, [data-install]').count(), 0)
+      assert.ok(!existsSync(new URL('Foxpin.dmg', dist)))
+    } else if (process.env.FOXPIN_SITE_URL || !existsSync(dmgPath)) {
       assert.equal(await page.locator('a[href="https://github.com/JhumanJ/foxpin#build-from-source"]').count(), 3)
       assert.equal(await page.locator('#install, [data-install], a[download]').count(), 0)
       assert.ok(!existsSync(new URL('Foxpin.dmg', dist)))
@@ -321,18 +341,13 @@ try {
       await page.click('.intro .download')
       if (id === 'en') await checkA11y('install')
       const link = await page.locator('#install a').evaluate(el => el.href)
-      if (process.env.FOXPIN_DOWNLOAD_URL) {
-        assert.equal(link, new URL(process.env.FOXPIN_DOWNLOAD_URL).href)
-        assert.ok(!existsSync(new URL('Foxpin.dmg', dist)))
-      } else {
-        assert.equal(link, new URL('Foxpin.dmg', dist).href)
-        if (id === 'en') {
-          const saved = page.waitForEvent('download')
-          await page.click('#install a')
-          const dmg = await saved
-          assert.equal(dmg.suggestedFilename(), 'Foxpin.dmg')
-          assert.ok(readFileSync(await dmg.path()).equals(readFileSync(dmgPath)))
-        }
+      assert.equal(link, new URL('Foxpin.dmg', dist).href)
+      if (id === 'en') {
+        const saved = page.waitForEvent('download')
+        await page.click('#install a')
+        const dmg = await saved
+        assert.equal(dmg.suggestedFilename(), 'Foxpin.dmg')
+        assert.ok(readFileSync(await dmg.path()).equals(readFileSync(dmgPath)))
       }
       await page.click('#install .close')
     }

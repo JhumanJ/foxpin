@@ -30,13 +30,12 @@ const download = process.env.FOXPIN_DOWNLOAD_URL
 for (const url of [origin, download]) {
   if (url) ok(new URL(url).protocol === 'https:', 'Use HTTPS for the public site and its release.')
 }
-if (origin) ok(download, 'Provide FOXPIN_DOWNLOAD_URL for a public build.')
 const defaultDmg = join(root, '..', 'build', 'Foxpin.dmg')
-const localDmg = !download && (process.env.FOXPIN_DMG || (existsSync(defaultDmg) && defaultDmg))
+const localDmg = !origin && !download && (process.env.FOXPIN_DMG || (existsSync(defaultDmg) && defaultDmg))
 const pages = languages.map(language => {
   const t = readText(language.id)
   deepStrictEqual(structure(t), reference, 'Check translations and placeholders for ' + language.id)
-  return [language.dir, page({ t, language, languages, origin, download, canDownload: Boolean(download || localDmg) })]
+  return [language.dir, page({ t, language, languages, origin, download, localInstall: Boolean(localDmg) })]
 })
 
 mkdirSync(dist, { recursive: true })
@@ -46,7 +45,7 @@ if (localDmg) {
   console.log('Private preview using the local development DMG. Do not publish this directory.')
 } else {
   rmSync(localFile, { force: true })
-  if (!download) console.log('No installer found. Preview links to the build instructions on GitHub.')
+  if (!download) console.log('No installer configured. Linking to the build instructions on GitHub.')
 }
 cpSync(join(root, 'assets'), join(dist, 'assets'), { recursive: true })
 for (const [dir, html] of pages) {

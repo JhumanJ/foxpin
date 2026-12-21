@@ -84,14 +84,17 @@ function promptDialog(t) {
   </dialog>`
 }
 
-export function page({ t, language, languages, origin, download, canDownload }) {
+export function page({ t, language, languages, origin, download, localInstall }) {
   const root = language.dir ? '../' : './'
   const asset = root + 'assets/'
   const url = dir => escape((origin ? origin + '/' : root) + dir)
   const logo = `<a class="brand" href="#top"><img src="${asset}foxpin.webp" width="48" height="48" alt="">Foxpin</a>`
-  const downloadButton = (short = false) => canDownload
-    ? `<button type="button" aria-haspopup="dialog" class="button primary download" data-install>${icon('apple')}${short ? t.download : t.downloadMac}</button>`
-    : `<a class="button primary" href="${repository}#build-from-source" target="_blank" rel="noopener noreferrer">${icon('github')}${short ? 'GitHub' : t.viewCode}</a>`
+  const downloadButton = (short = false) => {
+    const label = icon('apple') + (short ? t.download : t.downloadMac)
+    if (download) return `<a class="button primary download" download="Foxpin.dmg" href="${escape(download)}">${label}</a>`
+    if (localInstall) return `<button type="button" aria-haspopup="dialog" class="button primary download" data-install>${label}</button>`
+    return `<a class="button primary" href="${repository}#build-from-source" target="_blank" rel="noopener noreferrer">${icon('github')}${short ? 'GitHub' : t.viewCode}</a>`
+  }
   const availability = `<small class="availability">
     <a class="source-link" href="${repository}" target="_blank" rel="noopener noreferrer" aria-label="${t.openSource} · GitHub">
       ${icon('github')}<span>${t.openSource}</span>
@@ -200,15 +203,15 @@ export function page({ t, language, languages, origin, download, canDownload }) 
     <a class="back-top" href="#top" title="${t.top}"><span>${t.top}</span>${icon('up')}</a>
   </footer>
   ${promptDialog(t)}
-  ${canDownload ? `<dialog id="install" aria-labelledby="install-label">
+  ${localInstall ? `<dialog id="install" aria-labelledby="install-label">
     <form method="dialog">
       <button class="close" aria-label="${t.close}">${icon('close')}</button>
       <img src="${asset}foxpin.webp" alt="" width="80" height="80">
       <h2 id="install-label">${t.install}</h2>
       <small>${t.requirements}</small>
       <p>${t.installHelp}</p>
-      ${download ? '' : `<aside>${t.localBuild}</aside>`}
-      <a class="button primary" download="Foxpin.dmg" href="${download ? escape(download) : root + 'Foxpin.dmg'}">${icon('download')}${t.save}</a>
+      <aside>${t.localBuild}</aside>
+      <a class="button primary" download="Foxpin.dmg" href="${root}Foxpin.dmg">${icon('download')}${t.save}</a>
     </form>
   </dialog>` : ''}
 </body>

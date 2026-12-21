@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export FOXPIN_LANGUAGE=fr FOXPIN_TEST_WEBKIT=1
+scripts/test-release.sh
 scripts/compile-languages.sh build/Localizations
 scripts/test-web.sh
 swift build --product foxpin

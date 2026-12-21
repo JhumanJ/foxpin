@@ -57,4 +57,4 @@ Use Parakeet for on-device dictation, or choose OpenAI to send audio and transcr
 
 Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker, open its saved crop or check the timeline.
 
-[MIT license](LICENSE) · [Credits](NOTICE.md) · [Report a security issue](SECURITY.md)
+[MIT license](LICENSE) · [Credits](NOTICE.md) · [Release guide](docs/releases.md) · [Report a security issue](SECURITY.md)
