@@ -15,7 +15,7 @@ cd website
 npm run build
 ```
 
-Open `dist/index.html` in a browser. The generator needs no dependencies or Mac app build. On a fresh clone the main buttons link to the [build instructions](https://github.com/JhumanJ/foxpin#build-from-source).
+Open `dist/index.html` in a browser. The generator needs no dependencies or Mac app build. Without an installer the download buttons are disabled.
 
 If `../build/Foxpin.dmg` exists, the generator copies it into `dist/` and enables local downloads with a testing notice. Set `FOXPIN_DMG` to use another local disk image. Previews carry a `noindex` directive. **Keep this directory private when it contains a development build.**
 
@@ -40,11 +40,11 @@ English is always served at the root, regardless of browser settings. Each trans
 
 Run `npm ci`, then `npm test`. The test runner launches an isolated headless Chrome session. It uses the Mac Chrome application if available, or Playwright Chromium installed with `npx playwright-core install chromium`. Set `FOXPIN_CHROMIUM` for another executable.
 
-The suite checks all languages against the native catalogue, the five context panels and the footer at eleven viewport sizes per language, autoplay timing, pause and resume, selecting and copying each sample, keyboard dismissal, FAQ, static-host routing, alternate links and the manual copy fallback. It runs automated accessibility checks with axe. A local download is compared with the source disk image.
+The suite checks all languages against the native catalogue, the five context panels and the footer at twelve viewport sizes per language, autoplay timing, pause and resume, selecting and copying each sample, keyboard dismissal, FAQ, static-host routing, alternate links and the manual copy fallback. It runs automated accessibility checks with axe. A local download is compared with the source disk image.
 
 ## Public build
 
-Before the first release, run `FOXPIN_SITE_URL=https://getfoxpin.com node build.mjs`. Public builds link to the GitHub build instructions when no download URL is configured. They ignore `FOXPIN_DMG` and remove any previous local `dist/Foxpin.dmg`.
+Before the first release, run `FOXPIN_SITE_URL=https://getfoxpin.com node build.mjs`. With no release URL configured, the page labels the Mac installer as pending. The download buttons remain visible and disabled until a DMG is available. The GitHub icon in the header links to the repository. Public builds ignore `FOXPIN_DMG` and remove any previous local `dist/Foxpin.dmg`.
 
 Once the latest public GitHub release includes an asset named `Foxpin.dmg`, enable one-click downloads. Keep that exact filename on each new release so the same link stays current.
 
@@ -64,4 +64,4 @@ The icon comes from Foxpin's approved app artwork. The alpine background and hea
 
 Deploy the Dockerfile with `website/` as its build context and port 80 behind the HTTPS proxy. Serve `getfoxpin.com` and redirect `www` to the apex. Nginx serves the ten static routes and returns 404 for unknown paths.
 
-The image contains two static variants built from the same commit, with and without download links. On startup the container checks the public release URL using HEAD, following HTTPS redirects. Until a DMG is available, visitors see the build instructions. The container retries every 30 minutes until the first success, then switches the site atomically and stops checking. Later releases use the same URL immediately. There is no client-side API call or release token. See [the release guide](../docs/releases.md).
+The image contains two static variants built from the same commit, with and without download links. On startup the container checks the public release URL using HEAD, following HTTPS redirects. Once available, the DMG downloads directly from the header, hero or footer call to action without a dialog. The container retries every 30 minutes until the first success, then switches the site atomically and stops checking. Later releases use the same URL immediately. There is no client-side API call or release token. See [the release guide](../docs/releases.md).

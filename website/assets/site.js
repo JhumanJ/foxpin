@@ -81,9 +81,6 @@ find('#try').addEventListener('click', () => {
   demo.focus({preventScroll: true})
 })
 
-for (const trigger of all('[data-install]')) {
-  trigger.addEventListener('click', () => find('#install').showModal())
-}
 for (const dialog of all('dialog')) {
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close()

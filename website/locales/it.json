@@ -8,6 +8,7 @@
   "menu": "Menu",
   "download": "Scarica",
   "downloadMac": "Scarica per Mac",
+  "installerPending": "Installer per Mac in arrivo",
   "hero": ["Indica.", "Parla.", "Incolla."],
   "intro": "Mostra al tuo agente di coding esattamente cosa intendi. Indica un elemento sullo schermo del Mac e di’ cosa vuoi cambiare.",
   "try": "Prova la demo",
@@ -70,9 +71,6 @@
     ["Il mio agente può esaminare un pin più da vicino?", "Sì. Con lo strumento facoltativo a riga di comando foxpin, un agente sullo stesso Mac può esaminare un singolo pin o aprire lo screenshot salvato. La skill foxpin-feedback aiuta Codex e Claude Code a usare questi comandi."]
   ],
   "final": "Mostra cosa intendi.",
-  "install": "Installa Foxpin",
-  "installHelp": "Apri Foxpin.dmg, avvia Foxpin e scegli “Installa Foxpin”. L’app si riaprirà e ti guiderà nella configurazione.",
   "localBuild": "Questa versione locale serve per i test su questo Mac e non è stata autenticata da Apple.",
-  "save": "Scarica Foxpin.dmg",
   "top": "Torna in alto"
 }

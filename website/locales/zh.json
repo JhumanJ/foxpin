@@ -8,6 +8,7 @@
   "menu": "菜单",
   "download": "下载",
   "downloadMac": "下载 Mac 版",
+  "installerPending": "Mac 安装包即将推出",
   "hero": ["点选。", "口述。", "粘贴。"],
   "intro": "让编程智能体准确理解你的意思。在 Mac 上点出要改的地方，说说想怎么改。",
   "try": "体验演示",
@@ -70,9 +71,6 @@
     ["智能体能查看标记的更多细节吗？", "可以。安装可选的 foxpin 命令行工具后，同一台 Mac 上的智能体就能查看单个标记的详细信息，或打开该标记保存的截图。foxpin-feedback 技能可以帮助 Codex 和 Claude Code 使用这些命令。"]
   ],
   "final": "想改哪里，指给它看。",
-  "install": "安装 Foxpin",
-  "installHelp": "打开 Foxpin.dmg，启动 Foxpin，然后选择“安装 Foxpin”。应用会重新打开，引导你完成设置。",
   "localBuild": "此版本在本机构建，仅供在这台 Mac 上测试，尚未通过 Apple 公证。",
-  "save": "下载 Foxpin.dmg",
   "top": "返回顶部"
 }

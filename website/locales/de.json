@@ -8,6 +8,7 @@
   "menu": "Menü",
   "download": "Laden",
   "downloadMac": "Für Mac laden",
+  "installerPending": "Mac-Installer in Vorbereitung",
   "hero": ["Zeigen.", "Sprechen.", "Einfügen."],
   "intro": "Zeig deinem Coding-Agenten genau, was du meinst. Markiere eine beliebige Stelle auf deinem Mac und sag, was sich ändern soll.",
   "try": "Demo ausprobieren",
@@ -70,9 +71,6 @@
     ["Kann mein Agent eine Markierung genauer untersuchen?", "Ja. Mit dem optionalen Kommandozeilentool foxpin kann ein Agent auf demselben Mac eine einzelne Markierung untersuchen oder den zugehörigen Screenshot öffnen. Der Skill foxpin-feedback hilft Codex und Claude Code, diese Befehle zu nutzen."]
   ],
   "final": "Zeig, was du meinst.",
-  "install": "Foxpin installieren",
-  "installHelp": "Öffne Foxpin.dmg, starte Foxpin und wähle „Foxpin installieren“. Die App öffnet sich erneut und führt dich durch die Einrichtung.",
   "localBuild": "Diese lokale Version ist für Tests auf diesem Mac gedacht. Sie wurde von Apple nicht notarisiert.",
-  "save": "Foxpin.dmg laden",
   "top": "Nach oben"
 }

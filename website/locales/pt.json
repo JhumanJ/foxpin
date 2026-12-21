@@ -8,6 +8,7 @@
   "menu": "Menu",
   "download": "Baixar",
   "downloadMac": "Baixar para Mac",
+  "installerPending": "Instalador para Mac em breve",
   "hero": ["Aponte.", "Fale.", "Cole."],
   "intro": "Mostre ao seu agente de programação exatamente o que você tem em mente. Aponte para qualquer item na tela do Mac e diga o que quer mudar.",
   "try": "Testar a demo",
@@ -70,9 +71,6 @@
     ["Meu agente pode examinar um marcador em detalhes?", "Sim. Com a ferramenta opcional de linha de comando foxpin, o agente que roda no mesmo Mac pode examinar um marcador ou abrir a captura de tela salva. A skill foxpin-feedback ajuda o Codex e o Claude Code a usar esses comandos."]
   ],
   "final": "Mostre o que você tem em mente.",
-  "install": "Instalar Foxpin",
-  "installHelp": "Abra o arquivo Foxpin.dmg, inicie o Foxpin e selecione “Instalar Foxpin”. O app será reaberto e guiará você pela configuração.",
   "localBuild": "Esta versão local é para testes neste Mac. Ela não passou pelo processo de notarização da Apple.",
-  "save": "Baixar Foxpin.dmg",
   "top": "Voltar ao topo"
 }

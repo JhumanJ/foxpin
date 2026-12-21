@@ -88,19 +88,17 @@ export function page({ t, language, languages, origin, download, localInstall })
   const root = language.dir ? '../' : './'
   const asset = root + 'assets/'
   const url = dir => escape((origin ? origin + '/' : root) + dir)
-  const logo = `<a class="brand" href="#top"><img src="${asset}foxpin.webp" width="48" height="48" alt="">Foxpin</a>`
+  const logo = `<a class="brand" href="#top" aria-label="Foxpin"><img src="${asset}foxpin.webp" width="48" height="48" alt=""><span>Foxpin</span></a>`
+  const dmg = download || (localInstall ? root + 'Foxpin.dmg' : null)
   const downloadButton = (short = false) => {
     const label = icon('apple') + (short ? t.download : t.downloadMac)
-    if (download) return `<a class="button primary download" download="Foxpin.dmg" href="${escape(download)}">${label}</a>`
-    if (localInstall) return `<button type="button" aria-haspopup="dialog" class="button primary download" data-install>${label}</button>`
-    return `<a class="button primary" href="${repository}#build-from-source" target="_blank" rel="noopener noreferrer">${icon('github')}${short ? 'GitHub' : t.viewCode}</a>`
+    if (dmg) return `<a class="button primary download" download="Foxpin.dmg" href="${escape(dmg)}">${label}</a>`
+    return `<button type="button" class="button primary download" disabled title="${escape(t.installerPending)}" aria-describedby="release-status">${label}</button>`
   }
-  const availability = `<small class="availability">
-    <a class="source-link" href="${repository}" target="_blank" rel="noopener noreferrer" aria-label="${t.openSource} · GitHub">
-      ${icon('github')}<span>${t.openSource}</span>
-    </a>
+  const availability = (hero = false) => `<small class="availability">
+    <span${hero ? ' id="release-status"' : ''}>${dmg ? t.openSource : t.installerPending}</span>
     <span class="requirements">${t.requirements}</span>
-  </small>`
+  </small>${localInstall ? `<small class="test-build">${t.localBuild}</small>` : ''}`
   const nav = `<a href="#how">${t.how}</a><a href="#context">${t.context.nav}</a><a href="#privacy">${t.privacy}</a><a href="#faq">${t.faq}</a>`
   const languageLinks = languages.map(l => `<a href="${root}${l.dir}" lang="${l.tag}" hreflang="${l.tag}" ${l.id === language.id ? 'aria-current="page"' : ''}>${l.name}${l.id === language.id ? icon('check') : ''}</a>`).join('')
   return `<!doctype html>
@@ -128,6 +126,10 @@ export function page({ t, language, languages, origin, download, localInstall })
   <main>
     <div class="landscape" id="top">
       <header>
+        <details class="mobile">
+          <summary aria-label="${t.menu}">${icon('menu')}</summary>
+          <nav class="dropdown" aria-label="${t.menu}">${nav}</nav>
+        </details>
         ${logo}
         <nav class="links" aria-label="${t.menu}">${nav}</nav>
         <div class="tools">
@@ -135,11 +137,8 @@ export function page({ t, language, languages, origin, download, localInstall })
             <summary aria-label="${language.id.toUpperCase()} · ${t.language}" title="${t.language}">${icon('globe')}${language.id.toUpperCase()}${icon('down')}</summary>
             <div class="dropdown">${languageLinks}</div>
           </details>
+          <a class="github-link" href="${repository}" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer">${icon('github')}</a>
           ${downloadButton(true)}
-          <details class="mobile">
-            <summary aria-label="${t.menu}">${icon('menu')}</summary>
-            <nav class="dropdown" aria-label="${t.menu}">${nav}</nav>
-          </details>
         </div>
       </header>
       <div class="intro">
@@ -149,7 +148,7 @@ export function page({ t, language, languages, origin, download, localInstall })
           ${downloadButton()}
           <button type="button" id="try" class="button secondary">${icon('play')}${t.try}</button>
         </div>
-        ${availability}
+        ${availability(true)}
       </div>
       ${demo(t, root)}
     </div>
@@ -188,7 +187,7 @@ export function page({ t, language, languages, origin, download, localInstall })
     <div class="outro">
       <h2>${t.final}</h2>
       ${downloadButton()}
-      ${availability}
+      ${availability()}
     </div>
   </main>
   <footer id="footer" class="wrap">
@@ -203,17 +202,6 @@ export function page({ t, language, languages, origin, download, localInstall })
     <a class="back-top" href="#top" title="${t.top}"><span>${t.top}</span>${icon('up')}</a>
   </footer>
   ${promptDialog(t)}
-  ${localInstall ? `<dialog id="install" aria-labelledby="install-label">
-    <form method="dialog">
-      <button class="close" aria-label="${t.close}">${icon('close')}</button>
-      <img src="${asset}foxpin.webp" alt="" width="80" height="80">
-      <h2 id="install-label">${t.install}</h2>
-      <small>${t.requirements}</small>
-      <p>${t.installHelp}</p>
-      <aside>${t.localBuild}</aside>
-      <a class="button primary" download="Foxpin.dmg" href="${root}Foxpin.dmg">${icon('download')}${t.save}</a>
-    </form>
-  </dialog>` : ''}
 </body>
 </html>`
 }

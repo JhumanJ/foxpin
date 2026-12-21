@@ -8,6 +8,7 @@
   "menu": "메뉴",
   "download": "다운로드",
   "downloadMac": "Mac용 다운로드",
+  "installerPending": "Mac 설치 파일 준비 중",
   "hero": ["짚고,", "말하고,", "붙여넣기."],
   "intro": "Mac 화면에서 바꿀 곳을 짚고 원하는 대로 말해 보세요. 코딩 에이전트에 의도를 정확하게 전달할 수 있어요.",
   "try": "데모 체험하기",
@@ -70,9 +71,6 @@
     ["에이전트가 핀을 더 자세히 살펴볼 수 있나요?", "네. foxpin 명령줄 도구를 추가로 설치하면 같은 Mac에서 실행 중인 에이전트가 개별 핀의 세부 정보를 확인하거나 저장된 스크린샷을 열 수 있어요. foxpin-feedback 스킬은 Codex와 Claude Code가 이 명령을 사용하도록 도와줘요."]
   ],
   "final": "바꾸고 싶은 곳을 짚어 보세요.",
-  "install": "Foxpin 설치",
-  "installHelp": "Foxpin.dmg를 열고 Foxpin을 실행한 다음 ‘Foxpin 설치’를 선택하세요. 앱이 다시 열리면 안내에 따라 설정을 마치세요.",
   "localBuild": "이 로컬 빌드는 이 Mac에서 테스트하기 위한 버전으로, 아직 Apple 공증을 받지 않았어요.",
-  "save": "Foxpin.dmg 다운로드",
   "top": "맨 위로"
 }

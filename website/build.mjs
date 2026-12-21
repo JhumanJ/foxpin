@@ -45,7 +45,7 @@ if (localDmg) {
   console.log('Private preview using the local development DMG. Do not publish this directory.')
 } else {
   rmSync(localFile, { force: true })
-  if (!download) console.log('No installer configured. Linking to the build instructions on GitHub.')
+  if (!download) console.log('No installer configured. Downloads are disabled until the signed DMG is available.')
 }
 cpSync(join(root, 'assets'), join(dist, 'assets'), { recursive: true })
 for (const [dir, html] of pages) {

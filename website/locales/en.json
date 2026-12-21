@@ -8,6 +8,7 @@
   "menu": "Menu",
   "download": "Download",
   "downloadMac": "Download for Mac",
+  "installerPending": "Mac installer coming soon",
   "hero": ["Point.", "Speak.", "Paste."],
   "intro": "Show your coding agent exactly what you mean. Point at anything on your Mac and say what to change.",
   "try": "Try the demo",
@@ -70,9 +71,6 @@
     ["Can my agent inspect a pin in more detail?", "Yes. With the optional foxpin command line tool, an agent on the same Mac can inspect one pin or open its saved screenshot. The foxpin-feedback skill helps Codex and Claude Code use those commands."]
   ],
   "final": "Show what you mean.",
-  "install": "Install Foxpin",
-  "installHelp": "Open Foxpin.dmg, launch Foxpin, then choose Install Foxpin. The app will reopen and guide you through setup.",
   "localBuild": "This local build is for testing on this Mac. It has not been notarized by Apple.",
-  "save": "Download Foxpin.dmg",
   "top": "Back to top"
 }

@@ -31,7 +31,10 @@ wait_for() {
     exit 1
 }
 wait_for test -f /tmp/retrying
-curl -fsS http://127.0.0.1/ | grep -q '#build-from-source'
+curl -fsS http://127.0.0.1/ >/tmp/page
+grep -Fq 'class="github-link" href="https://github.com/JhumanJ/foxpin"' /tmp/page
+test "$(grep -Fc 'class="button primary download" disabled' /tmp/page)" = 3
+if grep -Eq '#build-from-source|id="install"|\.zip' /tmp/page; then exit 1; fi
 echo "200 text/html" >/tmp/response
 rm /tmp/retrying
 wait_for test -f /tmp/retrying

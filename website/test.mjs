@@ -44,18 +44,21 @@ async function testHostedRoutes(browser) {
     }
   }
   if (process.env.FOXPIN_DOWNLOAD_URL) {
-    // Simulate the cross-origin attachment without contacting GitHub.
+    // Simulate the attachment without contacting GitHub.
     await page.route(new URL(process.env.FOXPIN_DOWNLOAD_URL).href, route => route.fulfill({
       headers: { 'Content-Disposition': 'attachment; filename="Foxpin.dmg"' },
-      contentType: 'application/octet-stream', body: 'release fixture'
+      contentType: 'application/octet-stream', body: 'download fixture'
     }))
     const before = page.url()
-    const saved = page.waitForEvent('download', { timeout: 5000 })
-    await page.click('.intro .download')
-    const dmg = await saved
-    assert.equal(dmg.suggestedFilename(), 'Foxpin.dmg')
-    assert.equal(readFileSync(await dmg.path(), 'utf8'), 'release fixture')
-    assert.equal(page.url(), before)
+    for (const selector of ['header .download', '.intro .download', '.outro .download']) {
+      const [saved] = await Promise.all([
+        page.waitForEvent('download', { timeout: 5000 }),
+        page.click(selector)
+      ])
+      assert.equal(saved.suggestedFilename(), 'Foxpin.dmg')
+      assert.equal(readFileSync(await saved.path(), 'utf8'), 'download fixture')
+      assert.equal(page.url(), before)
+    }
   }
   await page.click('.pin-switch [data-pin="3"]')
   await page.click('#prompt-button')
@@ -194,7 +197,7 @@ const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const executablePath = process.env.FOXPIN_CHROMIUM || (existsSync(macChrome) ? macChrome : undefined)
 const dmgPath = process.env.FOXPIN_DMG || '../build/Foxpin.dmg'
 const browser = await chromium.launch({ executablePath })
-const layouts = [[320, 667], [390, 844], [580, 820], [728, 990], [768, 1024], [1024, 810], [1151, 861], [1201, 861], [1280, 800], [1440, 900], [1512, 861]]
+const layouts = [[320, 667], [375, 812], [390, 844], [580, 820], [728, 990], [768, 1024], [1024, 810], [1151, 861], [1201, 861], [1280, 800], [1440, 900], [1512, 861]]
 try {
   await checkSlideshows(browser)
   console.log('Slideshows ✓')
@@ -226,12 +229,13 @@ try {
     }))
     const t = JSON.parse(readFileSync('locales/' + id + '.json'))
     assert.equal(await page.title(), t.title)
-    const sourceLinks = page.getByRole('link', { name: t.openSource + ' · GitHub', exact: true })
-    assert.equal(await sourceLinks.count(), 2)
-    for (const link of await sourceLinks.all()) {
-      assert.equal(await link.getAttribute('href'), 'https://github.com/JhumanJ/foxpin')
-      assert.equal((await link.innerText()).trim(), t.openSource)
-    }
+    const github = page.locator('header').getByRole('link', {name: 'GitHub', exact: true})
+    assert.equal(await github.getAttribute('href'), 'https://github.com/JhumanJ/foxpin')
+    assert.ok(await github.locator('svg').isVisible())
+    assert.equal(await github.innerText(), '')
+    assert.equal(await page.locator('a[href*="#build-from-source"]').count(), 0)
+    assert.equal((await page.locator('header .download').innerText()).trim(), t.download)
+    assert.equal((await page.locator('.intro .actions > :first-child.download').innerText()).trim(), t.downloadMac)
     const source = page.getByRole('region', { name: t.openSource, exact: true })
     assert.ok(await source.isVisible())
     assert.equal(await page.locator('#open-source + #faq').count(), 1)
@@ -264,7 +268,23 @@ try {
         const rect = selector => document.querySelector(selector).getBoundingClientRect()
         const bad = []
         if (document.documentElement.scrollWidth > innerWidth) bad.push('page')
-        for (const link of document.querySelectorAll('.source-link, .creator, .repo-link, .source-actions a')) {
+        const header = ['.mobile summary', 'header .brand', '.links', '.picker summary', '.github-link', 'header .download']
+        let right = 0
+        for (const sel of header) {
+          const box = rect(sel)
+          if (box.width === 0 && (sel === '.links' || sel === '.mobile summary')) continue
+          if (!box.width || box.left < right || box.right > innerWidth || box.height > 55) bad.push(sel)
+          right = box.right
+        }
+        if (Math.abs(rect('header .download').right - rect('header').right) > 1 ||
+            rect('header .download').left - rect('.github-link').right > 16) bad.push('download placement')
+        for (const sel of ['header .download', '.github-link', '.intro .download']) {
+          const node = document.querySelector(sel)
+          const box = rect(sel)
+          if (box.height < 36 || box.left < 0 || box.right > innerWidth) bad.push(sel + ' clipped')
+          if (!node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))) bad.push(sel + ' covered')
+        }
+        for (const link of document.querySelectorAll('.creator, .repo-link, .source-actions a')) {
           const box = link.getBoundingClientRect()
           const icon = link.querySelector('svg').getBoundingClientRect()
           const label = link.querySelector('span')
@@ -328,28 +348,26 @@ try {
       await page.keyboard.press('Escape')
       assert.equal(await page.isVisible('#prompt'), false)
     }
+    assert.equal(await page.locator('#install, [data-install], a[href*=".zip"]').count(), 0)
     if (process.env.FOXPIN_DOWNLOAD_URL) {
-      const links = await page.locator('a.download').evaluateAll(items => items.map(item => item.href))
+      const links = await page.locator('a.download[download="Foxpin.dmg"]').evaluateAll(items => items.map(item => item.href))
       assert.deepEqual(links, Array(3).fill(new URL(process.env.FOXPIN_DOWNLOAD_URL).href))
-      assert.equal(await page.locator('#install, [data-install]').count(), 0)
       assert.ok(!existsSync(new URL('Foxpin.dmg', dist)))
     } else if (process.env.FOXPIN_SITE_URL || !existsSync(dmgPath)) {
-      assert.equal(await page.locator('a[href="https://github.com/JhumanJ/foxpin#build-from-source"]').count(), 3)
-      assert.equal(await page.locator('#install, [data-install], a[download]').count(), 0)
+      assert.equal((await page.locator('#release-status').innerText()).trim(), t.installerPending)
+      assert.equal(await page.locator('button.download:disabled').count(), 3)
+      assert.equal(await page.locator('a[download]').count(), 0)
       assert.ok(!existsSync(new URL('Foxpin.dmg', dist)))
     } else {
-      await page.click('.intro .download')
-      if (id === 'en') await checkA11y('install')
-      const link = await page.locator('#install a').evaluate(el => el.href)
-      assert.equal(link, new URL('Foxpin.dmg', dist).href)
+      assert.equal(await page.locator('.intro .test-build').innerText(), t.localBuild)
+      const links = await page.locator('a.download').evaluateAll(items => items.map(item => item.href))
+      assert.deepEqual(links, Array(3).fill(new URL('Foxpin.dmg', dist).href))
       if (id === 'en') {
         const saved = page.waitForEvent('download')
-        await page.click('#install a')
+        await page.click('.intro .download')
         const dmg = await saved
-        assert.equal(dmg.suggestedFilename(), 'Foxpin.dmg')
         assert.ok(readFileSync(await dmg.path()).equals(readFileSync(dmgPath)))
       }
-      await page.click('#install .close')
     }
     await page.click('#faq summary')
     assert.ok(await page.isVisible('#faq details:first-of-type p'))
