@@ -99,7 +99,7 @@ extension Studio {
         }
         Task {
             guard sequence == id else { return }
-            if engine == .local && (downloading || !Parakeet.installed) {
+            if engine == .local && !canUseModel {
                 failStart(.localModel)
                 return
             }

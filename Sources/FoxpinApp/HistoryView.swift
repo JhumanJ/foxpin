@@ -21,9 +21,11 @@ struct HistoryView: View {
         if contains(marker.shortLabel) { return true }
         guard let web = marker.web else { return false }
         let dom = web.dom
-        if [web.address, web.usage?.display, dom?.tableCell?.header, dom?.tableCell?.rowLabel, dom?.selector]
-            .contains(where: contains)
-        {
+        if [
+            web.address, web.usage?.display, dom?.tableCell?.header, dom?.tableCell?.rowLabel, dom?.selector,
+            web.componentTitle, web.nuxt?.label, web.nuxt?.source.display,
+        ]
+        .contains(where: contains) {
             return true
         }
         return web.vueStyles?.contains(where: { contains($0.file) }) == true
@@ -339,15 +341,19 @@ private struct MarkerView: View {
         if let page = marker.web {
             if let usage = page.usage {
                 let name = usage.display.split(separator: "/").last.map(String.init) ?? usage.display
-                return [page.componentFramework?.title, localizedText("Usage"), name, page.components?.last?.name]
-                    .compactMap { $0 }
-                    .joined(separator: " · ")
+                return [
+                    page.componentTitle, page.nuxt?.label, localizedText("Usage"), name, page.components?.last?.name,
+                ]
+                .compactMap { $0 }
+                .joined(separator: " · ")
             }
             if let components = page.components, !components.isEmpty {
                 let chain = components.suffix(3).map(\.name).joined(separator: " › ")
-                return [page.componentFramework?.title, chain].compactMap { $0 }.joined(separator: " · ")
+                return [page.componentTitle, page.nuxt?.label, chain].compactMap { $0 }.joined(separator: " · ")
             }
-            if let source = page.template { return source.display }
+            if let source = page.template {
+                return [page.nuxt?.label, source.display].compactMap { $0 }.joined(separator: " · ")
+            }
             if let ancestor = page.ancestorAnnotation { return "\(ancestor.source.display) · \(ancestor.label)" }
             if let style = page.vueStyles?.first { return "\(style.file) · \(style.label)" }
             return [page.componentFramework?.title, page.address].compactMap { $0 }.joined(separator: " · ")
@@ -358,7 +364,9 @@ private struct MarkerView: View {
     private var help: String {
         guard !marker.protected else { return title }
         var lines = [marker.shortLabel, subtitle, marker.placement.title]
-        for extra in [marker.web?.usage?.display, marker.web?.address].compactMap({ $0 }) {
+        for extra in [marker.web?.usage?.display, marker.web?.nuxt?.source.display, marker.web?.address]
+            .compactMap({ $0 })
+        {
             if !subtitle.contains(extra) { lines.append(extra) }
         }
         return lines.joined(separator: "\n")

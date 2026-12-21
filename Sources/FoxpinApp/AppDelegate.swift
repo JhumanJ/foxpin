@@ -188,7 +188,9 @@ import SwiftUI
         NSWorkspace.shared.activateFileViewerSelecting([studio.installation.source])
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if studio.phase == .finalizing || studio.installing { return .terminateCancel }
+        if studio.phase == .finalizing || studio.installing || studio.modelActivity == .removing {
+            return .terminateCancel
+        }
         if studio.phase.busy || studio.backup != nil {
             let ask = NSAlert()
             ask.messageText = localizedText("Quitter et abandonner la prise non enregistrée ?")

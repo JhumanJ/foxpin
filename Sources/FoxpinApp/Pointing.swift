@@ -159,11 +159,11 @@ extension Studio {
         guard hud.pointing, timeline.session.markers.last?.id == ticket.marker, !pointer.isDragging else { return }
         let m = result.marker
         var hint = "#\(ticket.number) · \(m.shortLabel)"
-        if let page = m.web, let framework = page.componentFramework {
+        if let page = m.web, let title = page.componentTitle {
             let file =
                 (page.components ?? []).isEmpty
                 && (page.vueStyles != nil || page.template != nil || page.ancestorAnnotation != nil)
-            hint += " · " + (file ? localizedText("Fichier") + " " : "") + framework.title
+            hint += " · " + (file ? localizedText("Fichier") + " " : "") + title
         } else if m.web != nil {
             hint += " · DOM"
         } else if result.offeredOrigin != nil {

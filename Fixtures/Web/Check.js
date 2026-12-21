@@ -162,6 +162,42 @@
       pass(status.version===1 && status.nonce===id && status.diagnostic?.vue==="styles" &&
         status.diagnostic.dom && !status.web &&
         !/\.vue|Valider|Checkout|aabbcc/.test(JSON.stringify(status)),"Diagnostic de styles sans contenu",status);
+      // The final sample must still be considered when the center already
+      // provides a style, a source position, or a component of the same kind.
+      const last=document.createElement("button");
+      last.style.cssText="position:absolute;left:85%;top:50%;transform:translate(-50%,-50%);width:80px;height:40px";
+      cover.appendChild(last);
+      try {
+        last.setAttribute("data-v-inspector","components/OtherAction.vue:12:8");
+        pass(diagnostic().diagnostic?.vue==="nearbyTemplate" && !point(glyph).web.template,
+          "Template ailleurs préféré au style central sans modifier le clic");
+        last.removeAttribute("data-v-inspector");
+        last.__vnode={__v_isVNode:true,el:last,type:"button",props:{}};
+        const trace=new WeakMap([[last.__vnode.props,["components/OtherAction.vue",17,5]]]);
+        window.__vue_tracer__={hasData:true,vnodeToPos:trace};
+        pass(diagnostic().diagnostic?.vue==="nearbyTracer" && point(last).web.template?.via==="vue-tracer" &&
+          !point(glyph).web.template,"Trace Vue voisine distincte du style central");
+        last.__vueParentComponent={type:{__name:"OtherAction"}};
+        pass(diagnostic().diagnostic?.vue==="nearby" && !point(glyph).web.components,
+          "Composant du dernier point préféré au style central");
+        button.setAttribute("data-v-inspector","app/components/controls/ActionButton.vue:7:2");
+        const richer=diagnostic(), clicked=point(glyph).web;
+        pass(richer.diagnostic?.vue==="nearby" && !/OtherAction|ActionButton|Valider|\.vue/.test(JSON.stringify(richer)) &&
+          clicked.template?.line===7 && !clicked.components && !clicked.usage,
+          "Composant ailleurs préféré au template central, repère limité à son template");
+        last.setAttribute("data-foxpin-private","true");
+        pass(diagnostic().diagnostic?.vue==="template" && point(last).reason==="sensitive",
+          "Une preuve supérieure dans une zone privée reste ignorée");
+        last.removeAttribute("data-foxpin-private");
+        button.__vueParentComponent={type:{__name:"ActionButton"}};
+        pass(diagnostic().diagnostic?.vue==="center" && point(last).web.components.at(-1).name==="OtherAction",
+          "À niveau égal priorité au centre, chaque geste garde son composant");
+      } finally {
+        delete button.__vueParentComponent;
+        button.removeAttribute("data-v-inspector");
+        delete window.__vue_tracer__;
+        last.remove();
+      }
       for (const [hash,name] of [["aabbcc05","Container"],["aabbcc06","Actions"]]) {
         const wrapper=document.createElement("div");
         wrapper.setAttribute("data-v-"+hash,"");

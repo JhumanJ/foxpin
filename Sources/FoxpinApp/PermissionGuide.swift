@@ -74,7 +74,11 @@ private final class PermissionHost: NSHostingView<PermissionGuideView> {
             case .later:
                 guard studio.waitingFor == item else { return }
                 if item == .accessibility && studio.screen == .setup { studio.voiceOnlySetup = true }
-                studio.finishAccessStep()
+                if item == .capture && studio.preferences.resumeInGuide == true {
+                    studio.advanceContext(.capture)
+                } else {
+                    studio.finishAccessStep()
+                }
                 studio.openScreen?(studio.screen)
             case .reveal:
                 dismiss()

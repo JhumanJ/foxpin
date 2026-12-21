@@ -205,8 +205,8 @@ struct MarkerCards {
     private func sources(_ web: WebObservation) -> [String] {
         var result: [String] = []
         let components = web.components ?? []
-        if let framework = web.framework {
-            result.append(components.last?.fromVueDevTools == true ? "Vue DevTools" : framework.title)
+        if web.framework != nil, let title = web.componentTitle {
+            result.append(title)
         }
         if !components.isEmpty {
             let names = components.map(\.name)
@@ -220,7 +220,15 @@ struct MarkerCards {
         if let slot = web.slot { result.append("slot `\(slot)`") }
         var shown = Set<String>()
         func location(_ path: String, _ label: String) {
-            if shown.insert(path).inserted { result.append("`\(path)` (\(label))") }
+            guard shown.insert(path).inserted else { return }
+            var role = label
+            if let nuxt = web.nuxt, role != nuxt.label,
+                nuxt.source.display == path || (nuxt.source.line == nil && path.hasPrefix(nuxt.source.file + ":"))
+            {
+                role += " · " + nuxt.label
+                shown.insert(nuxt.source.display)
+            }
+            result.append("`\(path)` (\(role))")
         }
         if let usage = web.usage { location(usage.display, localizedText("usage observé")) }
         if let def = components.last?.definition { location(def.file, localizedText("définition")) }
@@ -239,6 +247,7 @@ struct MarkerCards {
                 location(owner.file, localizedText("parent possible"))
             }
         }
+        if let nuxt = web.nuxt { location(nuxt.source.display, nuxt.label) }
         for item in (web.vueStyles ?? []).filter({ $0.file != web.template?.file }).prefix(compact ? 1 : 2) {
             location(item.file, item.label)
         }

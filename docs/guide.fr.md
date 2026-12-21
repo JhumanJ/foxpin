@@ -17,12 +17,26 @@ Foxpin est une application indépendante pour **Mac Apple Silicon, macOS 14 ou s
 ## Installer et faire une première prise
 
 1. [Compilez Foxpin](#compiler-depuis-le-projet) et ouvrez **Foxpin.app**. Si vous avez créé une image disque, ouvrez **Foxpin.dmg**, puis **Foxpin.app**. Cliquez sur **Installer Foxpin**. L’app vérifie sa signature et celle du CLI, se copie dans **~/Applications** et rouvre le guide au premier plan. Quand le guide s’affiche, vous pouvez éjecter l’image disque. Pour un essai à l’emplacement actuel, choisissez **Continuer sans installer**.
-2. Cliquez sur **Autoriser le pointage**. Dans **Réglages Système › Confidentialité et sécurité › Accessibilité**, activez **Foxpin**. Si l’app manque, faites glisser le renard du guide dans la liste. Une fois la coche verte affichée, cliquez sur **Revenir à Foxpin**. Vous pouvez déjà choisir **Annoter sans micro**. Attendez la confirmation du pointage sur la pastille avant de viser une action sensible.
-3. Pour dicter, cliquez sur **Autoriser le micro**, puis validez la demande de macOS. À l’étape **Transcription**, enregistrez une clé OpenAI dans le Trousseau ou choisissez **Parakeet sur ce Mac › Télécharger**. Le modèle local pèse environ 630 Mo. La préparation sur le Mac peut encore prendre quelques dizaines de secondes après le transfert. Le choix reste modifiable dans **Réglages › Voix**.
-4. Si vous souhaitez des recadrages, autorisez **Enregistrement de l’écran** dans **Réglages › Accès**. Pour obtenir le DOM et les composants React ou Vue, suivez la section [Contexte Chrome](#contexte-chrome). Ces deux accès restent indépendants et facultatifs.
-5. Retournez dans l’app à commenter. Appuyez brièvement sur **⌃⌥R**, parlez, puis maintenez **⌥** pour cliquer sur un élément ou délimiter une zone. Relâchez ⌥ pour interagir normalement avec l’app. Appuyez de nouveau sur **⌃⌥R**. Après la confirmation de copie, collez avec **⌘V** où vous voulez.
+2. Cliquez sur **Autoriser le pointage**. Dans **Réglages Système › Confidentialité et sécurité › Accessibilité**, activez **Foxpin**. Si l’app manque, faites glisser le renard du guide dans la liste. Une fois la coche verte affichée, cliquez sur **Revenir à Foxpin**. Pour dicter uniquement, choisissez **Continuer sans le pointage** pour aller directement au micro.
+3. **Capture écran** est facultative. Choisissez **Autoriser les captures** pour joindre une image locale de la cible à chaque repère, ou **Plus tard**. Le guide de glisser-déposer ouvre le panneau **Enregistrement de l’écran**. Si macOS rouvre Foxpin, le guide reprend selon l’autorisation réelle.
+4. **Chrome** est facultatif. Choisissez les sites de développement locaux à inclure, puis **Activer et tester Chrome** pour vérifier l’onglet actif. **Plus tard** permet de passer cette étape sans lancer de test. Si vous avez déjà activé Chrome, vous pouvez terminer les vérifications plus tard dans [Réglages › Chrome](#contexte-chrome).
+5. Pour dicter, cliquez sur **Autoriser le micro**, puis validez la demande de macOS. À l’étape **Transcription**, choisissez [OpenAI ou Parakeet](#choisir-le-moteur-de-transcription). Vous pouvez aussi choisir **Annoter sans micro**.
+6. Retournez dans l’app à commenter. Appuyez brièvement sur **⌃⌥R**, parlez, puis maintenez **⌥** pour cliquer sur un élément ou délimiter une zone. Attendez la confirmation du pointage sur la pastille avant de viser une action sensible. Relâchez ⌥ pour interagir normalement avec l’app. Appuyez de nouveau sur **⌃⌥R**. Après la confirmation de copie, collez avec **⌘V** où vous voulez.
+
+Les étapes facultatives passées ne réapparaissent pas à chaque ouverture. Si vous utilisiez déjà Foxpin, vos choix restent en place. Vous pouvez retrouver ces deux réglages dans **Réglages › Accès** et **Réglages › Chrome**.
 
 Foxpin copie une seule chaîne de texte simple. Le focus reste dans l’application utilisée. Une dictée sans repère donne la transcription seule. Si des actions ont été observées, la commande de chronologie est proposée à la fin. Une prise vide, annulée ou en échec ne remplace pas le presse-papier. Si la pastille annonce **Pointage suspendu**, vos clics restent actifs. La voix peut continuer seule.
+
+### Choisir le moteur de transcription
+
+Les mêmes commandes sont disponibles dans le guide de démarrage et dans **Réglages › Voix**.
+
+- **OpenAI**. Cliquez sur **Créer une clé OpenAI** pour ouvrir la [page des clés API](https://platform.openai.com/api-keys) dans votre navigateur. Créez une clé, copiez-la dans le champ **Clé API OpenAI** de Foxpin, puis cliquez sur **Enregistrer**. Foxpin la conserve dans le Trousseau de ce Mac.
+- **Parakeet sur ce Mac**. Cliquez sur **Télécharger** pour obtenir le modèle local d’environ 630 Mo. La préparation sur le Mac peut encore prendre quelques dizaines de secondes après le transfert.
+
+**Annuler** est disponible dès la connexion. Si des fichiers ont déjà été reçus, **Reprendre** permet de poursuivre en réutilisant les données disponibles. Pendant la préparation sur le Mac, l’annulation peut attendre la fin de l’étape Core ML en cours.
+
+Pour libérer de l’espace, choisissez **Supprimer le modèle**, puis confirmez. Cette action efface les fichiers de Parakeet, même après un téléchargement partiel. Vos prises et vos réglages sont conservés. Attendez la fin d’une prise ou d’une transcription en cours avant de supprimer le modèle. Pour réutiliser Parakeet, téléchargez-le de nouveau. Foxpin ne passe pas automatiquement à OpenAI.
 
 ### Choisir les langues
 
@@ -103,7 +117,7 @@ Pour les clics ordinaires, le réglage général des sites locaux ne suffit pas.
 
 Le **diagnostic** vise l’onglet actif de la première fenêtre indiquée par Chrome, même sur un autre bureau. Il vérifie le centre, puis quelques autres points visibles. Le script renvoie seulement des états, sans texte de la page, sélecteur, nom de composant ni chemin de fichier.
 
-- Les mentions **Composants au centre** et **Composants dans la fenêtre** indiquent où Foxpin a trouvé des noms. Parfois, seul un fichier de template, une source JSX ou un style Vue est accessible.
+- Foxpin retient l’indice le plus précis pour chaque technologie, avec sa provenance et sa position au centre ou ailleurs dans la fenêtre. Un composant vérifié via DevTools ailleurs peut ainsi remplacer un simple style détecté au centre. À qualité égale, le centre reste prioritaire.
 - **Noms de composants indisponibles** signifie que Foxpin détecte Vue ou React sans pouvoir nommer les composants. **Aucun aux points testés** ne permet pas de conclure pour toute la page. Si la page se charge encore, relancez le diagnostic une fois le contenu visible.
 
 Un **repère** se limite à la cible sous le pointeur dans la fenêtre visible. Il ne reprend jamais les composants trouvés ailleurs par le diagnostic. Foxpin vérifie la fenêtre, l’onglet, l’URL, l’origine, la géométrie et l’identité de la réponse. Si ces contrôles échouent, ou pour la barre d’outils et les autres navigateurs, Foxpin peut utiliser l’accessibilité macOS (AX).
@@ -116,7 +130,9 @@ En l’absence de composant identifié, `inspect --dom` permet de rechercher le 
 
 [Chrome exécute le JavaScript des événements Apple dans un contexte isolé](https://chromium.googlesource.com/chromium/src/%2B/refs/heads/main/chrome/browser/ui/cocoa/applescript/tab_applescript.mm). Les objets Vue peuvent donc rester invisibles même si tous les accès sont accordés. Avec Vite, Foxpin peut relier un identifiant de style présent dans le HTML à un fichier `.vue`. Il indique si le style concerne la cible, un sous-élément ou un parent. Ce lien seul ne prouve ni la définition du composant, ni son emplacement d’appel, ni un numéro de ligne.
 
-Pour **React**, Foxpin recherche les composants du contrôle et, séparément, de son icône. Une position JSX sur la balise HTML décrit le rendu. Un usage dans le parent exige une position distincte et un lien vérifiable entre le parent et le composant. Les versions de production et React 19 peuvent ne donner aucun emplacement.
+Pour **React**, Foxpin rapproche le contrôle et son icône de leurs composants respectifs. Il indique **React DevTools** si un registre lisible confirme le Fiber courant, puis utilise les informations accessibles directement sur le rendu ou ses annotations. Une position JSX sur la balise HTML décrit le rendu. Un usage dans le parent exige une position distincte et un lien vérifiable entre le parent et le composant. Les versions de production et React 19 peuvent ne donner aucun emplacement.
+
+Pour **Nuxt**, une page, un layout ou un composant peut préciser le contexte Vue du repère. [Nuxt DevTools et Vue DevTools](https://nuxt.com/modules/devtools/features) fournissent des indices distincts. La mention **Nuxt DevTools** exige un lien vérifié entre l’application et le composant rendu. Un template repéré dans le DOM conserve sa propre provenance. La présence d’un panneau ou de `#__nuxt` ne suffit jamais. Les détails sont disponibles dans `foxpin inspect UUID {numeroRepere} --components`.
 
 Foxpin lit aussi les annotations déjà présentes dans le HTML, dont `data-v-inspector` pour Vue, les positions [React Dev Inspector](https://github.com/zthxxx/react-dev-inspector/blob/dev/packages/inspector/src/Inspector/types.ts) et les couples composant/fichier JSX de Sentry. Sans indice Vue ou React, le repère conserve les informations disponibles dans le DOM, dont le libellé, le sélecteur vérifié ou marqué ambigu, la géométrie et les styles calculés.
 

@@ -9,6 +9,17 @@ struct GuideView: View {
     var body: some View {
         if studio.needsInstallation {
             Welcome(studio: studio)
+        } else if studio.access, let step = studio.preferences.contextStep {
+            switch step {
+            case .capture:
+                CaptureSetup(studio: studio)
+                    .onAppear {
+                        if studio.screenAccess || studio.preferences.imageMode == .off {
+                            studio.advanceContext(.capture)
+                        }
+                    }
+            case .chrome: ChromeSetup(studio: studio)
+            }
         } else if studio.access || studio.voiceOnlySetup {
             if studio.voiceReady {
                 QuickStart(studio: studio)
@@ -25,10 +36,12 @@ struct GuideView: View {
 
 private enum Step: Int, CaseIterable {
     case pointing = 1
-    case microphone, engine
+    case capture, chrome, microphone, engine
     var name: String {
         switch self {
         case .pointing: localizedText("Pointage")
+        case .capture: localizedText("Capture écran")
+        case .chrome: localizedText("Chrome")
         case .microphone: localizedText("Micro")
         case .engine: localizedText("Transcription")
         }
@@ -43,29 +56,31 @@ private struct SetupHeader: View {
     private func done(_ item: Step) -> Bool {
         switch item {
         case .pointing: studio.access
+        case .capture: studio.screenAccess && studio.preferences.imageMode != .off
+        case .chrome: studio.preferences.chrome && studio.report.dom == true
         case .microphone: studio.micAccess == .authorized
         case .engine: studio.voiceConfigured
         }
     }
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 11) {
+            HStack(spacing: 8) {
                 ForEach(Step.allCases, id: \.rawValue) { item in
                     if item != .pointing {
-                        Capsule().fill(Color.line).frame(width: 26, height: 2)
+                        Capsule().fill(Color.line).frame(width: 16, height: 2)
                     }
                     HStack(spacing: 6) {
                         if done(item) {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 17)).foregroundStyle(Color.success)
                         } else {
-                            Text(item == .pointing && studio.voiceOnlySetup ? "–" : String(item.rawValue))
+                            Text(item.rawValue < step.rawValue ? "–" : String(item.rawValue))
                                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                                 .foregroundStyle(item == step ? Color.actionText : Color.muted)
                                 .frame(width: 19, height: 19)
                                 .background(item == step ? Color.actionFill : Color.controlFill, in: Circle())
                         }
-                        Text(item.name).font(.system(size: 12.5, weight: .medium))
+                        Text(item.name).font(.system(size: 12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.82)
                             .foregroundStyle(item == step ? Color.primary : Color.muted)
                     }.accessibilityElement(children: .ignore)
                         .accessibilityLabel(item.name)
@@ -74,8 +89,12 @@ private struct SetupHeader: View {
                                 ? localizedText("Autorisé")
                                 : item == step ? localizedText("En cours") : localizedText("Non configuré"))
                 }
-            }.padding(.bottom, 29)
-            Text(title).font(.system(size: 30, weight: .bold, design: .rounded))
+            }.padding(.bottom, 25)
+            if step == .capture || step == .chrome {
+                Text(localizedText("Facultatif")).font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.rust).padding(.bottom, 7)
+            }
+            Text(title).font(.system(size: 30, weight: .bold, design: .rounded)).multilineTextAlignment(.center)
             Text(detail).font(.system(size: 14.5)).foregroundStyle(Color.muted)
                 .lineSpacing(4).padding(.top, 9).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -167,6 +186,113 @@ private struct PointingSetup: View {
                 studio.voiceOnlySetup = true
             }.buttonStyle(.plain).foregroundStyle(Color.rust).padding(.top, 22)
         }.frame(maxWidth: .infinity)
+    }
+}
+
+private struct CaptureSetup: View {
+    @ObservedObject var studio: Studio
+    private var waiting: Bool { studio.waitingFor == .capture }
+
+    var body: some View {
+        VStack(spacing: 20) {
+            SetupHeader(
+                studio: studio, step: .capture,
+                title: waiting ? SystemAccess.capture.title : localizedText("Ajoutez une image à vos repères"),
+                detail: waiting
+                    ? SystemAccess.capture.instruction
+                    : localizedText(
+                        "Foxpin capture la zone que vous pointez. Les images restent sur ce Mac. Aucune vidéo n’est enregistrée."
+                    )
+            )
+            if !waiting {
+                // A synthetic crop, never a screen read before permission.
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16).fill(Color.sectionFill)
+                        .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
+                    HStack(spacing: 25) {
+                        VStack(alignment: .leading, spacing: 9) {
+                            Capsule().fill(Color.muted.opacity(0.2)).frame(width: 102, height: 8)
+                            Capsule().fill(Color.muted.opacity(0.13)).frame(width: 70, height: 7)
+                        }
+                        Text(localizedText("Enregistrer")).font(.system(size: 13, weight: .semibold))
+                            .padding(.horizontal, 18).frame(height: 32).background(Color.controlFill, in: Capsule())
+                            .padding(11).overlay {
+                                RoundedRectangle(cornerRadius: 12).stroke(
+                                    Color.mandarine, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                            }
+                            .overlay(alignment: .topTrailing) {
+                                Text("#1").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.actionText)
+                                    .padding(.horizontal, 7).frame(height: 22).background(
+                                        Color.actionFill, in: Capsule()
+                                    )
+                                    .offset(x: 9, y: -11)
+                            }
+                    }.padding(.horizontal, 28).padding(.vertical, 28)
+                }.fixedSize().accessibilityHidden(true).padding(.vertical, 5)
+            }
+            Button(waiting ? localizedText("Ouvrir les réglages") : localizedText("Autoriser les captures")) {
+                studio.ask(.capture)
+            }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.requestingMic)
+            Button(localizedText("Plus tard")) { studio.advanceContext(.capture) }
+                .buttonStyle(.plain).foregroundStyle(Color.rust)
+            if waiting {
+                Hint(localizedText("L’accès est vérifié automatiquement à votre retour."))
+                AccessTrouble(studio: studio, item: .capture).frame(maxWidth: 430)
+                InstallationIssue(studio: studio)
+            }
+        }.frame(maxWidth: .infinity)
+    }
+}
+
+private struct ChromeSetup: View {
+    @ObservedObject var studio: Studio
+    @State private var includeLocal: Bool
+
+    init(studio: Studio) {
+        self.studio = studio
+        _includeLocal = State(initialValue: studio.preferences.localSites)
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            SetupHeader(
+                studio: studio, step: .chrome, title: localizedText("Enrichir les repères Chrome"),
+                detail: localizedText(
+                    "Sur les sites autorisés, Foxpin peut identifier l’élément pointé, ses styles et ses composants Vue, Nuxt ou React."
+                )
+            )
+            if studio.preferences.chrome {
+                ChromeView(studio: studio, guided: true)
+                if studio.report.dom == true && !studio.diagnosing {
+                    Button(localizedText("Continuer")) { studio.advanceContext(.chrome) }
+                        .buttonStyle(ActionStyle(large: true))
+                } else {
+                    later
+                }
+            } else {
+                Card {
+                    Row(
+                        "globe", localizedText("Diagnostic de l’onglet actif"),
+                        localizedText(
+                            "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur."
+                        )
+                    ) {}
+                    Rule()
+                    LocalSitesRow(enabled: $includeLocal)
+                }.frame(maxWidth: 500).padding(.vertical, 5)
+                Button(localizedText("Activer et tester Chrome")) {
+                    studio.preferences.localSites = includeLocal
+                    studio.preferences.chrome = true
+                    studio.diagnose(consent: true)
+                }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.diagnosing)
+                later
+            }
+        }.frame(maxWidth: .infinity)
+    }
+
+    private var later: some View {
+        Button(localizedText("Plus tard")) { studio.advanceContext(.chrome) }
+            .buttonStyle(.plain).foregroundStyle(Color.rust)
     }
 }
 

@@ -1984,6 +1984,71 @@
         }
       }
     },
+    "Activer et tester Chrome": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer et tester Chrome"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable and test Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar y probar Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome aktivieren und testen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用并测试 Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome を有効にしてテスト"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar e testar o Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva e verifica Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 활성화 및 테스트"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить и проверить Chrome"
+          }
+        }
+      }
+    },
     "Activez Foxpin": {
       "extractionState": "manual",
       "localizations": {
@@ -3089,6 +3154,71 @@
         }
       }
     },
+    "Ajoutez une image à vos repères": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une image à vos repères"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a screenshot to your markers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una imagen a tus marcadores"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierungen mit Bild ergänzen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为标记添加截图"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マーカーに画像を追加"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione uma imagem às marcações"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un’immagine ai marcatori"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마커에 이미지 추가"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте снимок к меткам"
+          }
+        }
+      }
+    },
     "Ajoutez votre voix": {
       "extractionState": "manual",
       "localizations": {
@@ -3345,6 +3475,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Разметка без микрофона"
+          }
+        }
+      }
+    },
+    "Annulation…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulation…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canceling…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelando…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird abgebrochen…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在取消…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル中…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelando…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annullamento…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소 중…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена…"
           }
         }
       }
@@ -4454,67 +4649,67 @@
         }
       }
     },
-    "Aucun composant React ou Vue repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles.": {
+    "Aucun composant repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun composant React ou Vue repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles."
+            "value": "Aucun composant repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No React or Vue components found at the tested points. Mark a button while recording to get its selector and styles."
+            "value": "No components found at the sampled points. Mark a button during a recording to get its selector and styles."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se detectó React ni Vue en los puntos probados. Marca un botón al grabar para obtener su selector y sus estilos."
+            "value": "No se encontraron componentes en los puntos analizados. Marca un botón durante una grabación para obtener su selector y sus estilos."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An den geprüften Stellen wurden keine React- oder Vue-Komponenten gefunden. Markieren Sie bei der Aufnahme eine Schaltfläche für Selektor und Stile."
+            "value": "An den geprüften Stellen wurden keine Komponenten gefunden. Markiere während einer Aufnahme eine Schaltfläche, um ihren Selektor und ihre Stile zu erhalten."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "测试点未发现 React 或 Vue 组件。录制时标记按钮可获取其选择器和样式。"
+            "value": "检测点未发现组件。录制时标记按钮即可获取其选择器和样式。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "確認した場所には React や Vue のコンポーネントがありません。録音中にボタンを指定するとセレクタとスタイルが取得できます。"
+            "value": "確認した位置でコンポーネントが見つかりませんでした。録音中にボタンをマークすると、セレクターとスタイルを取得できます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum componente React ou Vue encontrado nos pontos testados. Marque um botão durante a gravação para obter o seletor e os estilos."
+            "value": "Nenhum componente encontrado nos pontos verificados. Marque um botão durante a gravação para obter o seletor e os estilos dele."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun componente React o Vue nei punti provati. Indica un pulsante durante la registrazione per ottenere selettore e stili."
+            "value": "Nessun componente trovato nei punti verificati. Durante la registrazione, contrassegna un pulsante per ottenerne il selettore e gli stili."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "테스트 지점에서 React 또는 Vue 컴포넌트를 찾지 못했습니다. 녹음 중 버튼을 지정하면 선택자와 스타일을 얻을 수 있습니다."
+            "value": "확인한 지점에 구성 요소가 없습니다. 녹음 중 버튼을 표시하면 선택자와 스타일을 확인할 수 있습니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В проверенных точках не найдены компоненты React или Vue. Укажите кнопку во время записи, чтобы получить её селектор и стили."
+            "value": "В проверенных точках компоненты не найдены. Во время записи отметьте кнопку, чтобы получить её селектор и стили."
           }
         }
       }
@@ -5945,6 +6140,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Разрешите сайт в меню"
+          }
+        }
+      }
+    },
+    "Autoriser les captures": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser les captures"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow screenshots"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir capturas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirmaufnahmen erlauben"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许截屏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクリーンショットを許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir capturas de tela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti le istantanee"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크린샷 허용"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить снимки экрана"
           }
         }
       }
@@ -10109,6 +10369,71 @@
         }
       }
     },
+    "Composant %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composant %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ component"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente de %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Komponente"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 组件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ コンポーネント"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente do %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 구성 요소"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компонент %@"
+          }
+        }
+      }
+    },
     "Composant non identifié sur cette cible": {
       "extractionState": "manual",
       "localizations": {
@@ -10239,67 +10564,132 @@
         }
       }
     },
-    "Composants React et Vue": {
+    "Composants React, Vue et Nuxt": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Composants React et Vue"
+            "value": "Composants React, Vue et Nuxt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "React and Vue components"
+            "value": "React, Vue and Nuxt components"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Componentes de React y Vue"
+            "value": "Componentes de React, Vue y Nuxt"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "React- und Vue-Komponenten"
+            "value": "React-, Vue- und Nuxt-Komponenten"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "React 和 Vue 组件"
+            "value": "React、Vue 和 Nuxt 组件"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "React と Vue のコンポーネント"
+            "value": "React、Vue、Nuxt のコンポーネント"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Componentes React e Vue"
+            "value": "Componentes do React, Vue e Nuxt"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Componenti React e Vue"
+            "value": "Componenti React, Vue e Nuxt"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "React 및 Vue 구성 요소"
+            "value": "React, Vue 및 Nuxt 구성 요소"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компоненты React и Vue"
+            "value": "Компоненты React, Vue и Nuxt"
+          }
+        }
+      }
+    },
+    "Composants ailleurs dans la fenêtre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composants ailleurs dans la fenêtre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Components elsewhere in the window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componentes en otra parte de la ventana"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komponenten an anderer Stelle im Fenster"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口其他位置的组件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウ内の別の場所のコンポーネント"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componentes em outra parte da janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componenti altrove nella finestra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창의 다른 위치에 있는 구성 요소"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компоненты в другой части окна"
           }
         }
       }
@@ -10365,71 +10755,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Компоненты в центре"
-          }
-        }
-      }
-    },
-    "Composants dans la fenêtre": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Composants dans la fenêtre"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Components in window"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componentes en la ventana"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komponenten im Fenster"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "窗口中有组件"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウインドウ内にコンポーネントあり"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componentes na janela"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Componenti nella finestra"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "창에 구성 요소 있음"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Компоненты в окне"
           }
         }
       }
@@ -10755,6 +11080,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настроить указание"
+          }
+        }
+      }
+    },
+    "Connexion au serveur…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion au serveur…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to server…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando al servidor…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung zum Server wird hergestellt…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接服务器…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバに接続中…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando ao servidor…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connessione al server…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버에 연결 중…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение к серверу…"
           }
         }
       }
@@ -11275,6 +11665,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дополнительный контекст (необязательно)"
+          }
+        }
+      }
+    },
+    "Continuer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
           }
         }
       }
@@ -12510,6 +12965,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Создаёт ссылку на это приложение в ~/.local/bin. Сначала переместите приложение в постоянную папку."
+          }
+        }
+      }
+    },
+    "Créer une clé OpenAI": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer une clé OpenAI"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an OpenAI key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear una clave de OpenAI"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI-Schlüssel erstellen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建 OpenAI 密钥"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI キーを作成"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar uma chave da OpenAI"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una chiave OpenAI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI 키 만들기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать ключ OpenAI"
           }
         }
       }
@@ -14529,71 +15049,6 @@
         }
       }
     },
-    "En cours…": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En cours…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In progress…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En curso…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Läuft…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "进行中…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "処理中…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Em andamento…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In corso…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "진행 중…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В процессе…"
-          }
-        }
-      }
-    },
     "Enregistrement": {
       "extractionState": "manual",
       "localizations": {
@@ -16219,71 +16674,6 @@
         }
       }
     },
-    "Fichier de template disponible": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichier de template disponible"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Template file available"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archivo de plantilla disponible"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorlagendatei verfügbar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "模板文件可用"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テンプレートファイルあり"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arquivo de modelo disponível"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File di template disponibile"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "템플릿 파일 사용 가능"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доступен файл шаблона"
-          }
-        }
-      }
-    },
     "Fichier indiqué": {
       "extractionState": "manual",
       "localizations": {
@@ -16410,136 +16800,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обнаружены файлы Vue"
-          }
-        }
-      }
-    },
-    "Fichiers liés aux styles": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichiers liés aux styles"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Files linked to styles"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archivos vinculados a estilos"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Stilen verknüpfte Dateien"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "与样式相关的文件"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スタイルに関連するファイル"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arquivos associados aos estilos"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File associati agli stili"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스타일에 연결된 파일"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файлы, связанные со стилями"
-          }
-        }
-      }
-    },
-    "Fichiers repérés dans la fenêtre": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichiers repérés dans la fenêtre"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Files found in window"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archivos en la ventana"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dateien im Fenster gefunden"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在窗口中找到文件"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウインドウ内にファイルあり"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arquivos detectados na janela"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File rilevati nella finestra"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "창에서 발견한 파일"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файлы найдены в окне"
           }
         }
       }
@@ -16995,6 +17255,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foxpin нашёл компоненты в центре. Во время записи каждая метка проверяет свой элемент."
+          }
+        }
+      }
+    },
+    "Foxpin capture la zone que vous pointez. Les images restent sur ce Mac. Aucune vidéo n’est enregistrée.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin capture la zone que vous pointez. Les images restent sur ce Mac. Aucune vidéo n’est enregistrée."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin takes a screenshot of the area you point to. Images stay on this Mac. No video is recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin captura la zona que señalas. Las imágenes se guardan en este Mac. No se graba vídeo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin erstellt ein Bild des markierten Bereichs. Die Bilder bleiben auf diesem Mac. Es wird kein Video aufgenommen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 会截取你指向的区域。图片仅保存在这台 Mac 上，不会录制视频。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin は指し示した範囲の画像をこの Mac にのみ保存します。動画は録画しません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Foxpin captura a área que você aponta. As imagens ficam neste Mac. Nenhum vídeo é gravado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin acquisisce l’area che indichi. Le immagini restano su questo Mac. Non viene registrato alcun video."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin이 가리킨 영역을 캡처합니다. 이미지는 이 Mac에만 저장되며 동영상은 녹화하지 않습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin делает снимок указанной области. Снимки остаются на этом Mac. Видео не записывается."
           }
         }
       }
@@ -18364,6 +18689,71 @@
         }
       }
     },
+    "Impossible de supprimer Parakeet. Vérifiez les droits sur le dossier des modèles.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer Parakeet. Vérifiez les droits sur le dossier des modèles."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete Parakeet. Check the permissions on the models folder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido eliminar Parakeet. Comprueba los permisos de la carpeta de modelos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet konnte nicht gelöscht werden. Prüfe die Zugriffsrechte für den Modellordner."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法删除 Parakeet。请检查模型文件夹的访问权限。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet を削除できませんでした。モデルフォルダのアクセス権を確認してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível apagar o Parakeet. Verifique as permissões da pasta de modelos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile eliminare Parakeet. Controlla i permessi della cartella dei modelli."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet을 삭제할 수 없습니다. 모델 폴더의 접근 권한을 확인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить Parakeet. Проверьте права доступа к папке с моделями."
+          }
+        }
+      }
+    },
     "Impossible d’enregistrer les réglages.": {
       "extractionState": "manual",
       "localizations": {
@@ -19664,6 +20054,136 @@
         }
       }
     },
+    "JSX ou annotation ailleurs dans la fenêtre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX ou annotation ailleurs dans la fenêtre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX or annotation elsewhere in the window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX o anotación en otra parte de la ventana"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX oder Annotation an anderer Stelle im Fenster"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口其他位置的 JSX 或注解"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウ内の別の場所の JSX または注釈"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX ou anotação em outra parte da janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX o annotazione altrove nella finestra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창의 다른 위치에 있는 JSX 또는 주석"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX или аннотация в другой части окна"
+          }
+        }
+      }
+    },
+    "JSX ou annotation au centre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX ou annotation au centre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX or annotation at center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX o anotación en el centro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX oder Annotation in der Mitte"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央的 JSX 或注解"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央の JSX または注釈"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX ou anotação no centro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX o annotazione al centro"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중앙의 JSX 또는 주석"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSX или аннотация в центре"
+          }
+        }
+      }
+    },
     "JSX rendu": {
       "extractionState": "manual",
       "localizations": {
@@ -20635,6 +21155,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Языки"
+          }
+        }
+      }
+    },
+    "Layout %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ layout"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diseño de %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Layout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 布局"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ レイアウト"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout do %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 레이아웃"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Макет %@"
           }
         }
       }
@@ -25514,6 +26099,71 @@
         }
       }
     },
+    "Page %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página de %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Seite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 页面"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ページ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página do %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 페이지"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница %@"
+          }
+        }
+      }
+    },
     "Parakeet détecte la langue. Le choix sert de filtre d’écriture, sans imposer une langue.": {
       "extractionState": "manual",
       "localizations": {
@@ -25640,6 +26290,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parakeet не поддерживает этот язык. Выберите другой язык или смените движок."
+          }
+        }
+      }
+    },
+    "Parakeet supprimé de ce Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet supprimé de ce Mac."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet deleted from this Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet se ha eliminado de este Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet wurde von diesem Mac gelöscht."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从此 Mac 删除 Parakeet。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac から Parakeet を削除しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Parakeet foi apagado deste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet è stato eliminato da questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서 Parakeet을 삭제했습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet удалён с этого Mac."
           }
         }
       }
@@ -28829,6 +29544,71 @@
         }
       }
     },
+    "React, Vue et Nuxt détectés": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React, Vue et Nuxt détectés"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React, Vue and Nuxt detected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se han detectado React, Vue y Nuxt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React, Vue und Nuxt erkannt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到 React、Vue 和 Nuxt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React、Vue、Nuxt を検出"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React, Vue e Nuxt detectados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React, Vue e Nuxt rilevati"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "React, Vue 및 Nuxt 감지됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обнаружены React, Vue и Nuxt"
+          }
+        }
+      }
+    },
     "Recadrage enregistré": {
       "extractionState": "manual",
       "localizations": {
@@ -29735,6 +30515,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Свёрнуто"
+          }
+        }
+      }
+    },
+    "Reprendre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsetzen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续下载"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再開"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retomar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprendi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이어서 받기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
           }
         }
       }
@@ -32469,6 +33314,71 @@
         }
       }
     },
+    "Seuls les fichiers de Parakeet seront supprimés. Vos prises et vos réglages sont conservés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuls les fichiers de Parakeet seront supprimés. Vos prises et vos réglages sont conservés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only Parakeet files will be deleted. Your sessions and settings will be kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se eliminarán los archivos de Parakeet. Se conservarán tus sesiones y ajustes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die Dateien von Parakeet werden gelöscht. Deine Sitzungen und Einstellungen bleiben erhalten."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅删除 Parakeet 文件。你的会话和设置将保留。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet のファイルのみが削除されます。セッションと設定は保持されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas os arquivos do Parakeet serão apagados. Suas sessões e seus ajustes serão mantidos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verranno eliminati solo i file di Parakeet. Le sessioni e le impostazioni verranno conservate."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet 파일만 삭제됩니다. 세션과 설정은 유지됩니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будут удалены только файлы Parakeet. Ваши сеансы и настройки сохранятся."
+          }
+        }
+      }
+    },
     "Si Foxpin manque, glissez le renard dans la liste puis activez l’interrupteur.": {
       "extractionState": "manual",
       "localizations": {
@@ -33249,67 +34159,132 @@
         }
       }
     },
-    "Source JSX disponible": {
+    "Source ailleurs dans la fenêtre": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Source JSX disponible"
+            "value": "Source ailleurs dans la fenêtre"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSX source available"
+            "value": "Source elsewhere in the window"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuente JSX disponible"
+            "value": "Código fuente en otra parte de la ventana"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSX-Quelle verfügbar"
+            "value": "Quelle an anderer Stelle im Fenster"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSX 源码可用"
+            "value": "窗口其他位置的源码"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSX ソースあり"
+            "value": "ウインドウ内の別の場所のソース"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código JSX disponível"
+            "value": "Código-fonte em outra parte da janela"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sorgente JSX disponibile"
+            "value": "Sorgente altrove nella finestra"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSX 소스 사용 가능"
+            "value": "창의 다른 위치에 있는 소스"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Доступен исходный код JSX"
+            "value": "Исходный код в другой части окна"
+          }
+        }
+      }
+    },
+    "Source au centre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source au centre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source at center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código fuente en el centro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle in der Mitte"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央的源码"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央のソース"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código-fonte no centro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorgente al centro"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중앙의 소스"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходный код в центре"
           }
         }
       }
@@ -33440,6 +34415,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стиль и расположение"
+          }
+        }
+      }
+    },
+    "Styles ailleurs dans la fenêtre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styles ailleurs dans la fenêtre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styles elsewhere in the window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilos en otra parte de la ventana"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stile an anderer Stelle im Fenster"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口其他位置的样式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウ内の別の場所のスタイル"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilos em outra parte da janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stili altrove nella finestra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창의 다른 위치에 있는 스타일"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стили в другой части окна"
+          }
+        }
+      }
+    },
+    "Styles au centre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styles au centre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styles at center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilos en el centro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stile in der Mitte"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央的样式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央のスタイル"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilos no centro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stili al centro"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중앙의 스타일"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стили в центре"
           }
         }
       }
@@ -33639,6 +34744,71 @@
         }
       }
     },
+    "Suppression…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gelöscht…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在删除…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除中…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagando…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminazione…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "삭제 중…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаление…"
+          }
+        }
+      }
+    },
     "Supprimer": {
       "extractionState": "manual",
       "localizations": {
@@ -33700,6 +34870,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить"
+          }
+        }
+      }
+    },
+    "Supprimer Parakeet de ce Mac ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer Parakeet de ce Mac ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Parakeet from this Mac?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar Parakeet de este Mac?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet von diesem Mac löschen?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从此 Mac 删除 Parakeet？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac から Parakeet を削除しますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar o Parakeet deste Mac?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare Parakeet da questo Mac?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서 Parakeet을 삭제할까요?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить Parakeet с этого Mac?"
           }
         }
       }
@@ -34029,6 +35264,71 @@
         }
       }
     },
+    "Supprimer le modèle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le modèle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete model"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar modelo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell löschen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除模型"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルを削除"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar modelo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina modello"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 삭제"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить модель"
+          }
+        }
+      }
+    },
     "Supprimer les prises de plus de %@ ?": {
       "extractionState": "manual",
       "localizations": {
@@ -34090,6 +35390,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить сеансы за пределами срока %@?"
+          }
+        }
+      }
+    },
+    "Sur les sites autorisés, Foxpin peut identifier l’élément pointé, ses styles et ses composants Vue, Nuxt ou React.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur les sites autorisés, Foxpin peut identifier l’élément pointé, ses styles et ses composants Vue, Nuxt ou React."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On sites you allow, Foxpin can identify the element you point to, its styles and its Vue, Nuxt or React components."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los sitios autorizados, Foxpin puede identificar el elemento que señalas, sus estilos y sus componentes de Vue, Nuxt o React."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf erlaubten Websites kann Foxpin das markierte Element, seine Stile und seine Vue-, Nuxt- oder React-Komponenten erkennen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你允许的网站上，Foxpin 可识别你指向的元素、样式及其 Vue、Nuxt 或 React 组件。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したサイトで、Foxpin は指定した要素とそのスタイル、Vue、Nuxt、React のコンポーネントを識別できます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos sites autorizados, o Foxpin pode identificar o elemento apontado, seus estilos e componentes Vue, Nuxt ou React."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sui siti autorizzati, Foxpin può identificare l’elemento indicato, i suoi stili e i componenti Vue, Nuxt o React."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용한 사이트에서 Foxpin은 가리킨 요소와 해당 스타일, Vue, Nuxt 또는 React 컴포넌트를 식별할 수 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На разрешённых сайтах Foxpin может определить указанный элемент, его стили и компоненты Vue, Nuxt или React."
           }
         }
       }
@@ -34415,6 +35780,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Когда разметка приостановлена, нажатия работают как обычно."
+          }
+        }
+      }
+    },
+    "Template ailleurs dans la fenêtre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template ailleurs dans la fenêtre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template elsewhere in the window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantilla en otra parte de la ventana"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template an anderer Stelle im Fenster"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口其他位置的模板"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウ内の別の場所のテンプレート"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template em outra parte da janela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template altrove nella finestra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창의 다른 위치에 있는 템플릿"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон в другой части окна"
+          }
+        }
+      }
+    },
+    "Template au centre": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template au centre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template at center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plantilla en el centro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template in der Mitte"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央的模板"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中央のテンプレート"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template no centro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template al centro"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중앙의 템플릿"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон в центре"
           }
         }
       }
@@ -35524,6 +37019,71 @@
         }
       }
     },
+    "Téléchargement annulé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement annulé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download canceled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga cancelada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download abgebrochen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载已取消。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードをキャンセルしました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download cancelado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download annullato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드를 취소했습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка отменена."
+          }
+        }
+      }
+    },
     "Téléchargement de Parakeet": {
       "extractionState": "manual",
       "localizations": {
@@ -35650,6 +37210,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Загрузка прервана. Проверьте подключение и свободное место."
+          }
+        }
+      }
+    },
+    "Téléchargement partiel": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement partiel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial download"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga parcial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilweise geladen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下载部分文件"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部ダウンロード済み"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download parcial"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download parziale"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 다운로드됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружено частично"
           }
         }
       }
@@ -35845,6 +37470,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Компонент найден в другой части окна. Укажите нужный элемент во время записи."
+          }
+        }
+      }
+    },
+    "Un fichier source a été repéré ailleurs dans la fenêtre. Chaque repère vérifie sa propre cible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier source a été repéré ailleurs dans la fenêtre. Chaque repère vérifie sa propre cible."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A source file was found elsewhere in the window. Each marker checks its own target."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se encontró un archivo de código fuente en otra parte de la ventana. Cada marcador comprueba su propio objetivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Quelldatei wurde an anderer Stelle im Fenster gefunden. Jede Markierung prüft ihr eigenes Ziel."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在窗口的其他位置发现了源文件。每个标记只检查自己的目标。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウ内の別の場所でソースファイルが見つかりました。各マーカーはそれぞれの対象を確認します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo de código-fonte foi encontrado em outra parte da janela. Cada marcador verifica seu próprio alvo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È stato trovato un file sorgente in un'altra parte della finestra. Ogni indicatore verifica il proprio elemento di destinazione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창의 다른 위치에서 소스 파일을 찾았습니다. 각 마커는 해당 대상만 확인합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходный файл найден в другой части окна. Каждая метка проверяет свой объект."
           }
         }
       }
@@ -37080,6 +38770,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прерванную расшифровку можно повторить из истории."
+          }
+        }
+      }
+    },
+    "Vue et Nuxt détectés": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue et Nuxt détectés"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue and Nuxt detected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se han detectado Vue y Nuxt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue und Nuxt erkannt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到 Vue 和 Nuxt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue と Nuxt を検出"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue e Nuxt detectados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue e Nuxt rilevati"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue 및 Nuxt 감지됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обнаружены Vue и Nuxt"
           }
         }
       }

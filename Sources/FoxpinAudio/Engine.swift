@@ -63,15 +63,20 @@ package struct Parakeet: TranscriptionEngine {
             return code
         }
     }
-    // The Hugging Face repository and FluidAudio's local cache have different
-    // names. download() resolves the cache from its parent, loadLocal() does not.
-    private static let location: URL = {
+    package enum ModelState: Sendable { case missing, partial, installed }
+    private static let cache: ParakeetCache = {
         AppLogger.minimumLevel = .fault
         AppLogger.mirrorsToConsole = false
-        return Product.home.appendingPathComponent("models", isDirectory: true)
-            .appendingPathComponent(Repo.parakeetUltra.folderName, isDirectory: true)
+        return ParakeetCache(root: Product.home)
     }()
-    package static var installed: Bool { AsrModels.modelsExist(at: location, version: .ultra) }
+    package static var modelState: ModelState { cache.state }
+    package static var installed: Bool { modelState == .installed }
+    package static var hasFiles: Bool { modelState != .missing }
+
+    package static func removeModel() async throws {
+        try await cache.remove { await Runtime.shared.unload() }
+    }
+
     /// FluidAudio 0.17.7 reserves the second half of a repo's progress for
     /// Core ML compilation. That phase has no useful byte count.
     package enum SetupProgress: Sendable {
@@ -79,35 +84,59 @@ package struct Parakeet: TranscriptionEngine {
         case preparing
     }
     package static func download(progress: @escaping @Sendable (SetupProgress) -> Void) async throws {
-        try ArchiveStore.ensurePrivate(Product.home)
-        try ArchiveStore.ensurePrivate(location.deletingLastPathComponent())
-        _ = try await AsrModels.download(
-            to: location, version: .ultra,
-            progressHandler: { update in
-                switch update.phase {
-                case .listing: progress(.transfer(0))
-                case .downloading: progress(.transfer(min(1, max(0, update.fractionCompleted * 2))))
-                case .compiling: progress(.preparing)
-                @unknown default: break
-                }
-            })
         try Task.checkCancellation()
-        progress(.preparing)
-        guard installed else { throw Reason.localModel }
-        // Confirm the same offline loader as the first take before announcing success.
-        _ = try await Runtime.shared.engine(at: location)
+        try cache.prepare()
+        try await cache.withLock(exclusive: true) {
+            try Task.checkCancellation()
+            if installed {
+                progress(.preparing)
+                _ = try await Runtime.shared.engine(at: cache.directory)
+                return
+            }
+            try cache.beginTransfer()
+            defer { cache.discardEmptyTransfer() }
+            do {
+                // Use the resumable downloader directly. AsrModels.download
+                // skips incomplete repositories when all directories exist.
+                try await ModelHub.download(
+                    .parakeetUltra, to: cache.parent, additionalModelNames: [ModelNames.ASR.vocabularyFile],
+                    // Retry a frozen connection promptly. Slow transfers that
+                    // still deliver data should never be cancelled for speed.
+                    config: DownloadConfig(timeout: 60, minStallBytes: 1, stallWindow: 15),
+                    progressHandler: { update in
+                        switch update.phase {
+                        case .listing: progress(.transfer(0))
+                        case .downloading: progress(.transfer(min(1, max(0, update.fractionCompleted * 2))))
+                        case .compiling: progress(.preparing)
+                        @unknown default: break
+                        }
+                    })
+                try Task.checkCancellation()
+                progress(.preparing)
+                guard cache.complete else { throw Reason.localModel }
+                _ = try await Runtime.shared.engine(at: cache.directory)
+                try Task.checkCancellation()
+                try cache.didValidate()
+            } catch {
+                await Runtime.shared.unload()
+                try Task.checkCancellation()
+                throw error
+            }
+        }
     }
     package func recognize(_ pcm: ArraySlice<Float>) async throws -> SpeechResult {
         let language = try languageHint.flatMap(Language.init(rawValue:))
-        guard Self.installed else { throw Reason.localModel }
         do {
-            let provider = try await Runtime.shared.engine(at: Self.location)
-            var state = TdtDecoderState.make(decoderLayers: await provider.decoderLayerCount)
-            let output = try await provider.transcribe(Array(pcm), decoderState: &state, language: language)
-            let words = output.tokenTimings.map { times in
-                Self.words(times.map { ($0.token, $0.startTime, $0.endTime) })
+            return try await Self.cache.withLock(exclusive: false) {
+                guard Self.installed else { throw Reason.localModel }
+                let provider = try await Runtime.shared.engine(at: Self.cache.directory)
+                var state = TdtDecoderState.make(decoderLayers: await provider.decoderLayerCount)
+                let output = try await provider.transcribe(Array(pcm), decoderState: &state, language: language)
+                let words = output.tokenTimings.map { times in
+                    Self.words(times.map { ($0.token, $0.startTime, $0.endTime) })
+                }
+                return SpeechResult(output.text, words: words)
             }
-            return SpeechResult(output.text, words: words)
         } catch is CancellationError { throw CancellationError() } catch { throw Reason.localModel }
     }
     package static func words(_ input: [(String, Double, Double)]) -> [TimedWord] {
@@ -129,12 +158,20 @@ package struct Parakeet: TranscriptionEngine {
     private actor Runtime {
         static let shared = Runtime()
         private var loaded: AsrManager?
+        func unload() async {
+            let manager = loaded
+            loaded = nil
+            await manager?.cleanup()
+        }
         func engine(at url: URL) async throws -> AsrManager {
+            try Task.checkCancellation()
             if let loaded { return loaded }
             // loadLocal never downloads missing weights or silently changes provider.
             let models = try AsrModels.loadLocal(from: url, version: .ultra)
+            try Task.checkCancellation()
             let manager = AsrManager(config: .default)
             try await manager.loadModels(models)
+            try Task.checkCancellation()
             loaded = manager
             return manager
         }

@@ -170,6 +170,102 @@ struct FrameworkTests {
         #expect(!Composer.card(marker).contains("usage observé"))
     }
 
+    @Test func reactDevToolsKeepsVerifiedFiberAndJSX() throws {
+        var web = try observation("react18-dev")
+        let last = try #require(web.components?.indices.last)
+        web.components?[last].via = "react-devtools"
+        web.leafComponent?.via = "react-devtools"
+        var marker = Marker(number: 1, offsetMs: 120, point: Point(100, 100))
+        marker.web = web
+        let detail = Detail(marker, sections: [.components])
+        #expect(detail.components?.last?.via == "react-devtools")
+        #expect(detail.leafComponent?.via == "react-devtools")
+        #expect(detail.usage?.display == "components/PublishToolbar.tsx:8:5")
+        #expect(detail.template?.display == "components/PublishButton.tsx:4:10")
+        #expect(detail.human(marker, sections: [.components]).contains("React DevTools"))
+        #expect(Composer.card(marker).contains("React DevTools"))
+        web.framework = .vue
+        #expect(Sanitizer.web(web)?.components == nil)
+        #expect(Sanitizer.web(web)?.usage == nil)
+    }
+
+    @Test func nuxtLabelsOnlyTheObservedVueSource() throws {
+        var web = try observation("dev", point: Point(210, 220))
+        web.framework = .vue
+        let page = SourceLocation(file: "app/pages/Editor.vue", via: "type.__file")
+        web.components?[0].definition = page
+        web.nuxt = NuxtEvidence(kind: .page, via: .devtools, source: page)
+        var marker = Marker(number: 1, offsetMs: 120, point: Point(210, 220))
+        marker.web = web
+        let detail = Detail(marker, sections: [.components])
+        #expect(detail.framework == .vue && detail.nuxt?.via == .devtools)
+        #expect(detail.usage?.display == "components/PublishActions.vue:9:5")
+        #expect(detail.human(marker, sections: [.components]).contains("Page Nuxt DevTools"))
+        #expect(Detail(marker, sections: [.dom]).nuxt == nil)
+        let card = Composer.card(marker)
+        #expect(card.contains("Page Nuxt DevTools"))
+        #expect(card.components(separatedBy: page.file).count == 2)
+        let json = try #require(JSONSerialization.jsonObject(with: Coding.encoder.encode(detail)) as? [String: Any])
+        #expect((json["nuxt"] as? [String: Any])?["via"] as? String == "nuxt-devtools")
+        var session = Session(engine: .none)
+        session.durationMs = 180
+        session.markers = [marker]
+        session.finish([])
+        let temp = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let store = ArchiveStore(root: temp)
+        let saved = try store.save(Snapshot(session))
+        let reader = try store.reader(session.id)
+        #expect(try reader.marker(1).web?.nuxt == web.nuxt)
+        #expect(try reader.prompt() == saved.prompt)
+        marker.warnings = [.crossOrigin]
+        #expect(Sanitizer.marker(marker).web?.nuxt == nil)
+        marker.warnings = [.sensitive]
+        #expect(Sanitizer.marker(marker).web == nil)
+
+        let owner = try #require(web.components?.dropLast().last?.definition)
+        marker.warnings = []
+        marker.web?.nuxt = NuxtEvidence(kind: .component, via: .vue, source: owner)
+        let ownerCard = Composer.card(marker)
+        #expect(ownerCard.contains("Composant Nuxt"))
+        #expect(ownerCard.components(separatedBy: owner.file).count == 2)
+
+        web.nuxt = NuxtEvidence(kind: .layout, via: .vue, source: page)
+        #expect(Sanitizer.web(web)?.nuxt == nil)
+        let other = SourceLocation(file: "app/pages/Other.vue", via: "type.__file")
+        web.nuxt = NuxtEvidence(kind: .page, via: .devtools, source: other)
+        #expect(Sanitizer.web(web)?.nuxt == nil)
+        let secret = SourceLocation(file: "app/pages/api-key.vue", via: "type.__file")
+        web.components?[0].definition = secret
+        web.nuxt = NuxtEvidence(kind: .page, via: .vue, source: secret)
+        #expect(Sanitizer.web(web)?.nuxt == nil)
+    }
+
+    @Test func nuxtTemplateIsNeitherACallSiteNorADevToolsComponent() throws {
+        var web = try tableObservation()
+        web.framework = .vue
+        let template = SourceLocation(file: "app/layouts/Default.vue", line: 29, column: 7, via: "data-v-inspector")
+        web.template = template
+        web.nuxt = NuxtEvidence(kind: .layout, via: .template, source: template)
+        let observed = try #require(Sanitizer.web(web))
+        #expect(observed.nuxt?.source.display == "app/layouts/Default.vue:29:7")
+        #expect(observed.usage == nil && observed.components == nil)
+        var marker = Marker(number: 1, offsetMs: 120, point: Point(212, 325))
+        marker.web = observed
+        let card = Composer.card(marker)
+        #expect(card.contains("Layout Nuxt") && !card.contains("DevTools"))
+        #expect(card.components(separatedBy: template.file).count == 2)
+        web.nuxt = NuxtEvidence(kind: .layout, via: .devtools, source: template)
+        #expect(Sanitizer.web(web)?.nuxt == nil)
+        web.nuxt = observed.nuxt
+        web.framework = .react
+        #expect(Sanitizer.web(web)?.nuxt == nil)
+        web.framework = .vue
+        web.template = nil
+        web.vueStyles = [VueStyle(file: template.file, relation: .element)]
+        #expect(Sanitizer.web(web)?.nuxt == nil)
+    }
+
     @Test func rendererDiagnosticsAreIndependent() throws {
         let req = try request(Point(500, 500), diagnostic: true)
         func report(_ statuses: String) throws -> ChromeReport {
@@ -182,11 +278,30 @@ struct FrameworkTests {
         let react = try report(#""vue":"unseen","react":"center""#)
         #expect(react.detected == [.react])
         #expect(react.guidance.title.contains("React") && !react.guidance.title.contains("Vue"))
+        #expect(react.sourceName(for: .react) == "React Fiber")
         let runtime = try report(#""vue":"unseen","react":"runtime""#)
         #expect(runtime.guidance.title == "React détecté")
         let both = try report(#""vue":"nearby","react":"center""#)
         #expect(both.detected == [.react, .vue])
         #expect(both.guidance.title.contains("React et Vue"))
+        let devtools = try report(#""vue":"unseen","react":"nearbyDevtools""#)
+        #expect(devtools.sourceName(for: .react) == "React DevTools")
+        #expect(devtools.guidance.detail.contains("ailleurs"))
+        let mixed = try report(#""vue":"nearbyDevtools","react":"devtools","nuxt":"nearbyDevtools""#)
+        #expect(mixed.detected == [.react, .vue, .nuxt])
+        #expect(mixed.sourceName(for: .nuxt) == "Nuxt DevTools")
+        #expect(mixed.evidenceLabel(for: .vue)?.contains("ailleurs") == true)
+        #expect(mixed.evidenceLabel(for: .nuxt)?.contains("ailleurs") == true)
+        #expect(mixed.evidenceLabel(for: .react)?.contains("centre") == true)
+        let fallback = try report(#""vue":"nearbyTemplate","nuxt":"nearbyTemplate""#)
+        #expect(fallback.detected == [.vue, .nuxt])
+        #expect(fallback.sourceName(for: .nuxt) == "Nuxt")
+        #expect(fallback.evidenceLabel(for: .nuxt)?.contains("Template ailleurs") == true)
+        let trace = try report(#""vue":"nearbyTracer""#)
+        #expect(trace.guidance.title.contains("Vue Tracer") && trace.guidance.detail.contains("ailleurs"))
+        #expect(throws: Reason.invalidResponse) { try report(#""vue":"styles","nuxt":"template""#) }
+        #expect(throws: Reason.invalidResponse) { try report(#""vue":"template","nuxt":"devtools""#) }
+        #expect(throws: Reason.invalidResponse) { try report(#""vue":"center","nuxt":"styles""#) }
         #expect(throws: Reason.invalidResponse) { try report(#""vue":"unseen","react":"untrusted""#) }
         #expect(throws: Reason.invalidResponse) { try report(#""vue":"unseen","react":"styles""#) }
     }

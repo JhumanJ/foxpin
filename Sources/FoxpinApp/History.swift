@@ -191,6 +191,10 @@ extension Studio {
             notice = Reason.localLanguage.message
             return
         }
+        if session.engine == .local && !canUseModel {
+            notice = Reason.localModel.message
+            return
+        }
         guard !phase.busy, backup == nil, session.audio != nil, delivery.begin(session.id) else { return }
         phase = .finalizing
         dismissTask?.cancel()

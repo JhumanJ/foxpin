@@ -345,8 +345,8 @@ struct TransportTests {
             reply(status, version: 2), reply(status, id: UUID().key),
             reply(#""diagnostic":{"dom":false,"vue":"styles"}"#),
             reply(#""diagnostic":{"dom":true,"vue":"unknown"}"#),
-            reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"devtools"}"#),
-            reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"nearbyDevtools"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"unseen","react":"tracer"}"#),
+            reply(#""diagnostic":{"dom":true,"vue":"unseen","nuxt":"nearbyDevtools"}"#),
             reply(#""reason":"permissionDenied""#), reply(status + #","reason":"sensitive""#),
             reply(#""web":{}"#), valid + Data(repeating: 32, count: 513 - valid.count),
         ] {

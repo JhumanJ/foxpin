@@ -4,6 +4,54 @@ import Testing
 @testable import FoxpinCore
 
 struct PreferencesTests {
+    @Test func optionalGuideStepsPersistWithoutEnablingAnything() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        var settings = Preferences()
+        settings.beginGuide(screenAccess: false)
+        #expect(settings.contextStep == .capture)
+        settings.resumeAccess = "ScreenCapture"
+        settings.resumeInGuide = true
+        try settings.save(root: home)
+        var resumed = try Preferences.load(root: home)
+        resumed.beginGuide(screenAccess: false)
+        #expect(resumed == settings)
+        resumed.beginGuide(screenAccess: true)
+        #expect(resumed.contextStep == .chrome)
+        settings.advanceGuide()
+        #expect(settings == resumed)
+        settings.resumeAccess = nil
+        settings.resumeInGuide = nil
+        try settings.save(root: home)
+        var next = try Preferences.load(root: home)
+        next.beginGuide(screenAccess: false)
+        #expect(next.contextStep == .chrome)
+        next.advanceGuide()
+        try next.save(root: home)
+        var finished = try Preferences.load(root: home)
+        finished.beginGuide(screenAccess: false)
+        var earlier = Preferences()
+        earlier.hasSeenGuide = true
+        #expect(finished == earlier)
+        earlier.beginGuide(screenAccess: false)
+        #expect(earlier == finished)
+        #expect(!finished.chrome && finished.origins.isEmpty && finished.contextStep == nil)
+    }
+
+    @Test func guideRespectsExplicitImageAndChromeSettings() {
+        var settings = Preferences()
+        settings.imageMode = .off
+        settings.localSites = false
+        settings.beginGuide(screenAccess: false)
+        #expect(settings.contextStep == .chrome)
+        settings.advanceGuide()
+        #expect(settings.contextStep == nil && settings.imageMode == .off && !settings.localSites)
+        var configured = Preferences()
+        configured.chrome = true
+        configured.beginGuide(screenAccess: true)
+        #expect(configured.contextStep == nil && configured.chrome)
+    }
+
     @Test func firstRunAfterRenameOnlyReadsFormerSettings() throws {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }

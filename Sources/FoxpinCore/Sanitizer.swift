@@ -84,7 +84,7 @@ package enum Sanitizer {
         func component(_ item: Component) -> Component? {
             guard let name = Privacy.identifier(item.name, limit: 80), Privacy.clean(name) != nil else { return nil }
             let react = input.framework == .react
-            guard (item.via == "react-fiber" || item.via == "react-sentry") == react else { return nil }
+            guard (item.isReactFiber || item.via == "react-sentry") == react else { return nil }
             let definition =
                 react || item.definition?.via.hasPrefix("react-") == true || item.definition?.via == "vue-tracer"
                 ? nil : Privacy.source(item.definition)
@@ -114,7 +114,7 @@ package enum Sanitizer {
             if !["react-host-jsx", "react-inspector", "react-sentry"].contains(w.template?.via ?? "") {
                 w.template = nil
             }
-            if w.usage?.via != "react-owner-jsx" || w.components?.allSatisfy({ $0.via == "react-fiber" }) != true
+            if w.usage?.via != "react-owner-jsx" || w.components?.allSatisfy(\.isReactFiber) != true
                 || w.components?.dropLast().last?.ownerCandidate != true
                 || w.components?.last?.ownerCandidate == true || w.template?.display == w.usage?.display
             {
@@ -148,7 +148,28 @@ package enum Sanitizer {
         } else {
             w.ancestorAnnotation = nil
         }
+        w.nuxt = nuxtEvidence(w)
         return w
+    }
+
+    private static func nuxtEvidence(_ web: WebObservation) -> NuxtEvidence? {
+        guard let evidence = web.nuxt, web.framework == .vue, web.dom != nil,
+            let source = Privacy.source(evidence.source), source == evidence.source, !Privacy.sensitiveName(source.file)
+        else { return nil }
+        // A filename alone cannot establish provenance. Keep the Nuxt label
+        // only on the exact source already checked for this target.
+        switch evidence.via {
+        case .template:
+            guard source == web.template, ["data-v-inspector", "vue-tracer"].contains(source.via) else { return nil }
+        case .vue, .devtools:
+            guard source.via == "type.__file", web.components?.contains(where: { $0.definition == source }) == true
+            else { return nil }
+        }
+        let folder = source.file.split(separator: "/").dropLast().first {
+            ["pages", "layouts", "components"].contains($0)
+        }
+        guard folder.map(String.init) == evidence.kind.rawValue + "s" else { return nil }
+        return NuxtEvidence(kind: evidence.kind, via: evidence.via, source: source)
     }
     package static func marker(_ input: Marker) -> Marker {
         var m = input
@@ -186,6 +207,7 @@ package enum Sanitizer {
             m.web?.dom?.tableCell?.rowLabel = nil
             m.web?.dom?.tableCell?.rowPath = nil
             m.web?.slot = nil
+            m.web?.nuxt = nil
         }
         if m.kind == .region {
             m.web?.dom = nil
@@ -196,6 +218,7 @@ package enum Sanitizer {
             m.web?.slot = nil
             m.web?.usage = nil
             m.web?.template = nil
+            m.web?.nuxt = nil
             m.web?.vueStyles = nil
         }
         return m

@@ -65,11 +65,25 @@ import FoxpinMac
     @Published var shortcutIssue: (action: ShortcutAction, message: String)?
     var shortcutMonitor: Any?
     @Published var hasKey = false
-    @Published var hasModel = false
-    @Published var downloading = false
-    @Published var downloadProgress: Double = 0
-    @Published var compilingModel = false
+    enum ModelActivity: Equatable {
+        case idle
+        case transfer(Double)
+        case preparing, cancelling, removing
+        var cancellable: Bool {
+            switch self {
+            case .transfer, .preparing: true
+            default: false
+            }
+        }
+    }
+    @Published var modelActivity = ModelActivity.idle
+    @Published var modelState = Parakeet.ModelState.missing
     @Published var modelCheckFailed = false
+    private var modelTask: Task<Void, Never>?
+    private var modelRequest = UUID()
+    var hasModel: Bool { modelActivity == .idle && modelState == .installed && !modelCheckFailed }
+    var canManageModel: Bool { modelActivity == .idle && !phase.busy && !installing }
+    var canUseModel: Bool { modelActivity == .idle && !modelCheckFailed && Parakeet.installed }
     @Published var access = Permissions.accessibility
     @Published var screenAccess = Permissions.screen
     @Published var micAccess = Permissions.microphone
@@ -181,6 +195,8 @@ import FoxpinMac
 
     func openGuide(returnTo screen: Screen? = nil) {
         let resume = preferences.resumeAccess.flatMap(SystemAccess.init(rawValue:))
+        let inGuide = preferences.resumeInGuide == true
+        preferences.beginGuide(screenAccess: screenAccess)
         if let resume {
             askedFor.insert(resume)
             // A restart can complete the mic grant after the user skipped pointing.
@@ -194,13 +210,12 @@ import FoxpinMac
         // Every explicit launch opens a usable window, even on an already configured Mac.
         let next: Screen =
             switch resume {
-            case .capture: .permissions
-            case .automation: .chrome
+            case .capture: inGuide ? .setup : .permissions
+            case .automation: inGuide ? .setup : .chrome
             case .accessibility, .microphone: screen == .permissions ? .permissions : .setup
             case nil: screen ?? .setup
             }
         openScreen?(needsInstallation ? .setup : next)
-        preferences.hasSeenGuide = true
     }
     func configureKeys() {
         #if DEBUG
@@ -211,6 +226,7 @@ import FoxpinMac
         conflictingKeys = keys.configure(recording: phase.live || phase == .preparing, preferences: preferences)
     }
     func close() {
+        cancelModelDownload()
         siteIcons.stop()
         stopShortcutCapture()
         permissionGuide.dismiss()
@@ -240,9 +256,9 @@ import FoxpinMac
             if trusted { voiceOnlySetup = false }
         }
         if screenAccess != captured { screenAccess = captured }
+        if captured && preferences.contextStep == .capture { preferences.advanceGuide() }
         if micAccess != microphone { micAccess = microphone }
-        let installed = !downloading && !modelCheckFailed && Parakeet.installed
-        if hasModel != installed { hasModel = installed }
+        if modelActivity == .idle { refreshModel() }
         if let waitingFor, step(for: waitingFor) == .granted { finishAccessStep() }
     }
     private var keyGeneration = UUID()
@@ -271,38 +287,78 @@ import FoxpinMac
                 ? localizedText("Clé enregistrée dans le Trousseau.") : localizedText("Clé supprimée du Trousseau.")
         } catch { notice = (error as? Reason)?.message ?? localizedText("Écriture dans le Trousseau impossible.") }
     }
-    func downloadModel() {
-        guard !downloading else { return }
-        downloading = true
-        compilingModel = false
-        modelCheckFailed = false
-        downloadProgress = 0
-        Task {
-            defer {
-                downloading = false
-                refreshPermissions()
-            }
+    private func refreshModel() {
+        let state = Parakeet.modelState
+        if state != modelState { modelState = state }
+        if state == .missing && modelCheckFailed { modelCheckFailed = false }
+    }
+
+    typealias ModelDownload = (@escaping @Sendable (Parakeet.SetupProgress) -> Void) async throws -> Void
+    func downloadModel(using download: @escaping ModelDownload = Parakeet.download) {
+        guard canManageModel, !hasModel else { return }
+        let request = UUID()
+        modelRequest = request
+        modelActivity = .transfer(0)
+        notice = nil
+        modelTask = Task { [self] in
+            defer { finishModelOperation() }
             do {
-                try await Parakeet.download { value in
+                try Task.checkCancellation()
+                try await download { [weak self] value in
                     Task { @MainActor in
-                        guard self.downloading else { return }
+                        guard let self, self.modelRequest == request, case .transfer(let prior) = self.modelActivity
+                        else { return }
                         switch value {
-                        case .transfer(let fraction): self.downloadProgress = max(self.downloadProgress, fraction)
-                        case .preparing: self.compilingModel = true
+                        case .transfer(let fraction): self.modelActivity = .transfer(max(prior, fraction))
+                        case .preparing: self.modelActivity = .preparing
                         }
                     }
                 }
+                modelCheckFailed = false
                 notice = localizedText("Modèle local prêt.")
             } catch {
-                modelCheckFailed = Parakeet.installed
-                notice =
-                    modelCheckFailed
-                    ? localizedText(
-                        "Le modèle est présent mais ne peut pas être chargé. Réessayez ou vérifiez ses fichiers.")
-                    : localizedText("Téléchargement interrompu. Vérifiez la connexion et l’espace disponible.")
+                if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                    notice = localizedText("Téléchargement annulé.")
+                } else {
+                    modelCheckFailed = modelActivity == .preparing || Parakeet.installed
+                    notice =
+                        modelCheckFailed
+                        ? localizedText(
+                            "Le modèle est présent mais ne peut pas être chargé. Réessayez ou vérifiez ses fichiers.")
+                        : localizedText("Téléchargement interrompu. Vérifiez la connexion et l’espace disponible.")
+                }
             }
         }
     }
+    func cancelModelDownload() {
+        guard modelActivity.cancellable else { return }
+        modelActivity = .cancelling
+        modelTask?.cancel()
+    }
+    func removeModel() {
+        guard canManageModel, modelState != .missing else { return }
+        modelActivity = .removing
+        notice = nil
+        modelTask = Task {
+            defer { finishModelOperation() }
+            do {
+                try await Parakeet.removeModel()
+                modelCheckFailed = false
+                notice = localizedText("Parakeet supprimé de ce Mac.")
+            } catch Reason.busy {
+                notice = Reason.busy.message
+            } catch {
+                notice = localizedText(
+                    "Impossible de supprimer Parakeet. Vérifiez les droits sur le dossier des modèles.")
+            }
+        }
+    }
+    private func finishModelOperation() {
+        modelTask = nil
+        refreshModel()
+        modelActivity = .idle
+    }
+
     func diagnose(consent: Bool, expectedOrigin: String? = nil) {
         guard !diagnosing, preferences.chrome else { return }
         if consent && needsInstallation {

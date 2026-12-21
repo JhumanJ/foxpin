@@ -25,3 +25,4 @@ assert any("bouton" in span["text"].lower() for span in spans)
 assert sum(len(span.get("words", [])) for span in spans) > 10
 print("CLI local · retranscription M4A, composant et capture ciblée vérifiés")
 PY
+FOXPIN_TEST_MODEL_REMOVAL=1 swift test --skip-build --filter removeLoadedParakeet

@@ -79,6 +79,91 @@
     button.style.left="20%";button.style.top="20%";
     const nearby=diagnostic();
     pass(nearby.diagnostic?.react==="nearby" && !point("#plain").web?.framework,"Diagnostic indépendant des gestes",nearby);
+    plain.style.cssText="position:fixed;left:45%;top:45%;width:10%;height:10%;z-index:10";
+    plain.setAttribute("data-inspector-relative-path","components/PlainControl.tsx");
+    plain.setAttribute("data-inspector-line","12");
+    plain.setAttribute("data-inspector-column","3");
+    pass(diagnostic().diagnostic?.react==="nearby" && point("#plain").web.template?.line===12 &&
+      !point("#plain").web.components,"Fiber voisin préféré à la position JSX centrale");
+    plain.setAttribute("data-sentry-source-file","PlainControl.tsx");
+    plain.setAttribute("data-sentry-component","PlainControl");
+    pass(diagnostic().diagnostic?.react==="nearby" && point("#plain").web.components.at(-1).via==="react-sentry",
+      "Le nom Sentry central ne masque pas un Fiber vérifié ailleurs");
+
+    // Keep React's actual host nodes, current tree and (when present) JSX
+    // positions. Only the DevTools registries are simulated.
+    const root=$("#root");
+    const link=Object.getOwnPropertyNames(root).find(k=>k.startsWith("__reactContainer$"));
+    const fiberRoot=root[link]?.stateNode;
+    pass(fiberRoot?.current?.stateNode===fiberRoot && fiberRoot.containerInfo===root,"Racine active du rendu réel");
+    const renderer={rendererPackageName:"react-dom",version:window.fixtureVersion};
+    let invoked=0;
+    const forbidden=()=>{invoked++; throw Error("API ou donnée privée consultée");};
+    renderer.findFiberByHostInstance=forbidden;
+    const hook=window.__REACT_DEVTOOLS_GLOBAL_HOOK__={
+      renderers:new Map([[1,renderer]]),_fiberRoots:new Map(),getFiberRoots:forbidden
+    };
+    try {
+      pass(diagnostic().diagnostic?.react==="nearby" && point("path").web.components.at(-1).via==="react-fiber",
+        "Hook vide, provenance Fiber conservée");
+      hook._fiberRoots.set(1,new Set([{current:fiberRoot.current,containerInfo:root}]));
+      pass(diagnostic().diagnostic?.react==="nearby","Racine étrangère pointant sur le bon arbre rejetée");
+      hook._fiberRoots.set(1,new Set([fiberRoot]));
+      renderer.rendererPackageName="react-native";
+      pass(diagnostic().diagnostic?.react==="nearby","Moteur non DOM ignoré");
+      renderer.rendererPackageName="react-dom";
+      const withTools=diagnostic(), registered=point("path").web;
+      pass(withTools.diagnostic?.react==="nearbyDevtools" && !withTools.web &&
+        !/Publish|PlainControl|\.tsx|SECRET/.test(JSON.stringify(withTools)) &&
+        point("#plain").web.components.at(-1).name==="PlainControl",
+        "DevTools ailleurs, aucun détail dans le diagnostic ni transfert au centre",withTools);
+      pass(registered.components.at(-1).via==="react-devtools" &&
+        registered.components.map(c=>c.name).join("/")===updated.components.map(c=>c.name).join("/") &&
+        JSON.stringify(registered.usage)===JSON.stringify(updated.usage) &&
+        JSON.stringify(registered.template)===JSON.stringify(updated.template),
+        "DevTools conserve la hiérarchie et les preuves JSX natives",registered.components);
+      const peer=document.createElement("aside"), anotherRoot={containerInfo:peer};
+      document.body.appendChild(peer);
+      anotherRoot.current={tag:3,stateNode:anotherRoot};
+      for (const key of ["ownerDocument","getRootNode"]) Object.defineProperty(peer,key,{get:forbidden});
+      hook._fiberRoots.set(1,new Set([anotherRoot,fiberRoot]));
+      pass(diagnostic().diagnostic?.react==="nearbyDevtools" && invoked===0,
+        "Plusieurs racines, aucun getter DOM de l’autre application évalué");
+      peer.remove();
+      hook._fiberRoots.set(1,new Set([fiberRoot,...Array.from({length:33},()=>({}))]));
+      pass(diagnostic().diagnostic?.react==="nearby","Registre React démesuré ignoré, preuve native conservée");
+      hook._fiberRoots.set(1,new Set([fiberRoot]));
+      const key=Object.getOwnPropertyNames(button).find(k=>k.startsWith("__reactFiber$"));
+      const descriptor=Object.getOwnPropertyDescriptor(button,key);
+      try {
+        delete button[key];
+        const fromRoot=point("path").web;
+        pass(fromRoot.components?.at(-1)?.via==="react-devtools" &&
+          fromRoot.components.at(-1).name==="PublishButton","Parcours DevTools sans lien Fiber direct",fromRoot);
+        const clone=button.cloneNode(true);
+        clone.style.zIndex="20";button.after(clone);
+        try {
+          pass(!point("path").web?.components,"Un clone au même endroit ne peut pas emprunter la racine React");
+        } finally { clone.remove(); }
+      } finally { Object.defineProperty(button,key,descriptor); }
+      button.style.left="45%";button.style.top="45%";plain.style.visibility="hidden";
+      pass(diagnostic().diagnostic?.react==="devtools","Composant central confirmé par React DevTools");
+      button.style.left="20%";button.style.top="20%";plain.style.visibility="";
+      hook._renderers={2:renderer};hook._fiberRoots={2:new Set([fiberRoot])};delete hook.renderers;
+      pass(diagnostic().diagnostic?.react==="nearbyDevtools","Registre historique avec racines par identifiant");
+      Object.defineProperty(hook._fiberRoots,"2",{configurable:true,get:forbidden});
+      pass(diagnostic().diagnostic?.react==="nearby" && invoked===0,
+        "Aucune méthode ni aucun getter de React DevTools appelé");
+      hook._fiberRoots={2:new Set([fiberRoot])};
+      button.setAttribute("data-foxpin-private","true");
+      pass(diagnostic().diagnostic?.react==="template" && point("path").reason==="sensitive",
+        "Un Fiber protégé n’enrichit pas les annotations publiques");
+      button.removeAttribute("data-foxpin-private");
+    } finally {
+      delete window.__REACT_DEVTOOLS_GLOBAL_HOOK__;
+      for (const key of ["style","data-inspector-relative-path","data-inspector-line","data-inspector-column",
+        "data-sentry-source-file","data-sentry-component"]) plain.removeAttribute(key);
+    }
     window.addVueIsland();
     const mixed=diagnostic();
     pass(mixed.diagnostic?.vue==="nearby" && mixed.diagnostic?.react==="nearby","Diagnostic mixte",mixed);
@@ -88,6 +173,9 @@
     button.setAttribute("data-foxpin-private","true");
     pass(point("path").reason==="sensitive","Cible React privée");
     window.mountTable();
+    // Leave the active registry visible to the page only. The same document
+    // will be inspected from a separate JavaScript world by the runner.
+    window.__REACT_DEVTOOLS_GLOBAL_HOOK__=hook;
     return JSON.stringify({tests,result,nested});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

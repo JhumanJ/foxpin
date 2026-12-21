@@ -45,9 +45,11 @@ package struct ChromeReport: Sendable {
     package var dom: Bool?
     package enum Detection: String, Decodable, Sendable {
         case center, nearby, devtools, nearbyDevtools, styles, nearbyStyles, runtime, template, unseen, loading
+        case nearbyTemplate, tracer, nearbyTracer
     }
     package var vue: Detection?
     package var react: Detection?
+    package var nuxt: Detection?
     package var origin: String?
     package var reason: Reason?
     package init(reason: Reason? = nil) { self.reason = reason }
@@ -59,6 +61,7 @@ package struct ChromeReport: Sendable {
                 let dom: Bool
                 let vue: Detection
                 let react: Detection?
+                let nuxt: Detection?
             }
             let version: Int
             let nonce: String
@@ -76,12 +79,31 @@ package struct ChromeReport: Sendable {
             else { throw Reason.invalidResponse }
             throw reason
         }
-        guard let status = reply.diagnostic, status.dom,
-            ![Detection.styles, .nearbyStyles, .devtools, .nearbyDevtools].contains(where: { $0 == status.react })
-        else { throw Reason.invalidResponse }
+        guard let status = reply.diagnostic, status.dom else { throw Reason.invalidResponse }
+        if let react = status.react {
+            switch react {
+            case .center, .nearby, .devtools, .nearbyDevtools, .runtime, .template, .nearbyTemplate, .unseen: break
+            default: throw Reason.invalidResponse
+            }
+        }
+        if let nuxt = status.nuxt {
+            // Nuxt is additional provenance on a Vue component or source.
+            // Neither a runtime hint nor a style can establish that link.
+            let component = [Detection.center, .nearby, .devtools, .nearbyDevtools].contains(status.vue)
+            switch nuxt {
+            case .center, .nearby, .devtools, .nearbyDevtools:
+                guard component else { throw Reason.invalidResponse }
+            case .template, .nearbyTemplate:
+                guard component || [.template, .nearbyTemplate, .tracer, .nearbyTracer].contains(status.vue) else {
+                    throw Reason.invalidResponse
+                }
+            default: throw Reason.invalidResponse
+            }
+        }
         dom = true
         vue = status.vue
         react = status.react
+        nuxt = status.nuxt
     }
 }
 

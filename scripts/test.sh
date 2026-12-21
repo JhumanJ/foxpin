@@ -9,6 +9,7 @@ swift build --product foxpin
 export FOXPIN_FIXTURE_ROOT="$PWD/build/Exemple"
 # Several timing tests share MainActor. Isolate their wall-clock budgets from unrelated suites.
 swift test --no-parallel
+python3 scripts/test-model-cancellation.py
 bin=$(swift build --show-bin-path)
 python3 scripts/cli_test.py "$bin/foxpin" "$FOXPIN_FIXTURE_ROOT"
 git diff --check

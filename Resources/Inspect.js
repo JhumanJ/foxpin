@@ -165,7 +165,9 @@
     if (typeof value !== "string" || value.length > 1024 || value.includes("..")) return;
     const clean = value.replace(/\\/g,"/").split(/[?#]/)[0];
     const jsx = via === "react-host-jsx" || via === "react-owner-jsx" || via === "react-inspector";
-    if (jsx && /(?:^|\/)(?:node_modules|\.next|dist|build)\//.test(clean)) return;
+    // Exclude dependencies and generated output before trimming absolute
+    // paths. A package's components/ directory is not a Nuxt application.
+    if (/(?:^|\/)(?:node_modules|\.next|\.nuxt|\.output|dist|build)\//i.test(clean)) return;
     const m = jsx ? clean.match(/^(.*\.[jt]sx?)$/) : clean.match(/^(.*\.vue)(?::(\d+)(?::(\d+))?)?$/i);
     if (!m) return;
     const pieces = m[1].replace(/^(?:[A-Za-z][A-Za-z0-9+.-]*:)?\/\/[^/]*/,"").split("/").filter(Boolean);
@@ -296,7 +298,15 @@
     const roots=new Map();
     toolRoots.set(doc,roots);
     const view=doc.defaultView, hook=own(view,"__VUE_DEVTOOLS_GLOBAL_HOOK__");
-    for (const list of [own(view,"__VUE_DEVTOOLS_KIT_APP_RECORDS__"),own(hook,"appRecords"),own(hook,"apps")]) {
+    // Nuxt DevTools exposes its own host client, independent of Vue DevTools.
+    // Its Vue app is the only link used. No payload, router, inspector state,
+    // metrics, commands, getters or panel interactions.
+    const client=own(view,"__NUXT_DEVTOOLS_HOST__");
+    const tools=own(client,"devtools"), inspector=own(client,"inspector");
+    const nuxtApp=tools && typeof tools==="object" && inspector && typeof inspector==="object" &&
+      own(own(client,"nuxt"),"vueApp");
+    const nuxtRecords=nuxtApp ? [nuxtApp] : undefined;
+    for (const list of [own(view,"__VUE_DEVTOOLS_KIT_APP_RECORDS__"),own(hook,"appRecords"),own(hook,"apps"),nuxtRecords]) {
       const count=own(list,"length");
       if (!Array.isArray(list) || !Number.isSafeInteger(count) || count>32) continue;
       for (let i=0;i<count;i++) {
@@ -311,7 +321,9 @@
             own(root,"root")!==root || own(root,"isMounted")!==true ||
             own(own(root,"appContext"),"app")!==app) continue;
         // A stale record and a live app must not compete for one container.
-        roots.set(mount,!roots.has(mount) || roots.get(mount)===vnode ? vnode : null);
+        const existing=roots.get(mount);
+        if (roots.has(mount) && existing?.vnode!==vnode) { roots.set(mount,null); continue; }
+        roots.set(mount,{vnode,vue:!!existing?.vue || list!==nuxtRecords,nuxt:app===nuxtApp});
       }
     }
     return roots;
@@ -320,27 +332,34 @@
     const roots=registeredRoots(el.ownerDocument);
     if (!roots.size) return;
     for (let node=el,i=0; node && i<64; node=node.parentElement,i++) {
-      if (!roots.has(node)) continue;
-      const tree=roots.get(node);
+      if (!roots.has(node)) {
+        if (own(node,"__vue_app__")) return;
+        continue;
+      }
+      const record=roots.get(node), tree=record?.vnode;
       if (!tree) return;
       const root=own(tree,"component"), app=own(own(root,"appContext"),"app");
       if (own(node,"__vue_app__") && own(node,"__vue_app__")!==app) return;
       const instance=renderedOwner(tree,el);
-      if (own(instance,"root")===root && own(own(instance,"appContext"),"app")===app) return instance;
+      if (own(instance,"root")===root && own(own(instance,"appContext"),"app")===app)
+        return {instance,vue:record.vue,nuxt:record.nuxt};
       return;
     }
   }
   function ownerOf(el) {
     const direct=instanceOf(el);
-    if (direct) return {instance:direct, via:"vueNode"};
-    const mount=mountOf(el);
-    const rendered=mount && renderedOwner(own(mount,"_vnode"),el);
-    if (rendered) return {instance:rendered, via:"vnode.el"};
     try {
       const registered=devToolsOwner(el);
-      // Do not silently promote the parent of an unnamed or filtered owner.
-      if (registered && componentOf(registered)) return {instance:registered,via:"vueDevTools"};
+      // A stale registry must not displace a direct owner, nor silently
+      // promote the parent of a filtered or anonymous component.
+      if (registered && (!direct || registered.instance===direct) && componentOf(registered.instance))
+        return {instance:registered.instance,nuxt:registered.nuxt,
+          via:registered.vue ? "vueDevTools" : direct ? "vueNode" : "vnode.el"};
     } catch { /* Incompatible or revoked registry. Preserve DOM metadata. */ }
+    if (direct) return {instance:direct,via:"vueNode"};
+    const mount=mountOf(el);
+    const rendered=mount && renderedOwner(own(mount,"_vnode"),el);
+    if (rendered) return {instance:rendered,via:"vnode.el"};
     return {};
   }
   function componentOf(inst,via="vueNode") {
@@ -412,6 +431,25 @@
       if (position) return {...position,line,column:column || undefined};
     } catch { /* Optional metadata only. */ }
   }
+  function nuxtEvidence(target,registered,chain,template) {
+    if (!template && !chain.length) return;
+    if (!registered) {
+      // In an isolated world the two DOM markers identify a Nuxt mount,
+      // not a component. Require a separate source on this exact target.
+      const mount=target.closest("#__nuxt"), nearest=target.closest("[data-v-app]");
+      if (!mount || (nearest && nearest!==mount) ||
+          !target.ownerDocument.querySelector('script#__NUXT_DATA__[data-nuxt-data][type="application/json"]')) return;
+    }
+    const evidence=(source,via)=>{
+      if (!source || !source.file.endsWith(".vue") || sensitiveName(source.file)) return;
+      const part=source.file.match(/(?:^|\/)(pages|layouts|components)\//)?.[1];
+      if (part) return {kind:part.slice(0,-1),source,via};
+    };
+    const definitions=chain.map(c=>evidence(c.definition,registered ? "nuxt-devtools" : "vue")).filter(Boolean);
+    // The nearest page or layout adds context to the component already
+    // selected in Vue. No style, neighbouring hit or generic wrapper counts.
+    return definitions.find(c=>c.kind!=="component") || definitions[0] || evidence(template,"template");
+  }
   function vue(leaf, target) {
     // A slotted icon may have a different render owner than its enclosing button.
     // Use the button's own vnode to locate the call site. Record the icon separately.
@@ -422,8 +460,8 @@
     // Separate enclosing annotations and scoped styles remain available.
     const initial=targetInstance;
     let owner;
-    const template = source(target.getAttribute("data-v-inspector"),"data-v-inspector")
-      || tracedPosition(target,own(target,"__vnode"));
+    const template = tracedPosition(target,own(target,"__vnode"))
+      || source(target.getAttribute("data-v-inspector"),"data-v-inspector");
     const seen = new Set(), chain = [];
     let usage;
     for (let inst=initial; inst && seen.size<24 && !seen.has(inst); inst=own(inst,"parent")) {
@@ -455,18 +493,13 @@
     const kept = chain.length<=limit ? chain : [...chain.slice(0,limit-2),
       ...chain.slice(limit-2).filter(c=>/(^|\/)(pages|layouts)\//.test(c.definition?.file||"")).slice(-2)];
     const slot=leaf!==target && targetInstance ? renderedSlot(targetInstance,leaf) : undefined;
-    return {components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot};
+    const nuxt=nuxtEvidence(target,candidate.nuxt,kept,template);
+    return {components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot,nuxt};
   }
 
-  // React DOM 18/19 attaches a host Fiber using a per-renderer suffix. Do not
-  // inspect props, hooks, user state, refs, stack traces or the DevTools hook.
-  function reactPath(el) {
-    if (!el) return;
-    const keys = Object.getOwnPropertyNames(el);
-    if (keys.length > 128) return;
-    const links = keys.filter(k=>/^__reactFiber\$[a-z0-9]{1,32}$/.test(k));
-    if (links.length !== 1) return;
-    const original = own(el,links[0]);
+  // React DOM 18/19 attaches a host Fiber using a per-renderer suffix.
+  // Never inspect props, hooks, user state, refs or stack traces.
+  function currentPath(el,original,roots) {
     // The host may point at the previous render. Only accept a branch leading
     // to the current root, including portals whose DOM parent is elsewhere.
     for (const host of [original, own(original,"alternate")]) {
@@ -476,10 +509,85 @@
       for (let f=host; f && path.length<192 && !seen.has(f); f=own(f,"return")) {
         seen.add(f);
         if (own(f,"tag") === 3) {
-          if (own(own(f,"stateNode"),"current") === f) return path;
+          const root=own(f,"stateNode");
+          if (own(root,"current") === f) return {path,via:roots.has(root) ? "react-devtools" : "react-fiber"};
           break;
         }
         path.push(f);
+      }
+    }
+  }
+  // A passive React DevTools registry can confirm a live Fiber root. Most
+  // newer hooks expose roots only through a function. Never invoke it or
+  // count the hook or a renderer version alone as evidence.
+  const reactRegistries=new Map();
+  function registeredReactRoots(doc) {
+    if (reactRegistries.has(doc)) return reactRegistries.get(doc);
+    const roots=new Set();
+    reactRegistries.set(doc,roots);
+    const hook=own(doc.defaultView,"__REACT_DEVTOOLS_GLOBAL_HOOK__");
+    const registry=own(hook,"_fiberRoots"), renderers=own(hook,"renderers") || own(hook,"_renderers");
+    if (!registry || !renderers) return roots;
+    try {
+      const byID=registry instanceof Map || registry instanceof doc.defaultView.Map;
+      const mapped=renderers instanceof Map || renderers instanceof doc.defaultView.Map;
+      const ids=byID ? Map.prototype.keys.call(registry) : Object.getOwnPropertyNames(registry);
+      let budget=32;
+      for (const id of ids) {
+        if (--budget<0) { roots.clear(); return roots; }
+        if (!(Number.isSafeInteger(id) || typeof id==="string" && /^[a-z0-9]{1,32}$/i.test(id))) continue;
+        const renderer=mapped ? Map.prototype.get.call(renderers,id) : own(renderers,id);
+        if (own(renderer,"rendererPackageName")!=="react-dom" ||
+            !/^1[89]\./.test(safe(own(renderer,"version"),48)||"")) continue;
+        const group=byID ? Map.prototype.get.call(registry,id) : own(registry,id);
+        if (!group) continue;
+        for (const root of Set.prototype.values.call(group)) {
+          if (--budget<0) { roots.clear(); return roots; }
+          const current=own(root,"current"), mount=own(root,"containerInfo");
+          if (own(current,"tag")!==3 || own(current,"stateNode")!==root ||
+              !(mount instanceof doc.defaultView.Node) ||
+              doc.defaultView.Node.prototype.getRootNode.call(mount,{composed:true})!==doc) continue;
+          roots.add(root);
+        }
+      }
+    } catch { roots.clear(); }
+    return roots;
+  }
+  function reactPath(el) {
+    if (!el) return;
+    const keys=Object.getOwnPropertyNames(el);
+    if (keys.length>128) return;
+    const links=keys.filter(k=>/^__reactFiber\$[a-z0-9]{1,32}$/.test(k));
+    if (links.length>1) return;
+    const roots=registeredReactRoots(el.ownerDocument);
+    const direct=links.length===1 ? currentPath(el,own(el,links[0]),roots) : undefined;
+    if (direct || !roots.size) return direct;
+    // Missing DOM expando. Walk only registered, current trees covering
+    // this element and require the exact host and the same return chain.
+    const seen=new Set(), ElementType=el.ownerDocument.defaultView.Element;
+    let budget=640;
+    function descend(f,depth) {
+      if (!f || --budget<0 || depth>192 || seen.has(f)) return;
+      seen.add(f);
+      if ([5,26,27].includes(own(f,"tag"))) {
+        const host=own(f,"stateNode");
+        if (host===el) return f;
+        if (!(host instanceof ElementType) || !ElementType.prototype.contains.call(host,el)) return;
+      }
+      for (let child=own(f,"child"); child && budget>0; child=own(child,"sibling")) {
+        if (seen.has(child)) break;
+        const match=descend(child,depth+1);
+        if (match) return match;
+      }
+    }
+    for (const root of roots) {
+      const mount=own(root,"containerInfo");
+      if (!el.ownerDocument.defaultView.Node.prototype.contains.call(mount,el)) continue;
+      const match=descend(own(root,"current"),0);
+      if (match) {
+        const result=currentPath(el,match,roots);
+        if (result?.via==="react-devtools" && result.path[0]===match &&
+            own(result.path.at(-1),"return")===own(root,"current")) return result;
       }
     }
   }
@@ -510,7 +618,7 @@
   function sameFiber(a,b) {
     return !!a && !!b && (a===b || (own(a,"alternate")===b && own(b,"alternate")===a));
   }
-  function react(leaf,target,path) {
+  function react(leaf,target,{path,via}) {
     const host = path[0], chain = [];
     let child, owner, usage;
     for (const f of path) {
@@ -521,7 +629,7 @@
         owner = own(f,"_debugOwner");
       }
       const candidate = f!==child && sameFiber(f,owner);
-      const entry = {name,via:"react-fiber",ownerCandidate:candidate};
+      const entry = {name,via,ownerCandidate:candidate};
       // A memo wrapper and its wrapped implementation can have the same name.
       const last = chain.at(-1);
       if (last && last.name === name && own(f,"tag") === 14) continue;
@@ -534,11 +642,11 @@
     let leafComponent;
     if (leaf !== target) {
       const inner = reactPath(leaf);
-      const cutoff = inner?.findIndex(f=>sameFiber(host,f));
+      const cutoff = inner?.path.findIndex(f=>sameFiber(host,f));
       if (cutoff>0) {
-        for (const f of inner.slice(0,cutoff)) {
+        for (const f of inner.path.slice(0,cutoff)) {
           const name = reactName(f);
-          if (name) { leafComponent = {name,via:"react-fiber"}; break; }
+          if (name) { leafComponent = {name,via:inner.via}; break; }
         }
       }
     }
@@ -601,15 +709,22 @@
       if (instanceOf(target)) return {};
       const details=react(leaf,target,path);
       const attributes=reactAttributes(leaf,target);
-      if (!details.components && attributes?.components) return attributes;
+      // A Sentry annotation may supply an otherwise anonymous component.
+      // Keep any more precise JSX location or nested Fiber already verified.
+      if (!details.components && attributes?.components) {
+        details.components=attributes.components;
+        if (!details.leafComponent) details.leafComponent=attributes.leafComponent;
+      }
       if (!details.template && attributes?.template) details.template=attributes.template;
       if (!details.components && !details.template) Object.assign(details,enclosingAnnotation(target,"react"));
       return details;
     }
-    const attributes=reactAttributes(leaf,target);
-    if (attributes && !instanceOf(target) && !target.hasAttribute("data-v-inspector")) return attributes;
     const info = vue(leaf,target);
     if (info.components || info.leafComponent || info.template || instanceOf(target)) info.framework="vue";
+    if (!info.framework) {
+      const attributes=reactAttributes(leaf,target);
+      if (attributes) return attributes;
+    }
     if (!info.components && !info.template && !info.leafComponent) {
       const expected=info.framework || (target.closest("[data-v-app]") || scopedStyles(leaf,target)?.length ? "vue" : undefined);
       Object.assign(info,enclosingAnnotation(target,expected));
@@ -869,8 +984,17 @@
     if (center.sensitive) return reply({reason:"sensitive"});
     if (center.reason) return reply({reason:center.reason});
     if (center.isolated) return reply({reason:"crossOrigin"});
-    const visited = new Set(), found = {vue:"unseen"};
-    const named = state=>["center","nearby","devtools","nearbyDevtools"].includes(state);
+    const visited=new Set(), found={vue:"unseen"}, score={};
+    // At equal confidence keep the center. Only diagnostic statuses leave
+    // this pass, never names, positions, paths or an adjacent marker.
+    const rank={runtime:1,styles:2,template:3,tracer:4,center:5,devtools:6};
+    const nearby={runtime:"runtime",styles:"nearbyStyles",template:"nearbyTemplate",tracer:"nearbyTracer",
+      center:"nearby",devtools:"nearbyDevtools"};
+    function offer(kind,level,position) {
+      if (rank[level]<=(score[kind]||0)) return;
+      score[kind]=rank[level];
+      found[kind]=position==="center" ? level : nearby[level];
+    }
     function probe(sample,position) {
       const {leaf,target}=sample;
       if (!target || sample.isolated || sample.sensitive || visited.has(leaf)) return;
@@ -878,27 +1002,30 @@
       try {
         const info=componentsFor(leaf,target);
         const kind=info.framework;
-        if (kind && !named(found[kind]) && !["template","styles"].includes(found[kind])) {
-          if (info.components?.length || info.leafComponent) {
-            const selected=info.components?.at(-1) || info.leafComponent;
-            found[kind]=["vueDevTools","vueDevTools.file-name"].includes(selected.via)
-              ? (position==="center" ? "devtools" : "nearbyDevtools") : position;
+        if (kind) {
+          offer(kind,"runtime",position);
+          if (info.template || info.ancestorAnnotation)
+            offer(kind,info.template?.via==="vue-tracer" ? "tracer" : "template",position);
+          for (const selected of [info.components?.at(-1),info.leafComponent]) {
+            if (!selected || selected.via==="react-sentry") continue;
+            const tools=["vueDevTools","vueDevTools.file-name","react-devtools"].includes(selected.via);
+            offer(kind,tools ? "devtools" : "center",position);
           }
-          else if (info.template || info.ancestorAnnotation) found[kind]="template";
-          else if (!found[kind] || found[kind]==="unseen") found[kind]="runtime";
+          if (info.nuxt) offer("nuxt",info.nuxt.via==="nuxt-devtools" ? "devtools" :
+            info.nuxt.via==="vue" ? "center" : "template",position);
         }
-        if (!kind && found.vue==="unseen" && (mountOf(target) || instanceOf(leaf) || target.closest("[data-v-app]"))) found.vue="runtime";
-        if (kind!=="react" && ["unseen","runtime"].includes(found.vue) && scopedStyles(leaf,target)?.length) {
-          found.vue=position==="center" ? "styles" : "nearbyStyles";
-        }
+        if (!kind && (mountOf(target) || instanceOf(leaf) || target.closest("[data-v-app]")))
+          offer("vue","runtime",position);
+        if (kind!=="react" && (score.vue||0)<rank.styles && scopedStyles(leaf,target)?.length)
+          offer("vue","styles",position);
       } catch { /* Optional metadata can be absent or inaccessible. */ }
     }
     probe(center,"center");
     // Only the explicit diagnostic tries other visible, unprotected points.
     // These are never used as evidence for a user's marker.
     for (const [x,y] of [[.25,.25],[.75,.25],[.25,.75],[.75,.75],[.5,.2],[.5,.8],[.15,.5],[.85,.5]]) {
-      if (named(found.react) && named(found.vue)) break;
-      probe(hit(x*innerWidth,y*innerHeight),"nearby");
+      try { probe(hit(x*innerWidth,y*innerHeight),"nearby"); }
+      catch { /* An inaccessible sample cannot invalidate a verified one. */ }
     }
     // A small island can be outside every sample. An ID alone proves nothing.
     if (!found.react) {

@@ -172,6 +172,7 @@ package struct WebResult: Sendable {
             web.usage = nil
             web.template = nil
             web.ancestorAnnotation = nil
+            web.nuxt = nil
             web.vueStyles = nil
             web.css = nil
             web.layout = nil

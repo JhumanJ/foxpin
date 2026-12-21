@@ -6,14 +6,14 @@ Exécuter à la racine du projet. Les vérifications de base n’exigent ni clé
 
 | Commande | Contrôle |
 | --- | --- |
-| `scripts/test.sh` | Syntaxe de l’extracteur, pages WebKit, `swift build --product foxpin`, tests Swift en série pour isoler les délais mesurés sur le fil principal, commandes du CLI et contrôles Git. |
+| `scripts/test.sh` | Syntaxe de l’extracteur, pages WebKit, `swift build --product foxpin`, tests Swift en série pour isoler les délais mesurés sur le fil principal, commandes du CLI et contrôles Git. Inclut `python3 scripts/test-model-cancellation.py`, qui vérifie l’annulation avant le premier octet et en cours de transfert, la reprise HTTP au bon octet et la suppression du téléchargement partiel via un serveur de test local. |
 | `scripts/test-ui.sh` | App de développement signée, icône et menu, événements internes, parcours de la fenêtre, [captures de l’interface](interface.md) et collage dans un éditeur vierge après fermeture. |
 | `scripts/test-install.sh` | Installation depuis un DMG de test monté en lecture seule vers un dossier temporaire, lancement par macOS, conservation des préférences, contrôle du menu, relance et relecture du CLI. |
 | `scripts/test-native.sh` | Essai sur une session graphique ouverte et un écran actif. L’absence d’accessibilité ou d’écran disponible est signalée par le code 77. Le recadrage requiert l’accès à l’écran. |
 | `scripts/measure.sh` | Prise synthétique de dix minutes dans un processus de test optimisé, transport audio simulé. |
 | `scripts/build-app.sh` | Compilation optimisée de l’app et du CLI, assemblage des ressources et signature locale. |
 | `scripts/verify-bundle.sh` | Copie dans un autre dossier avec espaces, contrôle des droits et des ressources, vérification du CLI distribué et prévol des permissions via Launch Services. |
-| `scripts/test-local-voice.sh` | Essai facultatif sur Apple Silicon, séparé des tests hors ligne. Télécharge environ 630 Mo dans une racine temporaire, utilise la voix française Thomas avec `say`, vérifie le moteur local, les repères, la copie et le CLI compilé. Aucun enregistrement micro. |
+| `scripts/test-local-voice.sh` | Essai facultatif sur Apple Silicon, séparé des tests hors ligne. Télécharge environ 630 Mo dans une racine temporaire, utilise la voix française Thomas avec `say`, vérifie le moteur local, les repères, la copie et le CLI compilé, puis supprime le modèle chargé et relit la prise. Aucun enregistrement micro. |
 | `scripts/package.sh` | Construction locale de `build/Foxpin.dmg`. Montage en lecture seule, vérification de la signature, de l’icône, du menu et du CLI, puis démontage. |
 
 Les scénarios de référence produisent [quatre gestes entre plusieurs applications](../Fixtures/expected.md) et [des repères voisins dans un tableau](../Fixtures/funds.expected.md). Leurs données sont synthétiques.
@@ -21,6 +21,8 @@ Les scénarios de référence produisent [quatre gestes entre plusieurs applicat
 ### Contexte Vue et monde isolé
 
 `scripts/test-web.sh` compare le même bouton dans deux mondes JavaScript WebKit. En développement et en production, [la fixture Vue DevTools](../Fixtures/Web/CheckVueDevTools.js) utilise deux applications Vue 3 et simule les registres. Elle teste l’identité du nœud, la provenance, un registre vide ou incompatible, un autre composant, une racine périmée et les champs protégés. Dans le monde isolé, seul le style relié au bouton est attendu. Les scénarios complémentaires vérifient les positions Vue Tracer, les identifiants longs et les limites de confidentialité.
+
+Les contrôles montent aussi React 18 et 19, simulent des registres passifs React DevTools et Nuxt DevTools et vérifient les annotations dans un monde isolé. Un centre peu documenté et un neuvième point plus riche doivent améliorer le rapport sans changer les sources du clic central. Les hôtes vides, les racines périmées, les champs sensibles et les simples conteneurs Nuxt sont des témoins négatifs.
 
 Pour contrôler le transport réel, utilisez une page Vue de test autorisée dans Chrome. Lancez le diagnostic, puis pointez une cible connue. Comparez les résultats de `inspect --components --dom` avec la page. Un fichier de style seul ne doit produire ni composant identifié ni ligne d’appel, même si DevTools affiche ces informations dans son propre panneau.
 

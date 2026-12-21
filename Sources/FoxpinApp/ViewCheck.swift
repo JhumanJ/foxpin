@@ -59,6 +59,11 @@
                 try await render(host, to: folder.appendingPathComponent("chrome-react.png"))
                 studio.report.vue = .nearby
                 try await render(host, to: folder.appendingPathComponent("chrome-mixed.png"))
+                studio.report.vue = .nearbyDevtools
+                studio.report.nuxt = .nearbyTemplate
+                studio.report.react = .devtools
+                try await render(host, to: folder.appendingPathComponent("chrome-nuxt.png"))
+                studio.report.nuxt = nil
                 studio.report.react = nil
                 studio.report.vue = .devtools
                 try await render(host, to: folder.appendingPathComponent("chrome-devtools.png"))
@@ -69,11 +74,18 @@
                 studio.report = ChromeReport()
                 studio.screen = .voice
                 studio.preferences.engine = .local
-                studio.downloading = true
-                studio.compilingModel = true
+                studio.modelActivity = .transfer(0)
+                try await render(host, to: folder.appendingPathComponent("model-connecting.png"))
+                studio.modelActivity = .transfer(0.37)
+                try await render(host, to: folder.appendingPathComponent("model-downloading.png"))
+                studio.modelActivity = .preparing
                 try await render(host, to: folder.appendingPathComponent("preparing.png"))
-                studio.compilingModel = false
-                studio.downloading = false
+                studio.modelActivity = .idle
+                studio.modelState = .partial
+                try await render(host, to: folder.appendingPathComponent("model-resume.png"))
+                studio.modelState = .installed
+                try await render(host, to: folder.appendingPathComponent("model-installed.png"))
+                studio.modelState = .missing
                 studio.preferences.engine = .openAI
                 studio.screen = .agents
                 try await Task.sleep(for: .milliseconds(90))
@@ -178,6 +190,7 @@
                 studio.access = true
                 studio.waitingFor = nil
                 studio.micAccess = .notDetermined
+                try await checkContextGuide(studio, host: host, folder: folder)
                 try await render(host, to: folder.appendingPathComponent("microphone-setup.png"))
                 studio.micAccess = .denied
                 try await render(host, to: folder.appendingPathComponent("silent.png"))
@@ -524,6 +537,33 @@
             guard studio.screen == .voice else { throw ArchiveError.invalid }
             try await press("Parakeet sur ce Mac")
             guard studio.preferences.engine == .local else { throw ArchiveError.invalid }
+            guard VoiceEngineEditor.apiKeysURL.absoluteString == "https://platform.openai.com/api-keys" else {
+                throw ArchiveError.invalid
+            }
+            // Exercise the real Cancel button with a suspended, offline transfer.
+            for preparing in [false, true] {
+                studio.downloadModel { progress in
+                    if preparing { progress(.preparing) }
+                    try await Task.sleep(for: .seconds(10))
+                }
+                guard !studio.canRestart, !studio.canManageModel, !studio.hasModel else { throw ArchiveError.invalid }
+                try await press("Annuler")
+                guard studio.modelActivity == .idle, studio.notice == localizedText("Téléchargement annulé."),
+                    !studio.modelCheckFailed, studio.modelState == .missing
+                else { throw ArchiveError.invalid }
+            }
+            studio.modelState = .partial
+            try await Task.sleep(for: .milliseconds(130))
+            guard buttons(host)["Reprendre"] != nil, buttons(host)["Supprimer le modèle"] != nil else {
+                throw ArchiveError.invalid
+            }
+            studio.modelState = .installed
+            studio.phase = .finalizing
+            studio.removeModel()
+            guard studio.modelActivity == .idle && studio.hasModel else { throw ArchiveError.invalid }
+            studio.phase = .idle
+            studio.modelState = .missing
+            print("Parakeet · annulation au démarrage et en préparation, reprise, garde pendant transcription")
             try await press("OpenAI")
             guard studio.preferences.engine == .openAI else { throw ArchiveError.invalid }
             try await press("Pointage")
@@ -542,6 +582,94 @@
             try await press("Accueil")
             guard studio.screen == .setup, studio.askedFor.isEmpty else { throw ArchiveError.invalid }
             print("Navigation AppKit · essai, 3 accès, historique, réglages, choix du moteur et accueil vérifiés")
+        }
+
+        static func checkContextGuide(_ studio: Studio, host: NSView, folder: URL) async throws {
+            func action(_ label: String) async throws {
+                if Permissions.accessibility {
+                    let controls = buttons(host)
+                    guard controls[label]?.accessibilityPerformPress?() == true else {
+                        print("Étape facultative", label, controls.keys)
+                        throw ArchiveError.invalid
+                    }
+                    try await Task.sleep(for: .milliseconds(130))
+                } else if let step = studio.preferences.contextStep {
+                    studio.advanceContext(step)
+                }
+            }
+            studio.screenAccess = false
+            studio.preferences.chrome = false
+            studio.preferences.hasSeenGuide = false
+            studio.preferences.beginGuide(screenAccess: false)
+            let original = studio.preferences
+            try await render(host, to: folder.appendingPathComponent("setup-capture.png"))
+            guard studio.preferences.contextStep == .capture, studio.waitingFor == nil else {
+                throw ArchiveError.invalid
+            }
+            try await action("Plus tard")
+            try await render(host, to: folder.appendingPathComponent("setup-chrome.png"))
+            guard studio.preferences.contextStep == .chrome, !studio.screenAccess, !studio.preferences.chrome,
+                studio.askedFor.isEmpty, !studio.diagnosing
+            else { throw ArchiveError.invalid }
+            try await action("Plus tard")
+            guard studio.preferences.contextStep == nil, !studio.preferences.chrome, !studio.diagnosing,
+                studio.preferences.origins == original.origins, studio.preferences.localSites == original.localSites,
+                !Permissions.accessibility || buttons(host)["Autoriser le micro"] != nil
+            else { throw ArchiveError.invalid }
+
+            // Return from macOS after a denied or approved screen request. Never open Settings or Chrome here.
+            studio.preferences = original
+            studio.preferences.resumeAccess = SystemAccess.capture.rawValue
+            studio.preferences.resumeInGuide = true
+            studio.openScreen = { [weak studio] in studio?.screen = $0 }
+            studio.openGuide()
+            guard studio.screen == .setup, studio.waitingFor == .capture, studio.preferences.contextStep == .capture
+            else { throw ArchiveError.invalid }
+            try await render(host, to: folder.appendingPathComponent("setup-capture-help.png"))
+            studio.permissionGuide.present(.capture, in: studio)
+            studio.permissionGuide.model?.action(.later)
+            guard studio.waitingFor == nil, studio.preferences.contextStep == .chrome,
+                studio.preferences.resumeInGuide == nil, !studio.screenAccess
+            else { throw ArchiveError.invalid }
+            studio.preferences.contextStep = .capture
+            studio.preferences.resumeAccess = SystemAccess.capture.rawValue
+            studio.preferences.resumeInGuide = true
+            studio.screenAccess = true
+            studio.openGuide()
+            guard studio.screen == .setup, studio.preferences.contextStep == .chrome, studio.waitingFor == nil,
+                studio.preferences.resumeAccess == nil, !studio.diagnosing
+            else { throw ArchiveError.invalid }
+            studio.preferences.chrome = true
+            studio.report = ChromeReport(reason: .originDenied)
+            studio.report.automation = .authorized
+            studio.report.origin = "https://example.org"
+            studio.report.allowed = false
+            try await render(host, to: folder.appendingPathComponent("setup-chrome-site.png"))
+            studio.report = ChromeReport(reason: .jsDisabled)
+            studio.report.automation = .authorized
+            studio.report.javaScript = false
+            try await render(host, to: folder.appendingPathComponent("setup-chrome-js.png"))
+            try await action("Plus tard")
+            guard studio.preferences.contextStep == nil, !studio.diagnosing, studio.preferences.chrome else {
+                throw ArchiveError.invalid
+            }
+            studio.preferences.contextStep = .chrome
+            studio.report = ChromeReport()
+            studio.report.automation = .authorized
+            studio.report.javaScript = true
+            studio.report.allowed = true
+            studio.report.dom = true
+            studio.report.vue = .nearbyTemplate
+            studio.report.nuxt = .nearbyTemplate
+            try await render(host, to: folder.appendingPathComponent("setup-chrome-ready.png"))
+            try await action("Continuer")
+            guard studio.preferences.contextStep == nil, studio.preferences.chrome, !studio.diagnosing,
+                studio.preferences.origins == original.origins
+            else { throw ArchiveError.invalid }
+            studio.report = ChromeReport()
+            studio.preferences.chrome = false
+            studio.screenAccess = false
+            print("Guide · étapes facultatives, reprise macOS, site et JavaScript sans demande d’accès")
         }
 
         static func render(_ host: NSView, to file: URL) async throws {

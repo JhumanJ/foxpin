@@ -51,6 +51,7 @@ package struct Detail: Encodable {
     package var regionPt: Box?
     package var assets: Assets?
     package var framework: WebFramework?
+    package var nuxt: NuxtEvidence?
     package var components: [Component]?
     package var leafComponent: Component?
     package var slot: String?
@@ -90,6 +91,7 @@ package struct Detail: Encodable {
                 if ax == nil { missing.append(part) }
             case .components:
                 framework = web?.componentFramework
+                nuxt = web?.nuxt
                 components = web?.components
                 vueStyles = web?.vueStyles
                 leafComponent = web?.leafComponent
@@ -132,16 +134,17 @@ package struct Detail: Encodable {
         if let components {
             for c in components {
                 var label = c.name + (c.ownerCandidate == true ? " · " + localizedText("parent possible") : "")
-                if c.fromVueDevTools { label += " · Vue DevTools" }
+                if let name = c.devToolsName { label += " · " + name }
                 if let definition = c.definition {
                     label += " · " + localizedText("définition") + " \(definition.display) (\(definition.via))"
+                    if nuxt?.source == definition, let nuxt { label += " · " + nuxt.label }
                 }
                 lines.append(label)
             }
         }
         if let leafComponent {
             var line = localizedText("Sous-élément") + " · \(leafComponent.name)"
-            if leafComponent.fromVueDevTools { line += " · Vue DevTools" }
+            if let name = leafComponent.devToolsName { line += " · " + name }
             if let file = leafComponent.definition {
                 line += " · " + localizedText("définition") + " \(file.display) (\(file.via))"
             }
@@ -154,7 +157,9 @@ package struct Detail: Encodable {
                 template.via == "react-sentry"
                 ? localizedText("Fichier indiqué")
                 : (framework == .react ? localizedText("JSX rendu") : localizedText("Template observé"))
-            lines.append("\(label) · \(template.display) (\(template.via))")
+            var line = "\(label) · \(template.display) (\(template.via))"
+            if nuxt?.source == template, let nuxt { line += " · " + nuxt.label }
+            lines.append(line)
         }
         if let ancestor = ancestorAnnotation {
             lines.append("\(ancestor.label) · \(ancestor.source.display) (\(ancestor.source.via))")

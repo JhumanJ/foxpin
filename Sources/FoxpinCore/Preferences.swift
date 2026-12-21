@@ -24,8 +24,27 @@ package struct Preferences: Codable, Equatable, Sendable {
     package var excludedDomains = ""
     package var excludedApps = ""
     package var hasSeenGuide = false
+    // Absent on Macs that completed the old guide. This records a pending
+    // choice only. macOS remains the source of truth for access.
+    package enum ContextStep: String, Codable, Sendable { case capture, chrome }
+    package var contextStep: ContextStep?
+    package var resumeInGuide: Bool?
     /// Unfinished setup step for the system's "Quit & Reopen" action. No grant is persisted.
     package var resumeAccess: String?
+
+    package mutating func beginGuide(screenAccess: Bool) {
+        if !hasSeenGuide {
+            hasSeenGuide = true
+            contextStep = .capture
+        }
+        if contextStep == .capture && (screenAccess || imageMode == .off) {
+            advanceGuide()
+        }
+    }
+
+    package mutating func advanceGuide() {
+        contextStep = contextStep == .capture && !chrome ? .chrome : nil
+    }
 
     /// Only settings are eligible for automatic recovery. Sessions, skills and
     /// credentials stay in their original store and are never pruned by Foxpin.
@@ -64,6 +83,8 @@ package struct Preferences: Codable, Equatable, Sendable {
             // The new bundle ID requires its own setup, TCC grants and Keychain item.
             settings.hasSeenGuide = false
             settings.resumeAccess = nil
+            settings.contextStep = nil
+            settings.resumeInGuide = nil
             return settings
         }
     }

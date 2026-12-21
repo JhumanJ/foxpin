@@ -82,7 +82,7 @@ extension Studio {
     var voiceConfigured: Bool { preferences.engine == .local ? hasModel : hasKey }
     var voiceReady: Bool { voiceConfigured && micAccess == .authorized }
     var canRestart: Bool {
-        !phase.busy && !installing && backup == nil && !downloading && !requestingMic && !diagnosing
+        !phase.busy && !installing && backup == nil && modelActivity == .idle && !requestingMic && !diagnosing
     }
 
     func installOrRestart(restart: Bool = false, approved: Data? = nil) {
@@ -143,6 +143,7 @@ extension Studio {
         askedFor.insert(item)
         waitingFor = item
         preferences.resumeAccess = item.rawValue
+        preferences.resumeInGuide = screen == .setup && (item == .capture || item == .automation) ? true : nil
         flush()
         if next == .settings {
             openSettings(item)
@@ -167,6 +168,14 @@ extension Studio {
         permissionGuide.finish(confirmed)
         waitingFor = nil
         preferences.resumeAccess = nil
+        preferences.resumeInGuide = nil
+    }
+
+    func advanceContext(_ step: Preferences.ContextStep) {
+        guard preferences.contextStep == step else { return }
+        if waitingFor == (step == .capture ? .capture : .automation) { finishAccessStep() }
+        preferences.advanceGuide()
+        flush()
     }
 
     private func openSettings(_ item: SystemAccess) {

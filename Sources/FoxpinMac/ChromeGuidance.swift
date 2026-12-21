@@ -3,17 +3,49 @@ import FoxpinCore
 extension ChromeReport {
     package var hasResult: Bool { automation != .untested || reason != nil }
 
-    package var detected: [WebFramework] {
-        WebFramework.allCases.filter { evidence(for: $0)?.identified == true }
+    // Nuxt can add a second, independently located hint to a Vue result.
+    // It never replaces Vue as the renderer of a marker.
+    package enum Framework: String, CaseIterable {
+        case react = "React"
+        case vue = "Vue"
+        case nuxt = "Nuxt"
     }
-    package func evidence(for framework: WebFramework) -> Detection? {
-        framework == .react ? react : vue
+    package var detected: [Framework] {
+        Framework.allCases.filter { evidence(for: $0)?.identified == true }
+    }
+    package func evidence(for framework: Framework) -> Detection? {
+        switch framework {
+        case .react: react
+        case .vue: vue
+        case .nuxt: nuxt
+        }
     }
 
-    package func sourceName(for framework: WebFramework) -> String {
+    package func sourceName(for framework: Framework) -> String {
         switch evidence(for: framework) {
-        case .devtools, .nearbyDevtools: "Vue DevTools"
-        default: framework.title
+        case .devtools, .nearbyDevtools: framework.rawValue + " DevTools"
+        case .tracer, .nearbyTracer: "Vue Tracer"
+        case .center, .nearby: framework == .react ? "React Fiber" : framework.rawValue
+        default: framework.rawValue
+        }
+    }
+
+    package func evidenceLabel(for framework: Framework) -> String? {
+        switch evidence(for: framework) {
+        case .center, .devtools: localizedText("Composants au centre")
+        case .nearby, .nearbyDevtools: localizedText("Composants ailleurs dans la fenêtre")
+        case .styles: localizedText("Styles au centre")
+        case .nearbyStyles: localizedText("Styles ailleurs dans la fenêtre")
+        case .runtime: localizedText("Noms de composants indisponibles")
+        case .template:
+            framework == .react ? localizedText("JSX ou annotation au centre") : localizedText("Template au centre")
+        case .nearbyTemplate:
+            framework == .react
+                ? localizedText("JSX ou annotation ailleurs dans la fenêtre")
+                : localizedText("Template ailleurs dans la fenêtre")
+        case .tracer: localizedText("Source au centre")
+        case .nearbyTracer: localizedText("Source ailleurs dans la fenêtre")
+        case .unseen, .loading, nil: nil
         }
     }
 
@@ -105,8 +137,13 @@ extension ChromeReport {
         case .authorized:
             if dom == true {
                 if detected.count > 1 {
+                    let title =
+                        detected.contains(.nuxt)
+                        ? (detected.contains(.react)
+                            ? localizedText("React, Vue et Nuxt détectés") : localizedText("Vue et Nuxt détectés"))
+                        : localizedText("React et Vue détectés")
                     return (
-                        localizedText("React et Vue détectés"),
+                        title,
                         localizedText("Chaque repère conserve uniquement les composants associés à l’élément pointé.")
                     )
                 }
@@ -148,11 +185,18 @@ extension ChromeReport {
                             "Les éléments testés n’exposent aucun nom de composant. Essayez de pointer un bouton dans la version de développement."
                         )
                     )
-                case .template:
+                case .template, .tracer:
                     return (
                         localizedText("Fichier %@ détecté", name),
                         localizedText(
                             "Un fichier source est indiqué sur l’élément ou un parent. Chaque repère précise le lien trouvé."
+                        )
+                    )
+                case .nearbyTemplate, .nearbyTracer:
+                    return (
+                        localizedText("Fichier %@ détecté", name),
+                        localizedText(
+                            "Un fichier source a été repéré ailleurs dans la fenêtre. Chaque repère vérifie sa propre cible."
                         )
                     )
                 case .loading:
@@ -164,7 +208,7 @@ extension ChromeReport {
                     return (
                         localizedText("Chrome est prêt"),
                         localizedText(
-                            "Aucun composant React ou Vue repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles."
+                            "Aucun composant repéré aux points testés. Pointez un bouton pendant une prise pour obtenir son sélecteur et ses styles."
                         )
                     )
                 }
@@ -180,7 +224,9 @@ extension ChromeReport {
 extension ChromeReport.Detection {
     fileprivate var identified: Bool {
         switch self {
-        case .center, .nearby, .devtools, .nearbyDevtools, .styles, .nearbyStyles, .runtime, .template: true
+        case .center, .nearby, .devtools, .nearbyDevtools, .styles, .nearbyStyles, .runtime, .template,
+            .nearbyTemplate, .tracer, .nearbyTracer:
+            true
         case .unseen, .loading: false
         }
     }

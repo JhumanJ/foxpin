@@ -182,8 +182,10 @@ struct AccessHelp: View {
                 Hint(localizedText("L’accès est vérifié automatiquement à votre retour."))
                 AccessTrouble(studio: studio, item: item)
             }
-            Button(localizedText("Plus tard")) { studio.finishAccessStep() }.buttonStyle(.plain).foregroundStyle(
-                Color.muted)
+            if studio.screen != .setup {
+                Button(localizedText("Plus tard")) { studio.finishAccessStep() }.buttonStyle(.plain).foregroundStyle(
+                    Color.muted)
+            }
         }
         .font(.system(size: 12.5)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.mandarine.opacity(0.055), in: RoundedRectangle(cornerRadius: 10))

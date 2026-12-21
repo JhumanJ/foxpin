@@ -70,4 +70,26 @@ struct LocalVoiceTests {
         #expect(try reader.screenshot(2).width == 284)
         try Data(id.utf8).write(to: home.appendingPathComponent("session-id"))
     }
+
+    /// Only after the packaged CLI has used the synthetic take. Never run on a user's cache.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["FOXPIN_TEST_MODEL_REMOVAL"] == "1"))
+    func removeLoadedParakeet() async throws {
+        let home = Product.home.resolvingSymlinksInPath()
+        guard home.lastPathComponent.hasPrefix(".foxpin-voice."),
+            ["/tmp", "/private/tmp"].contains(home.deletingLastPathComponent().path),
+            FileManager.default.fileExists(atPath: home.appendingPathComponent("words.json").path)
+        else { throw ArchiveError.invalid }
+        let id = try String(contentsOf: home.appendingPathComponent("session-id"), encoding: .utf8)
+        let store = ArchiveStore(root: home)
+        let prompt = try store.reader(id).prompt()
+        try #require(Parakeet.installed)
+        let samples = try RecordingFile.load(home.appendingPathComponent("1.aiff"))
+        let engine = Parakeet(automatic: false)
+        _ = try await engine.recognize(samples[...])
+        try await Parakeet.removeModel()
+        #expect(!Parakeet.hasFiles)
+        await #expect(throws: Reason.localModel) { _ = try await engine.recognize(samples[...]) }
+        #expect(try store.reader(id).prompt() == prompt)
+        #expect(try store.reader(id).screenshot(2).width == 284)
+    }
 }

@@ -45,6 +45,16 @@ Sans glisser-déposer, ouvrez **Ajouter Foxpin avec le bouton +**. Le chemin de 
 
 </details>
 
+## Choisir les images et le contexte Chrome
+
+Après le pointage, le guide propose deux étapes indépendantes. **Plus tard** permet de passer chacune. Le premier écran illustre le recadrage avec un exemple fictif. Il n’effectue aucune capture.
+
+<img src="screens/setup-capture.png" width="820" alt="Choisir d’autoriser les captures ou de poursuivre sans image">
+
+Le second propose d’activer Chrome et de tester la page affichée. Les sites locaux sont un choix distinct. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement.
+
+<img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome et choix des sites locaux">
+
 ## Avec ou sans micro
 
 Cliquez sur **Autoriser le micro** pour enregistrer la voix. **Annoter sans micro** permet de faire un essai sans clé ni téléchargement.
@@ -113,6 +123,10 @@ Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du si
 <img src="screens/chrome-runtime.png" width="820" alt="Framework présent, noms de composants indisponibles">
 
 <img src="screens/chrome-mixed.png" width="820" alt="Composants Vue et React détectés dans la même fenêtre">
+
+Le meilleur indice peut venir d’un autre point de la fenêtre. Le diagnostic distingue Vue, Nuxt et React. Chaque clic reste lié à sa propre cible.
+
+<img src="screens/chrome-nuxt.png" width="820" alt="Diagnostic de démonstration avec React DevTools au centre et des indices Vue et Nuxt ailleurs">
 
 </details>
 

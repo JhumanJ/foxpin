@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.6"
+    package static let version = "1.0.8"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -137,7 +137,34 @@ package struct Component: Codable, Equatable, Sendable {
     package var definition: SourceLocation?
     package var ownerCandidate: Bool?
     package var via: String?
-    var fromVueDevTools: Bool { via == "vueDevTools" || via == "vueDevTools.file-name" }
+    var isReactFiber: Bool { via == "react-fiber" || via == "react-devtools" }
+    var devToolsName: String? {
+        switch via {
+        case "vueDevTools", "vueDevTools.file-name": "Vue DevTools"
+        case "react-devtools": "React DevTools"
+        default: nil
+        }
+    }
+}
+
+/// Additional provenance on an existing Vue source, never a separate renderer.
+package struct NuxtEvidence: Codable, Equatable, Sendable {
+    package enum Kind: String, Codable, Sendable { case page, layout, component }
+    package enum Via: String, Codable, Sendable {
+        case vue, template
+        case devtools = "nuxt-devtools"
+    }
+    package let kind: Kind
+    package let via: Via
+    package let source: SourceLocation
+    package var label: String {
+        let name = via == .devtools ? "Nuxt DevTools" : "Nuxt"
+        switch kind {
+        case .page: return localizedText("Page %@", name)
+        case .layout: return localizedText("Layout %@", name)
+        case .component: return localizedText("Composant %@", name)
+        }
+    }
 }
 package struct AncestorAnnotation: Codable, Equatable, Sendable {
     package let depth: Int
@@ -258,7 +285,11 @@ package struct WebObservation: Codable, Equatable, Sendable {
     package var vueStyles: [VueStyle]?
     package var pageGroup: String?
     package var slot: String?
+    package var nuxt: NuxtEvidence?
     package var address: String { origin + path }
+    package var componentTitle: String? {
+        components?.last?.devToolsName ?? componentFramework?.title
+    }
 
     /// Archives predating the framework field only carried Vue component evidence.
     package var componentFramework: WebFramework? {
