@@ -42,7 +42,8 @@
                 }
                 win.appearance = NSAppearance(named: .aqua)
                 for tab in Screen.allCases {
-                    studio.screen = tab
+                    // Still images should always show the highlight at its destination.
+                    withTransaction(\.disablesAnimations, true) { studio.screen = tab }
                     if tab == .chrome { studio.preferences.chrome = true }
                     try await render(host, to: folder.appendingPathComponent("\(tab.icon).png"))
                 }
@@ -813,6 +814,13 @@
             guard studio.preferences == original else { throw ArchiveError.invalid }
             try await press("Accueil")
             guard studio.screen == .setup, studio.askedFor.isEmpty else { throw ArchiveError.invalid }
+            // Exercise the reverse route, including the direct jump back to the last settings pane.
+            try await press("Réglages")
+            guard studio.screen == .gestures else { throw ArchiveError.invalid }
+            try await press("Historique")
+            guard studio.screen == .history else { throw ArchiveError.invalid }
+            try await press("Accueil")
+            guard studio.screen == .setup else { throw ArchiveError.invalid }
             studio.preferences.hasSeenGuide = false
             studio.preferences.beginGuide()
             print("Navigation AppKit · essai, 3 accès, historique, réglages, choix du moteur et accueil vérifiés")

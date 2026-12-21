@@ -6,6 +6,17 @@ struct WorkspaceView: View {
     @ObservedObject var studio: Studio
     @State private var lastSettings = Screen.permissions
     @State private var tips = false
+    @Namespace private var tabPositions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum MainTab { case home, history, settings }
+    private var selectedTab: MainTab {
+        switch studio.screen {
+        case .setup: .home
+        case .history: .history
+        default: .settings
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -121,17 +132,31 @@ struct WorkspaceView: View {
                 }
             }
             HStack(spacing: 3) {
-                Tab(localizedText("Accueil"), "house", active: studio.screen == .setup) {
+                Tab(localizedText("Accueil"), "house", active: selectedTab == .home) {
                     studio.screen = .setup
-                }.keyboardShortcut("1", modifiers: .command)
-                Tab(localizedText("Historique"), "clock.arrow.circlepath", active: studio.screen == .history) {
+                }
+                .keyboardShortcut("1", modifiers: .command)
+                .matchedGeometryEffect(id: MainTab.home, in: tabPositions)
+                Tab(localizedText("Historique"), "clock.arrow.circlepath", active: selectedTab == .history) {
                     studio.screen = .history
                     studio.refreshHistory(focus: studio.failureID)
-                }.keyboardShortcut("2", modifiers: .command)
-                Tab(localizedText("Réglages"), "gearshape", active: studio.screen.isSettings) {
+                }
+                .keyboardShortcut("2", modifiers: .command)
+                .matchedGeometryEffect(id: MainTab.history, in: tabPositions)
+                Tab(localizedText("Réglages"), "gearshape", active: selectedTab == .settings) {
                     if !studio.screen.isSettings { studio.screen = lastSettings }
-                }.keyboardShortcut("3", modifiers: .command)
+                }
+                .keyboardShortcut("3", modifiers: .command)
+                .matchedGeometryEffect(id: MainTab.settings, in: tabPositions)
             }
+            .background {
+                // One shared highlight stays behind every label, even when skipping the middle tab.
+                Capsule().fill(Color.elevated)
+                    .shadow(color: .black.opacity(0.09), radius: 2, y: 1)
+                    .matchedGeometryEffect(id: selectedTab, in: tabPositions, isSource: false)
+                    .allowsHitTesting(false)
+            }
+            .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: selectedTab)
             .padding(4).background(Color.controlFill, in: Capsule())
         }
         .padding(.top, 27).padding(.bottom, 22).padding(.horizontal, 27)
@@ -171,17 +196,15 @@ private struct Tab: View {
                 Image(systemName: icon).font(.system(size: 13, weight: .medium))
                     .foregroundStyle(active ? Color.rust : Color.muted)
                     .accessibilityHidden(true)
-                Text(name).font(.system(size: 13, weight: active ? .semibold : .medium))
+                Text(name).font(.system(size: 13, weight: secondary && !active ? .medium : .semibold))
             }
             .foregroundStyle(active ? (secondary ? Color.rust : Color.primary) : Color.muted)
             .padding(.horizontal, secondary ? 12 : 17)
             .frame(height: 32)
             .background {
-                if active {
-                    Capsule()
-                        .fill(secondary ? Color.mandarine.opacity(0.11) : Color.elevated)
-                        .shadow(color: .black.opacity(secondary ? 0 : 0.09), radius: 2, y: 1)
-                } else if hovering {
+                if secondary && active {
+                    Capsule().fill(Color.mandarine.opacity(0.11))
+                } else if !active && hovering {
                     Capsule().fill(.primary.opacity(0.045))
                 }
             }

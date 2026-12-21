@@ -1,9 +1,11 @@
-Escape now stops, saves and copies your recording, even during a drag. Asking Foxpin to quit during a take also stops and saves it. You can quit once saving finishes.
+Home now hides the Screen capture and Google Chrome cards as you finish each setup. You can revisit both options in Settings.
 
-Foxpin keeps a temporary backup on this Mac as you record. It includes audio, markers, permitted screenshots and transcription progress. If the app closes unexpectedly, reopen Foxpin and check History. You can retry transcription there. No audio is sent for recovery.
+The selection moves smoothly between Home, History and Settings. Foxpin respects Reduce Motion and remembers the last settings pane you opened.
 
-Quiet and incomplete recordings stay in History for retry. Foxpin copies the available text and markers, with a short notice for missing speech.
+Chrome diagnostics show whether JavaScript from Apple Events worked and when it was checked. The setup guide opens automatically if Chrome reports that the option is disabled.
 
-Choose a microphone in Settings → Voice or follow the macOS default. Marker references at the end of new exports now use brackets to avoid opening T3 suggestions.
+When Chrome only exposes Vue styles, Foxpin identifies whether a style belongs to the target, a child or a parent. It also recovers a parent’s template hint when a button icon has its own Vue component.
+
+The Foxpin icon has a darker cursor with a cream outline for better contrast.
 
 Requires macOS 14 or later on Apple silicon.
