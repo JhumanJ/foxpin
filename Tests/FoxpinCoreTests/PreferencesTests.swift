@@ -4,6 +4,28 @@ import Testing
 @testable import FoxpinCore
 
 struct PreferencesTests {
+    @Test func microphoneSelectionIsLocalAndOptionalAcrossUpgrades() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        var settings = try Preferences.load(root: home)
+        #expect(settings.microphoneUID == nil)
+        settings.engine = .openAI
+        settings.hasSeenGuide = true
+        try settings.save(root: home)
+        let file = home.appendingPathComponent("preferences.json")
+        // A Mac running an earlier release has no override.
+        #expect(!String(decoding: try Data(contentsOf: file), as: UTF8.self).contains("microphoneUID"))
+        var restored = try Preferences.load(root: home)
+        #expect(restored == settings)
+        restored.microphoneUID = "AudioDevice:USB:input"
+        try restored.save(root: home)
+        var pinned = try Preferences.load(root: home)
+        #expect(pinned.microphoneUID == "AudioDevice:USB:input")
+        pinned.microphoneUID = nil
+        try pinned.save(root: home)
+        #expect(try Preferences.load(root: home) == settings)
+    }
+
     @Test func optionalGuideStepsPersistWithoutEnablingAnything() throws {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }

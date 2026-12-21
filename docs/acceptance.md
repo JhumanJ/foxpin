@@ -7,7 +7,7 @@ Exécuter à la racine du projet. Les vérifications de base n’exigent ni clé
 | Commande | Contrôle |
 | --- | --- |
 | `scripts/test.sh` | Syntaxe de l’extracteur, pages WebKit, `swift build --product foxpin`, tests Swift en série pour isoler les délais mesurés sur le fil principal, commandes du CLI et contrôles Git. Inclut `python3 scripts/test-model-cancellation.py`, qui vérifie l’annulation avant le premier octet et en cours de transfert, la reprise HTTP au bon octet et la suppression du téléchargement partiel via un serveur de test local. |
-| `scripts/test-ui.sh` | App de développement signée, icône et menu, événements internes, parcours de la fenêtre, [captures de l’interface](interface.md) et collage dans un éditeur vierge après fermeture. |
+| `scripts/test-ui.sh` | Double Échap sur sept minutes synthétiques, arrêt forcé par SIGKILL pendant la prise, la transcription et le pointage seul, deux réouvertures par scénario et vérification des données récupérées. App de développement signée, icône et menu, événements internes, parcours de la fenêtre, [captures de l’interface](interface.md) et collage dans un éditeur vierge après fermeture. |
 | `scripts/test-install.sh` | Installation depuis un DMG de test monté en lecture seule vers un dossier temporaire, lancement par macOS, conservation des préférences, contrôle du menu, relance et relecture du CLI. |
 | `scripts/test-native.sh` | Essai sur une session graphique ouverte et un écran actif. L’absence d’accessibilité ou d’écran disponible est signalée par le code 77. Le recadrage requiert l’accès à l’écran. |
 | `scripts/measure.sh` | Prise synthétique de dix minutes dans un processus de test optimisé, transport audio simulé. |

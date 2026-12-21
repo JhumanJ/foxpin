@@ -60,6 +60,8 @@ package struct GestureGate {
     package mutating func stop() -> Effect {
         armedRegion = false
         guard let current else { return .pass }
+        // A stop commits even a short, unfinished region as a point.
+        forced = false
         let effect = release(at: current)
         draining = true
         return effect

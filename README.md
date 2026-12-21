@@ -25,7 +25,7 @@ In this [example prompt](docs/example.md), **#1** points to the Publish button i
 
 1. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> and describe a change.
 2. Hold <kbd>Option</kbd> and click an element or drag over an area. Release it to interact normally.
-3. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> again, then paste with <kbd>⌘</kbd> <kbd>V</kbd> in Codex, Claude Code or any chat.
+3. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> again or press <kbd>Esc</kbd> to stop and save, then paste with <kbd>⌘</kbd> <kbd>V</kbd> in Codex, Claude Code or any chat.
 
 You can also mark elements without a microphone. On sites you allow in Chrome, Foxpin can include selectors, computed styles and React or Vue source locations when the page exposes them.
 
@@ -60,6 +60,10 @@ open build/Foxpin.app
 Foxpin puts only text on the clipboard. Screenshots and the activity timeline stay in local history. Navigation logging is on by default during recordings. You can turn it off in **Settings → Pointing**.
 
 On first setup, Foxpin preselects **Parakeet Ultra** for offline dictation. Click **Download** to install the model (about 630 MB). Foxpin loads it in the background when the microphone starts and transcribes on your Mac when you stop. With word timings, it places each marker at the word boundary closest to your click or the start of your drag.
+
+Foxpin follows your Mac’s default input. Choose a specific microphone in **Settings → Voice** to use it only in Foxpin. If it disconnects, reconnect it or pick another input before dictating.
+
+Foxpin saves a temporary backup of your audio, markers, permitted screenshots and transcription progress on this Mac. If Foxpin closes unexpectedly, reopen it and look in **History**. Recovery restores what reached disk and waits for you to retry any missing speech. Partial transcripts and markers are copied automatically.
 
 Existing installations keep their selected engine. You can choose **OpenAI** in **Settings → Voice** to send audio and transcription settings using your own API key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
 

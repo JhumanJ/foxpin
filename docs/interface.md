@@ -61,7 +61,7 @@ Après la configuration, les raccourcis **Capture d’écran** et **Google Chrom
 
 ## Avec ou sans micro
 
-Cliquez sur **Autoriser le micro** pour enregistrer la voix. **Annoter sans micro** permet de faire un essai sans clé ni téléchargement.
+Laissez **Par défaut du Mac** pour suivre le choix de macOS ou choisissez un micro pour Foxpin. Cliquez sur **Autoriser le micro** pour enregistrer la voix. **Annoter sans micro** permet de faire un essai sans clé ni téléchargement.
 
 <img src="screens/microphone-setup.png" width="820" alt="Étape du micro après validation du pointage">
 
@@ -165,6 +165,8 @@ Lorsque le pointage est suspendu, **vos clics atteignent l’application**. La v
 <img src="screens/warning.png" width="452" alt="Pastille signalant que le pointage est suspendu">
 
 ## Revoir les repères
+
+Pendant une prise, **Échap** et **Terminer et copier** enregistrent la prise. Si la transcription échoue, **Revoir** ouvre le résultat dans l’historique pour réessayer.
 
 Chaque repère conserve son heure et sa précision dans l’historique. La recopie d’un nouvel export ne répète aucune heure. Les commandes de consultation sont accessibles en dépliant une cible. **Texte à coller** affiche ce que recevra l’agent. La dictée ouvre le texte. Sans voix, les repères apparaissent en premier. **Recopier** conserve exactement le texte enregistré, y compris pour les anciennes prises.
 

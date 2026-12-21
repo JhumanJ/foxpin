@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Finalized: Sendable {
-    case empty, cancelled
+    case empty, duplicate
     case archived(Saved)
     case unsaved(Snapshot, [Float], replacing: Bool)
 }
@@ -14,34 +14,45 @@ package struct Finalizer: Sendable {
         self.archive = archive
         self.compress = compress
     }
+
+    private static func recoverySpans(_ count: Int, failure: Reason) -> [SpeechSpan] {
+        let end = (count + 15) / 16
+        return stride(from: 0, to: end, by: AudioPlan.maximumMs).map {
+            SpeechSpan($0, min(end, $0 + AudioPlan.maximumMs), failure: failure)
+        }
+    }
     @MainActor package func stop(
         _ timeline: Timeline, samples: [Float], durationMs: Int,
         engine: (any TranscriptionEngine)?, keepAudio: Bool, audioRetention: Int = 1,
-        interrupted: Bool = false, budgetMs: Int = 1500
+        interrupted: Bool = false, budgetMs: Int = 1500,
+        sealed: (@Sendable (Snapshot) async -> Void)? = nil,
+        progress: (@Sendable ([SpeechSpan]) async -> Void)? = nil
     ) async -> Finalized {
-        guard timeline.phase == .recording else { return .cancelled }
-        let anchors = timeline.session.markers.map(\.offsetMs)
-        let transcription = Task.detached(priority: .userInitiated) { () -> [SpeechSpan] in
-            guard let engine, !samples.isEmpty else { return [] }
-            return await Transcriber.run(samples: samples, anchors: anchors, engine: engine)
-        }
         let duration = max(
             durationMs, (samples.count + 15) / 16, timeline.session.actions.last?.endMs ?? 0,
             timeline.session.actions.last?.offsetMs ?? 0)
-        return await withTaskCancellationHandler {
-            guard var snapshot = await timeline.seal(durationMs: duration, budgetMs: budgetMs) else {
-                transcription.cancel()
-                return .cancelled
+        guard var snapshot = await timeline.seal(durationMs: duration, budgetMs: budgetMs) else { return .duplicate }
+        if interrupted { snapshot.session.warnings.append(.audioInterrupted) }
+        // Persist the final context before the first speech interval can be published.
+        await sealed?(snapshot)
+        var spans = [SpeechSpan]()
+        if !samples.isEmpty {
+            if let engine {
+                spans = await Transcriber.run(
+                    samples: samples, anchors: snapshot.session.markers.map(\.offsetMs),
+                    engine: engine, progress: progress)
             }
-            if interrupted { snapshot.session.warnings.append(.audioInterrupted) }
-            let spans = await transcription.value
-            snapshot.session.finish(spans)
-            guard snapshot.session.hasContent || snapshot.session.status != .complete else { return .empty }
-            return await persist(
-                snapshot, samples: samples, keepAudio: keepAudio, audioRetention: audioRetention, replacing: false)
-        } onCancel: {
-            transcription.cancel()
+            if spans.isEmpty {
+                // A quiet signal is still a recording. Do not send it to a provider without
+                // a manual retry. Bound those retry intervals just like normal speech.
+                spans = Self.recoverySpans(samples.count, failure: engine == nil ? .unavailable : .noSpeech)
+                await progress?(spans)
+            }
         }
+        snapshot.session.finish(spans)
+        guard snapshot.session.hasContent || snapshot.session.status != .complete else { return .empty }
+        return await persist(
+            snapshot, samples: samples, keepAudio: keepAudio, audioRetention: audioRetention, replacing: false)
     }
     package func retry(
         _ id: String, engine: any TranscriptionEngine, keepAudio: Bool,
@@ -54,7 +65,12 @@ package struct Finalizer: Sendable {
         var snapshot = try reader.snapshot()
         if let dictation { snapshot.session.dictationLanguage = dictation }
         if let metadata { snapshot.session.metadataLanguage = metadata }
-        let old = snapshot.session.speech
+        var old = snapshot.session.speech
+        if old.isEmpty, snapshot.session.warnings.contains(.audioInterrupted) {
+            // A recovered recording has never been transcribed. Keep every sample
+            // and let this explicit retry preserve any successful intervals.
+            old = Self.recoverySpans(samples.count, failure: .audioInterrupted)
+        }
         let spans = await Transcriber.run(
             samples: samples, anchors: snapshot.session.markers.map(\.offsetMs),
             engine: engine, retry: old.contains(where: { $0.failure != nil }) ? old : nil)
@@ -93,9 +109,15 @@ package struct Finalizer: Sendable {
     package func finish(_ id: String, result: Finalized, copy: (String) -> Bool) -> Bool? {
         guard id == current else { return nil }
         current = nil
-        guard case .archived(let saved) = result, saved.session.id == id, saved.session.canCopyAutomatically,
-            !saved.prompt.isEmpty
-        else { return nil }
-        return copy(saved.prompt)
+        let text: String
+        switch result {
+        case .archived(let saved) where saved.session.id == id && saved.session.canCopyAutomatically:
+            text = saved.prompt
+        case .unsaved(let snapshot, let samples, _) where snapshot.session.id == id:
+            guard snapshot.session.hasContent || !samples.isEmpty else { return nil }
+            text = Composer.emergency(snapshot.session)
+        default: return nil
+        }
+        return text.isEmpty ? nil : copy(text)
     }
 }

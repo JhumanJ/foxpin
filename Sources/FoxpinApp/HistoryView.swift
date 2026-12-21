@@ -6,7 +6,6 @@ struct HistoryView: View {
     @ObservedObject var studio: Studio
     @State private var query = ""
     @State private var delete: String?
-    @State private var discard = false
     @State private var showRaw = false
     @State private var captures = [UUID: ImageMode]()
     private var sessions: [Session] {
@@ -49,7 +48,6 @@ struct HistoryView: View {
                     Button(localizedText("Copie de secours")) { studio.backupAction(save: false) }
                     Button(localizedText("Réessayer")) { studio.backupAction(save: true) }.buttonStyle(
                         .borderedProminent)
-                    Button(localizedText("Abandonner"), role: .destructive) { discard = true }
                 }.disabled(studio.phase.busy).padding(.horizontal, 15).padding(.vertical, 12)
             }
             HStack(spacing: 18) {
@@ -144,14 +142,6 @@ struct HistoryView: View {
                 )
             )
         }
-        .alert(localizedText("Abandonner cette prise non enregistrée ?"), isPresented: $discard) {
-            Button(localizedText("Abandonner"), role: .destructive) {
-                studio.backup = nil
-                studio.phase = .idle
-                studio.hideHUD?()
-            }
-            Button(localizedText("Annuler"), role: .cancel) {}
-        }
     }
 
     @ViewBuilder func detail(_ s: Session) -> some View {
@@ -180,15 +170,14 @@ struct HistoryView: View {
                 }.buttonStyle(.plain).help(localizedText("Supprimer la prise")).accessibilityLabel(
                     localizedText("Supprimer la prise")
                 )
-                .disabled(
-                    studio.phase.busy)
+                .disabled(studio.phase.busy || studio.backup != nil)
                 Button {
                     studio.recopy(s.id)
                 } label: {
                     Label(
                         s.status == .complete ? localizedText("Recopier") : localizedText("Copier le résultat partiel"),
                         systemImage: "doc.on.doc")
-                }.disabled(studio.phase.busy || (!s.hasContent && s.status != .complete)).buttonStyle(ActionStyle())
+                }.disabled(studio.phase.busy).buttonStyle(ActionStyle())
             }
             if s.status != .complete || s.audio != nil {
                 HStack {

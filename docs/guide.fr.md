@@ -25,7 +25,9 @@ Foxpin est une application indépendante pour **Mac Apple Silicon, macOS 14 ou s
 
 Dans **Accueil**, ouvrez **Capture d’écran** ou **Google Chrome** pour revoir chaque étape séparément, même après avoir terminé le guide. Vos choix restent en place. Si Chrome est déjà activé, utilisez **Lancer le diagnostic** pour vérifier la page. Pour ajouter des repères pendant une prise, le pointage doit être actif.
 
-Foxpin copie une seule chaîne de texte simple. Le focus reste dans l’application utilisée. Une dictée sans repère donne la transcription seule. Si des actions ont été observées, la commande de chronologie est proposée à la fin. Une prise vide, annulée ou en échec ne remplace pas le presse-papier. Si la pastille annonce **Pointage suspendu**, vos clics restent actifs. La voix peut continuer seule.
+Foxpin copie une seule chaîne de texte simple. Le focus reste dans l’application utilisée. Une dictée sans repère donne la transcription seule. Si des actions ont été observées, la commande de chronologie est proposée à la fin. Si la transcription est incomplète, Foxpin copie le texte disponible et les repères en signalant les passages manquants. S’il n’a capté que du silence, il conserve l’audio et copie un court message. Sans échantillon audio ni repère, le presse-papier reste intact. Si la pastille annonce **Pointage suspendu**, vos clics restent actifs. La voix peut continuer seule.
+
+La liste des captures utilise les mêmes crochets que les repères, par exemple `📷 [#2], [#4]`. Cela évite d’ouvrir les suggestions de pull requests de T3 au collage. Une ancienne prise recopiée depuis l’historique conserve son format d’origine.
 
 ### Mettre à jour Foxpin
 
@@ -34,6 +36,12 @@ Foxpin copie une seule chaîne de texte simple. Le focus reste dans l’applicat
 **Réglages › Accès › Mises à jour** permet de désactiver la vérification quotidienne. Foxpin consulte le flux signé sur GitHub sans envoyer de prise, de capture ni de contexte de site. Les copies lancées depuis l’image disque et les compilations locales ne recherchent pas de mise à jour.
 
 Avec la version 1.0.8 ou une version antérieure, quittez Foxpin et installez une dernière fois la [version signée](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg). Gardez vos prises et vos réglages. Après un changement de certificat, macOS peut redemander les autorisations.
+
+### Choisir le microphone
+
+Dans **Réglages › Voix › Microphone**, l’option **Par défaut du Mac** suit l’entrée choisie dans macOS. Le menu indique le nom du micro utilisé. Pour toujours utiliser le même micro dans Foxpin, sélectionnez-le dans la liste. Vous pouvez aussi le choisir à l’étape **Micro** du guide de démarrage.
+
+Ce choix reste sur ce Mac et s’applique à Parakeet et à OpenAI. Il ne modifie pas l’entrée des autres applications. Si le micro choisi est débranché, reconnectez-le ou sélectionnez une autre entrée avant de dicter.
 
 ### Choisir le moteur de transcription
 
@@ -112,19 +120,25 @@ Le tableau indique les valeurs par défaut.
 | ⌥ + clic gauche | Crée un repère dès l’enfoncement. La séquence est consommée quand le pointage est actif. Vous pouvez notamment choisir ⌃⌥ à la place. |
 | ⌥ + glisser | Au-delà de 6 points logiques, crée une seule zone et conserve l’heure initiale. |
 | ⌃⌥4 | Arme une sélection au clavier. Hors prise, démarre une prise sans micro. |
-| Échap | Annule d’abord la zone en cours, sinon la prise. |
+| Échap | Termine, enregistre et copie la prise, même pendant le tracé d’une zone. |
 | ⌃⌥Z | Annule le dernier repère. ⌘Z reste disponible dans l’app active. |
 | ⌃⌥V | Ouvre l’historique. Recherchez une prise, comparez les repères au texte à coller, ouvrez une fiche ou recopiez l’export exact. |
 
 **Annoter Foxpin** fonctionne avec le même geste que dans les autres apps. Démarrez une prise depuis la fenêtre ou avec le raccourci, puis visez un bouton, un menu ouvert, l’historique, les réglages ou le guide flottant. La fenêtre reste ouverte. La pastille garde ses commandes et les contours de repérage sont ignorés. Un point ou une zone sur un champ de saisie de Foxpin reste protégé. Les autres champs de la fenêtre sont masqués dans les PNG, y compris les captures de fenêtre entière. Si Foxpin ne peut pas vérifier leur position, l’image est omise.
 
-Une annulation laisse un trou dans la numérotation. Une nouvelle transcription garde les numéros. Dans **Réglages › Pointage**, **Enregistrer la navigation sur ce Mac** est activé pour une nouvelle installation. Foxpin respecte le choix enregistré sur les installations existantes, même si la valeur enregistrée correspondait à l’ancien réglage par défaut. Uniquement pendant une prise, la chronologie locale garde les clics ordinaires, les défilements groupés et les changements d’app. Elle peut aussi indiquer un changement de page ou la présence d’un dialogue quand les observations le permettent. L’aide locale propose `foxpin timeline` seulement si Foxpin a enregistré au moins une de ces actions, y compris pour une dictée sans repère. Le parcours reste sur le Mac. La navigation seule ne remplace jamais le presse-papiers. Les actions ne produisent ni image, ni repère, ni appel de transcription supplémentaire.
+Retirer un repère laisse un trou dans la numérotation. Une nouvelle transcription garde les numéros. Dans **Réglages › Pointage**, **Enregistrer la navigation sur ce Mac** est activé pour une nouvelle installation. Foxpin respecte le choix enregistré sur les installations existantes, même si la valeur enregistrée correspondait à l’ancien réglage par défaut. Uniquement pendant une prise, la chronologie locale garde les clics ordinaires, les défilements groupés et les changements d’app. Elle peut aussi indiquer un changement de page ou la présence d’un dialogue quand les observations le permettent. L’aide locale propose `foxpin timeline` seulement si Foxpin a enregistré au moins une de ces actions, y compris pour une dictée sans repère. Le parcours reste sur le Mac. La navigation seule ne remplace jamais le presse-papiers. Les actions ne produisent ni image, ni repère, ni appel de transcription supplémentaire.
 
 Quand Foxpin dispose de temps fiables pour chaque mot, il place le repère au plus près du clic ou du début du glisser. Si vous cliquez au début d’un mot, le repère le précède. Vers la fin du mot, il le suit. Un clic pendant une pause reste entre les mêmes mots. Par exemple, si vous cliquez juste avant de dire « là », vous obtenez « déplace ce bouton [#1] là ». Sans temps fiables, Foxpin garde la phrase entière. La précision de chaque repère reste consultable dans l’historique et avec `foxpin inspect` ou `foxpin timeline`. Elle ne figure pas dans le texte copié.
 
 Dans **Historique › Repères**, chaque geste garde son temps à la milliseconde et son placement dans la dictée. Ouvrez la fiche pour copier une commande d’inspection ciblée ou obtenir le chemin de son image. **Copier la commande timeline** donne accès à toute la chronologie. **Texte à coller**, **Recopier** et `foxpin show` utilisent le texte enregistré à l’origine, y compris les horodatages des anciennes prises.
 
-Vous pouvez continuer à travailler pendant la finalisation. Attendez sa fin avant de lancer une autre prise. En cas d’échec, ouvrez **Historique** pour relancer les plages manquantes ou copier volontairement le texte partiel. Si le disque est indisponible, la prise reste en mémoire avec une option de sauvegarde et une copie de secours sans référence locale. Quitter avant de sauvegarder perd cette version en mémoire.
+### Protéger et retrouver une prise
+
+**Échap** et **Terminer et copier** déclenchent le même arrêt. Un second appui pendant la transcription ne l’interrompt pas. Demander à quitter Foxpin pendant une prise déclenche aussi l’arrêt. Attendez la fin de la sauvegarde avant de quitter à nouveau ou de lancer une autre prise.
+
+Pendant l’enregistrement, Foxpin crée une sauvegarde temporaire sur ce Mac. Elle comprend l’audio par blocs d’environ un quart de seconde, les repères, les captures autorisées, les actions locales activées et les passages transcrits. Elle est retirée après l’archivage. Le réglage **Conserver l’audio après transcription** continue de s’appliquer aux prises réussies. En cas de fermeture forcée, rouvrez Foxpin puis **Historique** et choisissez **Réessayer**. Foxpin récupère ce qui a atteint le disque. Le dernier bloc audio et les changements en cours d’écriture peuvent manquer. Les passages déjà transcrits restent disponibles. Rouvrir l’app ne déclenche aucun envoi à un service de transcription.
+
+Si le micro cesse de fournir des échantillons, Foxpin termine la prise avec ce qu’il a reçu. En cas d’échec d’écriture, gardez Foxpin ouvert, libérez de l’espace ou rétablissez l’accès au dossier des prises, puis cliquez sur **Réessayer** dans **Historique**. Foxpin garde le résultat en mémoire et tente une copie de secours sans référence locale. Une fermeture forcée peut perdre ce qui n’a pas pu être écrit.
 
 ## Contexte Chrome
 

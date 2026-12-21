@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor final class HUDState: ObservableObject {
     enum State { case preparing, live, working, done, failure }
     enum Action {
-        case none, voice, permissions, recover, copy, interrupt
+        case none, voice, permissions, recover, copy
         var title: String {
             switch self {
             case .none: ""
@@ -13,7 +13,6 @@ import SwiftUI
             case .permissions: localizedText("Accès")
             case .recover: localizedText("Revoir")
             case .copy: localizedText("Recopier")
-            case .interrupt: localizedText("Interrompre")
             }
         }
     }

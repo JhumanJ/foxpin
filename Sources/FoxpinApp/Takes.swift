@@ -33,14 +33,7 @@ extension Studio {
                 start(.silent)
             }
         case .undo: if down { undo() }
-        case .escape:
-            guard down else { return }
-            if pointer.selectingRegion {
-                _ = pointer.cancelGesture()
-                hud.caption = readyHint
-            } else {
-                cancel()
-            }
+        case .escape: if down { stop() }
         }
     }
     func offset(_ ticks: UInt64) -> Int {
@@ -84,7 +77,7 @@ extension Studio {
         phase = .preparing
         hud.reset(voice: voice)
         hud.title = voice ? localizedText("Préparation du micro") : localizedText("Activation du pointage")
-        hud.caption = localizedText("%@ pour annuler", preferences.shortcut(.escape).label)
+        hud.caption = localizedText("%@ pour arrêter", preferences.shortcut(.escape).label)
         configureKeys()
         statusChanged?()
         showHUD?()
@@ -128,7 +121,12 @@ extension Studio {
                 failStart(.permissionDenied)
                 return
             }
-            do { try mic.start() } catch {
+            do {
+                try mic.start(inputUID: setup.microphoneUID)
+            } catch MicrophoneInputError.unavailable {
+                failStart(.microphoneUnavailable)
+                return
+            } catch {
                 failStart(.audioInterrupted)
                 return
             }
@@ -139,7 +137,6 @@ extension Studio {
         }
     }
     func failStart(_ reason: Reason) {
-        timeline?.cancel()
         timeline = nil
         activeEngine = nil
         sequence = nil
@@ -158,13 +155,14 @@ extension Studio {
     private func begin(id: UUID) {
         guard sequence == id else { return }
         started = now
+        lastAudioOffset = 0
+        lastAudioProgress = started
         phase = .recording
         hud.state = .live
         pointer.recordModifiers = preferences.shortcut(.record).modifiers
         hud.pointing = pointer.start(pointing: preferences.pointingModifiers, navigation: activePolicy.navigation)
         hud.title = voice ? localizedText("Enregistrement") : localizedText("Sans micro")
         if !voice && !hud.pointing {
-            timeline?.cancel()
             timeline = nil
             phase = .recoverableFailure
             hud.title = localizedText("Pointage suspendu")
@@ -179,6 +177,7 @@ extension Studio {
             dismissLater(7)
             return
         }
+        if let timeline { protectRecording(timeline) }
         hud.caption = readyHint
         announce?(hud.pointing ? hud.title + ". " + hud.caption : hud.caption)
         if waitingForRegion {
@@ -195,13 +194,65 @@ extension Studio {
         RunLoop.main.add(timer, forMode: .common)
         if stopAfterStart { stop() }
     }
+    func protectRecording(_ timeline: Timeline) {
+        let copy = AudioCheckpoint(root: archive.root, session: timeline.session)
+        checkpoint = copy
+        // At most one snapshot in flight and one pending signal, even during
+        // rapid scrolling. No image processing or file I/O in the event tap.
+        let (changes, signal) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        timeline.changed = { signal.yield(()) }
+        contextTask = Task { [weak self, weak timeline] in
+            var warned = false
+            for await _ in changes {
+                guard let timeline, !Task.isCancelled else { break }
+                do {
+                    try await copy.update(timeline.checkpoint)
+                } catch {
+                    if !warned { self?.warnAboutBackup(for: copy) }
+                    warned = true
+                }
+                do { try await Task.sleep(for: .milliseconds(100)) } catch { break }
+            }
+        }
+        guard voice else { return }
+        checkpointTask = Task.detached(priority: .utility) { [weak self, mic] in
+            var warned = false
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .milliseconds(250))
+                    try await copy.update(from: mic)
+                } catch {
+                    if Task.isCancelled { return }
+                    if !warned { await self?.warnAboutBackup(for: copy) }
+                    warned = true
+                }
+            }
+        }
+    }
+
+    private func warnAboutBackup(for copy: AudioCheckpoint? = nil) {
+        if let copy, checkpoint !== copy { return }
+        let message = localizedText("Sauvegarde temporaire impossible. Gardez Foxpin ouvert.")
+        notice = message
+        hud.caption = message
+        announce?(message)
+    }
+
     func tick() {
         guard phase.live else { return }
         pointer.check()
         if activePolicy.navigation && pointer.enabled { sampleNavigation() }
         hud.elapsed = Int((now - started) / 1_000_000_000)
         if voice { hud.addLevel(Double(mic.level)) }
-        if voice && now > started + 3_500_000_000 && mic.currentOffset == 0 {
+        if voice { checkMicrophone(at: now) }
+    }
+
+    func checkMicrophone(at time: UInt64) {
+        let offset = mic.currentOffset
+        if offset > lastAudioOffset {
+            lastAudioOffset = offset
+            lastAudioProgress = time
+        } else if time > lastAudioProgress + 3_500_000_000 {
             inputInterrupted = true
             stop()
         }
@@ -226,6 +277,11 @@ extension Studio {
         // Gate.stop synchronously commits a captured down/drag before input is frozen.
         pointer.stop()
         let elapsed = offset(now)
+        timeline.changed = nil
+        contextTask?.cancel()
+        contextTask = nil
+        checkpointTask?.cancel()
+        checkpointTask = nil
         let samples = voice ? mic.stop() : []
         let duration = voice ? (samples.count + 15) / 16 : elapsed
         let engine = activeEngine
@@ -241,26 +297,33 @@ extension Studio {
         let days = preferences.audioRetention
         let interrupted = inputInterrupted
         let id = timeline.session.id
-        hud.action = voice ? .interrupt : .none
+        hud.action = .none
+        let copy = checkpoint
         processing = Task {
+            // Finish the local safety copy before starting recognition. The
+            // original samples remain in memory even if the disk is unavailable.
+            do { try await copy?.flush(samples) } catch { warnAboutBackup() }
+            // Save a pending click immediately, even if its accessibility request
+            // still needs the sealing timeout to complete.
+            if !timeline.session.markers.isEmpty {
+                do { try await copy?.seal(timeline.checkpoint) } catch { warnAboutBackup() }
+            }
             let result = await finalizer.stop(
                 timeline, samples: samples, durationMs: duration,
-                engine: engine, keepAudio: retain, audioRetention: days, interrupted: interrupted)
+                engine: engine, keepAudio: retain, audioRetention: days, interrupted: interrupted,
+                sealed: { snapshot in
+                    do { try await copy?.seal(snapshot) } catch { await self.warnAboutBackup(for: copy) }
+                },
+                progress: { speech in
+                    do { try await copy?.progress(speech) } catch { await self.warnAboutBackup(for: copy) }
+                })
             for task in enrichments.values { task.cancel() }
             enrichments.removeAll()
             self.timeline = nil
             activeEngine = nil
             sequence = nil
-            finish(result, id: id)
+            await finish(result, id: id)
         }
-    }
-    func interruptProcessing() {
-        guard phase == .finalizing, let processing, !processing.isCancelled else { return }
-        delivery.cancel()
-        processing.cancel()
-        hud.action = .none
-        hud.title = localizedText("Interruption en cours")
-        hud.caption = localizedText("Le presse-papier restera inchangé")
     }
     func shutdownInput() {
         stopAfterStart = false
@@ -277,27 +340,5 @@ extension Studio {
         appObservers.removeAll()
         navigation = NavigationWatch()
         overlay.clear()
-    }
-    func cancel() {
-        guard phase.live || phase == .preparing else { return }
-        navigation.invalidate()
-        pointer.stop(cancel: true)
-        if phase.live && voice { _ = mic.stop() }
-        timeline?.cancel()
-        timeline = nil
-        activeEngine = nil
-        sequence = nil
-        shutdownInput()
-        for task in enrichments.values { task.cancel() }
-        enrichments.removeAll()
-        delivery.cancel()
-        phase = .idle
-        configureKeys()
-        hud.state = .done
-        hud.title = localizedText("Prise annulée")
-        hud.caption = localizedText("Presse-papier inchangé")
-        announce?(hud.title)
-        statusChanged?()
-        dismissLater(1.7)
     }
 }

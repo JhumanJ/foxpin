@@ -80,9 +80,9 @@ struct PipelineTests {
         #expect(saved.prompt.contains("PublishActions.vue:42:7"))
         #expect(!saved.prompt.contains("[#2]"))
         #expect(!recorder.publish(last, native, finished: true))
-        #expect(delivery.finish(id, result: partial) { Clipboard.write($0, to: board) } == nil)
-        #expect(board.changeCount == before)
-        #expect(board.string(forType: .string) == "travail précédent")
+        #expect(delivery.finish(id, result: partial) { Clipboard.write($0, to: board) } == true)
+        #expect(board.changeCount == before + 1)
+        #expect(board.string(forType: .string) == saved.prompt)
         let retry = TakeEngine()
         #expect(delivery.begin(id))
         let complete = try await finalizer.retry(
@@ -140,27 +140,80 @@ struct PipelineTests {
         #expect(delivery.finish(saved.session.id, result: first) { _ in true } == nil)
     }
 
-    @Test func interruptionSilenceAndCancellation() async throws {
+    @Test(arguments: [Float.zero, 0.0004])
+    func quietRecordingsSurviveAndCanBeRetried(_ signal: Float) async throws {
         let root = try makeTemp()
         defer { try? FileManager.default.removeItem(at: root) }
         let finalizer = pipeline(root)
         let engine = TakeEngine()
-        let cancelled = Timeline(engine: .openAI)
-        cancelled.cancel()
-        let a = await finalizer.stop(cancelled, samples: recording, durationMs: 3000, engine: engine, keepAudio: false)
-        guard case .cancelled = a else {
-            Issue.record("A canceled take was processed")
+        let take = Timeline(engine: .openAI)
+        let samples = Array(repeating: signal, count: 64000)
+        let delivery = Delivery()
+        #expect(delivery.begin(take.session.id))
+        let result = await finalizer.stop(take, samples: samples, durationMs: 4000, engine: engine, keepAudio: false)
+        guard case .archived(let saved) = result else {
+            Issue.record("A quiet microphone is still a recording")
             return
         }
-        let empty = Timeline(engine: .openAI)
-        let b = await finalizer.stop(
-            empty, samples: Array(repeating: 0, count: 64000), durationMs: 4000, engine: engine, keepAudio: false)
-        guard case .empty = b else {
-            Issue.record("Silence produced text")
-            return
-        }
-        #expect(try finalizer.archive.recent().isEmpty)
+        #expect(saved.session.speechFailure == .noSpeech && saved.session.status == .failed)
+        #expect(saved.session.transcript.isEmpty && !saved.prompt.isEmpty && saved.session.audioExpiresAt == nil)
         #expect(await engine.calls.isEmpty)
+        let reader = try finalizer.archive.reader(take.session.id)
+        #expect(try RecordingFile.decode(reader.audioData()).count == samples.count)
+        var copied = ""
+        #expect(
+            delivery.finish(take.session.id, result: result) {
+                copied = $0
+                return true
+            } == true)
+        #expect(copied == saved.prompt)
+        let duplicate = await finalizer.stop(take, samples: samples, durationMs: 4000, engine: engine, keepAudio: false)
+        guard case .duplicate = duplicate else {
+            Issue.record("Second stop must be ignored")
+            return
+        }
+        #expect(try finalizer.archive.recent().count == 1)
+        let retried = try await finalizer.retry(
+            take.session.id, engine: engine, keepAudio: false, decompress: { try RecordingFile.decode($0) })
+        guard case .archived(let recovered) = retried else {
+            Issue.record("Explicit retry failed")
+            return
+        }
+        #expect(await engine.calls == [0])
+        #expect(recovered.session.status == .complete && recovered.session.audio == nil)
+    }
+
+    @Test func explicitRetryOfCrashRecoveryKeepsPartialSpeechAndQuietIntervals() async throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let service = pipeline(home)
+        var crash = Session(engine: .openAI)
+        crash.durationMs = 601_000
+        crash.warnings = [.audioInterrupted]
+        crash.finish([])
+        try service.archive.save(Snapshot(crash), audio: Data([1]))
+        let engine = TakeEngine(failure: 2)
+        let result = try await service.retry(crash.id, engine: engine, keepAudio: false) { _ in
+            var audio = [Float](repeating: 0.0001, count: 601_000 * 16)
+            audio[600_000 * 16] = 0.2
+            return audio
+        }
+        guard case .archived(let saved) = result else {
+            Issue.record("Partial recovery lost")
+            return
+        }
+        #expect(await engine.calls.sorted() == [0, 2])
+        #expect(saved.session.speech.map(\.startMs) == [0, 600_000])
+        #expect(saved.session.transcript == "finalement garde-le.")
+        #expect(saved.session.status == .partial && saved.session.audio != nil)
+        #expect(saved.session.speechFailure == .network)
+    }
+
+    @Test func interruptionKeepsAudioAndCopiesWhatIsAvailable() async throws {
+        let root = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let finalizer = pipeline(root)
+        let engine = TakeEngine()
         let interrupted = Timeline(engine: .openAI)
         let c = await finalizer.stop(
             interrupted, samples: recording, durationMs: 3000, engine: engine,
@@ -169,7 +222,7 @@ struct PipelineTests {
             Issue.record("No interrupted take")
             return
         }
-        #expect(!saved.session.canCopyAutomatically)
+        #expect(saved.session.canCopyAutomatically)
         #expect(saved.prompt.contains("Prise interrompue"))
         #expect(saved.session.audio != nil)
         let d = try await finalizer.retry(
@@ -178,7 +231,7 @@ struct PipelineTests {
             Issue.record("Retry lost")
             return
         }
-        #expect(!recovered.session.canCopyAutomatically)
+        #expect(recovered.session.canCopyAutomatically)
     }
 
     @Test func saveFailureRetainsAnIndependentFallback() async throws {
@@ -201,6 +254,10 @@ struct PipelineTests {
         #expect(!replacing)
         let backup = Composer.emergency(snapshot.session)
         #expect(backup.contains("Partager"))
+        let delivery = Delivery()
+        #expect(delivery.begin(t.session.id))
+        #expect(delivery.finish(t.session.id, result: result) { $0 == backup } == true)
+        #expect(delivery.finish(t.session.id, result: result) { _ in true } == nil)
         for unavailable in [t.session.id, "foxpin inspect", "screenshot", "📷"] {
             #expect(!backup.contains(unavailable))
         }
@@ -243,7 +300,7 @@ extension PipelineTests {
             return
         }
         #expect(saved.session.speech.first?.failure == .cancelled)
-        #expect(!saved.session.canCopyAutomatically)
+        #expect(saved.session.canCopyAutomatically)
         #expect(saved.session.audio == "audio.m4a")
         let retry = try await service.retry(
             t.session.id, engine: TakeEngine(), keepAudio: false,
@@ -272,5 +329,83 @@ extension PipelineTests {
             return
         }
         #expect(try ArchiveStore(root: home).recent().isEmpty)
+    }
+}
+
+/// The first interval waits until the second result is durably observable.
+private actor OutOfOrderSpeech: TranscriptionEngine {
+    nonisolated let precision = Precision.text
+    private(set) var sealed: Snapshot?
+    private(set) var states: [[SpeechSpan]] = []
+
+    func save(_ snapshot: Snapshot) {
+        #expect(sealed == nil && states.isEmpty)
+        sealed = snapshot
+    }
+    func save(_ spans: [SpeechSpan]) {
+        #expect(sealed != nil)
+        states.append(spans)
+    }
+
+    func recognize(_ pcm: ArraySlice<Float>) async throws -> SpeechResult {
+        guard sealed != nil, !states.isEmpty else { throw Reason.invalidResponse }
+        if pcm.startIndex == 0 {
+            let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+            while states.count < 2 && ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            return SpeechResult("Début.")
+        }
+        return SpeechResult("Fin.")
+    }
+}
+
+extension PipelineTests {
+    @Test func crashDuringTranscriptionRetriesOnlyTheUnfinishedInterval() async throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let take = Timeline(engine: .openAI)
+        let ticket = try #require(take.reserve(point: Point(100, 40), offset: 1400))
+        let marker = try #require(take.marker(for: ticket))
+        #expect(take.publish(ticket, marker, finished: true))
+        let service = pipeline(home)
+        let engine = OutOfOrderSpeech()
+        let completed = await service.stop(
+            take, samples: recording, durationMs: 3000, engine: engine, keepAudio: false,
+            sealed: { await engine.save($0) }, progress: { await engine.save($0) })
+        guard case .archived(let saved) = completed else {
+            Issue.record("Complete recording not saved")
+            return
+        }
+        let states = await engine.states
+        try #require(states.count == 3)
+        #expect(
+            states[0] == [
+                SpeechSpan(0, 1400, failure: .audioInterrupted), SpeechSpan(1400, 3000, failure: .audioInterrupted),
+            ])
+        #expect(
+            states[1] == [
+                SpeechSpan(0, 1400, failure: .audioInterrupted), SpeechSpan(1400, 3000, text: "Fin."),
+            ])
+        #expect(states[2] == saved.session.speech)
+        #expect(saved.session.transcript == "Début. Fin." && saved.session.status == .complete)
+
+        // Recreate exactly the archive recoverable between the two replies.
+        let restored = pipeline(home.appendingPathComponent("after-crash"))
+        var interrupted = try #require(await engine.sealed)
+        interrupted.session.finish(states[1])
+        try restored.archive.save(interrupted, audio: RecordingFile.compressed(recording))
+        let retry = TakeEngine()
+        let result = try await restored.retry(
+            take.session.id, engine: retry, keepAudio: false, decompress: { try RecordingFile.decode($0) })
+        guard case .archived(let resumed) = result else {
+            Issue.record("Missing archive after retry")
+            return
+        }
+        #expect(await retry.calls == [1])
+        #expect(resumed.session.speech.last == states[1].last)
+        #expect(resumed.session.markers.map(\.id) == [ticket.marker])
+        #expect(resumed.session.transcript == "Ce bouton-là, Fin.")
+        #expect(resumed.session.status == .complete && resumed.session.audio == nil)
     }
 }

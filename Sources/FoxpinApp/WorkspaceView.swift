@@ -220,7 +220,7 @@ private struct ShortcutGuide: View {
             entry(localizedText("Pointer ou glisser"), localizedText("%@ + clic", studio.preferences.modifiers))
             entry(localizedText("Tracer une zone"), studio.preferences.shortcut(.region).label)
             entry(localizedText("Retirer le dernier repère"), studio.preferences.shortcut(.undo).label)
-            entry(localizedText("Annuler"), studio.preferences.shortcut(.escape).label)
+            entry(localizedText("Terminer et copier"), studio.preferences.shortcut(.escape).label)
             entry(localizedText("Historique"), studio.preferences.shortcut(.history).label)
             Hint(localizedText("⌃ Contrôle     ⌥ Option     ⇧ Maj     ⌘ Commande"))
             if !studio.conflicts.isEmpty {

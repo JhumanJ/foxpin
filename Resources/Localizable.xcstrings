@@ -326,67 +326,67 @@
         }
       }
     },
-    "%@ pour annuler": {
+    "%@ pour arrêter": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ pour annuler"
+            "value": "%@ pour arrêter"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ to cancel"
+            "value": "Press %@ to stop"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ para cancelar"
+            "value": "Pulsa %@ para detener"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ zum Abbrechen"
+            "value": "Mit %@ stoppen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按 %@ 取消"
+            "value": "按 %@ 停止"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ でキャンセル"
+            "value": "%@ で停止"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ para cancelar"
+            "value": "Pressione %@ para parar"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ per annullare"
+            "value": "Premi %@ per fermare"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@로 취소"
+            "value": "%@ 키로 중지"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ для отмены"
+            "value": "Нажмите %@ для остановки"
           }
         }
       }
@@ -1005,201 +1005,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "3. Включите переключатель рядом с Foxpin."
-          }
-        }
-      }
-    },
-    "Abandonner": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abandonner"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descartar"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verwerfen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "放弃"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "破棄"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descartar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scarta"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "버리기"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отбросить"
-          }
-        }
-      }
-    },
-    "Abandonner cette prise non enregistrée ?": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abandonner cette prise non enregistrée ?"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard this unsaved session?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Descartar esta sesión sin guardar?"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ungespeicherte Sitzung verwerfen?"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "放弃此未保存的会话？"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未保存のセッションを破棄しますか？"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descartar esta sessão não salva?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scartare questa sessione non salvata?"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장하지 않은 세션을 버릴까요?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отбросить несохранённый сеанс?"
-          }
-        }
-      }
-    },
-    "Abandonner et quitter": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abandonner et quitter"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard and quit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descartar y salir"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verwerfen und beenden"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "丢弃并退出"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "破棄して終了"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descartar e encerrar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scarta ed esci"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "삭제 후 종료"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалить и выйти"
           }
         }
       }
@@ -3999,136 +3804,6 @@
         }
       }
     },
-    "Annuler la prise": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler la prise"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel session"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar sesión"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufnahme abbrechen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取消录制"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録をキャンセル"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar sessão"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulla sessione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "녹음 취소"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отменить запись"
-          }
-        }
-      }
-    },
-    "Annuler la zone en cours ou la prise": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler la zone en cours ou la prise"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel current region or session"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar la zona actual o la sesión"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereich oder Sitzung abbrechen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取消当前区域或会话"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在の範囲またはセッションをキャンセル"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar área atual ou sessão"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulla l’area attuale o la sessione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "현재 영역 또는 세션 취소"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отменить выбор области или сеанс"
-          }
-        }
-      }
-    },
     "Annuler le dernier repère": {
       "extractionState": "manual",
       "localizations": {
@@ -5169,6 +4844,71 @@
         }
       }
     },
+    "Aucun microphone détecté": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun microphone détecté"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No microphone detected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se detectó ningún micrófono"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Mikrofon erkannt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检测到麦克风"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクが検出されません"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum microfone detectado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun microfono rilevato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "감지된 마이크 없음"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон не обнаружен"
+          }
+        }
+      }
+    },
     "Aucun résultat": {
       "extractionState": "manual",
       "localizations": {
@@ -5685,6 +5425,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Аудио хранится с сеансом"
+          }
+        }
+      }
+    },
+    "Audio conservé dans l’historique": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio conservé dans l’historique"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio saved in History"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio guardado en el historial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio im Verlauf gespeichert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频已存入历史记录"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声を履歴に保存しました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áudio salvo no histórico"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio salvato nella cronologia"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록에 오디오 저장됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аудио сохранено в истории"
           }
         }
       }
@@ -10044,67 +9849,67 @@
         }
       }
     },
-    "Cliquez sur un raccourci, puis appuyez sur les nouvelles touches. Échap pour annuler.": {
+    "Cliquez sur un raccourci et tapez les nouvelles touches. Échap quitte la modification.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur un raccourci, puis appuyez sur les nouvelles touches. Échap pour annuler."
+            "value": "Cliquez sur un raccourci et tapez les nouvelles touches. Échap quitte la modification."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click a shortcut, then press the new keys. Press Esc to cancel."
+            "value": "Click a shortcut and press the new keys. Escape exits shortcut editing."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz clic en un atajo y pulsa las nuevas teclas. Pulsa Esc para cancelar."
+            "value": "Haz clic en un atajo y pulsa las nuevas teclas. Esc sale del modo de edición."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klicke auf einen Kurzbefehl und drücke die neuen Tasten. Mit Esc brichst du ab."
+            "value": "Klicke auf ein Kürzel und drücke die neuen Tasten. Esc beendet die Bearbeitung."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点按快捷键，然后按下新的组合键。按 Esc 取消。"
+            "value": "点按快捷键并按下新的组合键。按 Esc 退出编辑。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ショートカットをクリックして新しいキーを押します。Esc でキャンセルします。"
+            "value": "ショートカットをクリックして新しいキーを押します。Esc で編集を終了します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clique em um atalho e pressione as novas teclas. Pressione Esc para cancelar."
+            "value": "Clique em um atalho e pressione as novas teclas. Esc encerra a edição do atalho."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fai clic su una scorciatoia e premi i nuovi tasti. Premi Esc per annullare."
+            "value": "Fai clic su una scorciatoia e premi i nuovi tasti. Esc termina la modifica."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "단축키를 클릭한 뒤 새 키 조합을 누르세요. Esc를 누르면 취소됩니다."
+            "value": "단축키를 클릭하고 새 키를 누르세요. Esc 키로 단축키 편집을 종료합니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажмите на сочетание и введите новое. Для отмены нажмите Esc."
+            "value": "Выберите сочетание и нажмите новые клавиши. Esc завершает редактирование."
           }
         }
       }
@@ -12774,71 +12579,6 @@
         }
       }
     },
-    "Continuer la prise": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer la prise"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue session"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuar la sesión"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufnahme fortsetzen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "继续录制"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録を続ける"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuar sessão"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continua sessione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "녹음 계속"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Продолжить запись"
-          }
-        }
-      }
-    },
     "Continuer sans installer": {
       "extractionState": "manual",
       "localizations": {
@@ -13030,71 +12770,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Control"
-          }
-        }
-      }
-    },
-    "Copie annulée": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copie annulée"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy canceled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia cancelada"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopieren abgebrochen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已取消复制"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コピーをキャンセル"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cópia cancelada"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia annullata"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "복사 취소됨"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копирование отменено"
           }
         }
       }
@@ -13420,71 +13095,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копирование прервано"
-          }
-        }
-      }
-    },
-    "Copie partielle dans l’historique": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copie partielle dans l’historique"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partial result in History"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resultado parcial en el historial"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teilergebnis im Verlauf"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部分结果已存入历史记录"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部分的な結果は履歴にあります"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resultado parcial no histórico"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Risultato parziale nella cronologia"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기록에 부분 결과 있음"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Частичный результат в истории"
           }
         }
       }
@@ -16219,71 +15829,6 @@
         }
       }
     },
-    "En cas d’échec ou de transcription partielle, l’audio reste disponible pour réessayer tant que la prise existe.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En cas d’échec ou de transcription partielle, l’audio reste disponible pour réessayer tant que la prise existe."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After failed or partial transcriptions, audio is available for retries as long as the session exists."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si la transcripción falla o queda incompleta, puedes reintentarlo con el audio mientras exista la sesión."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei fehlgeschlagener oder unvollständiger Transkription bleibt das Audio für weitere Versuche erhalten, solange die Sitzung besteht."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "转录失败或不完整时，只要会话仍在，就可使用音频重试。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文字起こしに失敗した場合や一部しか完了しなかった場合は、セッションがある限り音声を使って再試行できます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se a transcrição falhar ou ficar incompleta, o áudio fica disponível para tentar de novo enquanto a sessão existir."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se la trascrizione non riesce o è parziale, l’audio resta disponibile per riprovare finché esiste la sessione."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "전사에 실패하거나 일부만 완료된 경우 세션이 있는 동안 오디오로 재시도할 수 있습니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Если расшифровка не удалась или неполна, можно повторить её, пока хранится сеанс."
-          }
-        }
-      }
-    },
     "En cours": {
       "extractionState": "manual",
       "localizations": {
@@ -19014,67 +18559,67 @@
         }
       }
     },
-    "Foxpin utilise l’entrée audio par défaut du Mac.": {
+    "Foxpin sauvegarde temporairement la prise sur ce Mac. En cas d’échec ou de transcription partielle, l’audio reste disponible dans l’historique.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin utilise l’entrée audio par défaut du Mac."
+            "value": "Foxpin sauvegarde temporairement la prise sur ce Mac. En cas d’échec ou de transcription partielle, l’audio reste disponible dans l’historique."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin uses your Mac’s default audio input."
+            "value": "Foxpin temporarily backs up the recording on this Mac. If transcription fails or is incomplete, the audio stays in History."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin usa la entrada de audio predeterminada del Mac."
+            "value": "Foxpin guarda una copia temporal de la grabación en este Mac. Si la transcripción falla o queda incompleta, el audio se conserva en el historial."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin nutzt den Standard-Audioeingang des Mac."
+            "value": "Foxpin sichert die Aufnahme vorübergehend auf diesem Mac. Bei fehlgeschlagener oder unvollständiger Transkription bleibt das Audio im Verlauf verfügbar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin 使用 Mac 的默认音频输入。"
+            "value": "Foxpin 会在此 Mac 上临时备份录制内容。如果转录失败或不完整，音频将保留在历史记录中。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin は Mac のデフォルトのオーディオ入力を使います。"
+            "value": "Foxpin は記録をこの Mac に一時保存します。文字起こしに失敗した場合や未完了の場合は、音声が履歴に残ります。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Foxpin usa a entrada de áudio padrão do Mac."
+            "value": "O Foxpin mantém uma cópia temporária da gravação neste Mac. Se a transcrição falhar ou ficar incompleta, o áudio fica no histórico."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin usa l’ingresso audio predefinito del Mac."
+            "value": "Foxpin salva una copia temporanea della registrazione su questo Mac. Se la trascrizione non riesce o è incompleta, l’audio resta nella cronologia."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin은 Mac의 기본 오디오 입력을 사용합니다."
+            "value": "Foxpin이 이 Mac에 녹화 내용을 임시로 백업합니다. 받아쓰기가 실패하거나 일부만 완료되면 오디오는 기록에 보관됩니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foxpin использует аудиовход Mac по умолчанию."
+            "value": "Foxpin временно сохраняет копию записи на этом Mac. Если расшифровка не удалась или готова лишь частично, аудио остаётся в истории."
           }
         }
       }
@@ -21484,201 +21029,6 @@
         }
       }
     },
-    "Interrompre": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompre"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detener"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stoppen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompi"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중지"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановить"
-          }
-        }
-      }
-    },
-    "Interrompre la transcription": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompre la transcription"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop transcription"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detener la transcripción"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transkription stoppen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止转写"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文字起こしを停止"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interromper transcrição"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompi trascrizione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "텍스트 변환 중지"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановить расшифровку"
-          }
-        }
-      }
-    },
-    "Interruption en cours": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interruption en cours"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopping"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deteniendo"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird gestoppt"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在停止"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "停止中"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompendo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interruzione in corso"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중지 중"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановка"
-          }
-        }
-      }
-    },
     "Introuvable": {
       "extractionState": "manual",
       "localizations": {
@@ -23625,71 +22975,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Буфер обмена не изменён"
-          }
-        }
-      }
-    },
-    "Le presse-papier restera inchangé": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le presse-papier restera inchangé"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clipboard will stay unchanged"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El portapapeles no cambiará"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablage bleibt unverändert"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "剪贴板将保持不变"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリップボードは変更されません"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Área de transferência será mantida"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli appunti resteranno invariati"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "클립보드는 변경되지 않습니다"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Буфер обмена не изменится"
           }
         }
       }
@@ -25965,6 +25250,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Микрофон"
+          }
+        }
+      }
+    },
+    "Microphone indisponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone indisponible"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono no disponible"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon nicht verfügbar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风不可用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイクを使用できません"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfone indisponível"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfono non disponibile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크를 사용할 수 없음"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон недоступен"
           }
         }
       }
@@ -28699,6 +28049,136 @@
         }
       }
     },
+    "Par défaut du Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut du Mac"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Default"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predeterminado del Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac-Standard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 默认"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macのデフォルト"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão do Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinito del Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 기본값"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию на Mac"
+          }
+        }
+      }
+    },
+    "Par défaut du Mac · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut du Mac · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Default · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predeterminado del Mac · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac-Standard · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 默认 · %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macのデフォルト · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão do Mac · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinito del Mac · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 기본값 · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию на Mac · %@"
+          }
+        }
+      }
+    },
     "Parakeet détecte la langue. Le choix sert de filtre d’écriture, sans imposer une langue.": {
       "extractionState": "manual",
       "localizations": {
@@ -30779,71 +30259,6 @@
         }
       }
     },
-    "Prise annulée": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prise annulée"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session canceled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesión cancelada"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufnahme abgebrochen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "录制已取消"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録をキャンセルしました"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessão cancelada"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessione annullata"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "녹음 취소됨"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запись отменена"
-          }
-        }
-      }
-    },
     "Prise copiée": {
       "extractionState": "manual",
       "localizations": {
@@ -30905,71 +30320,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запись скопирована"
-          }
-        }
-      }
-    },
-    "Prise enregistrée": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prise enregistrée"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session saved"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesión guardada"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sitzung gespeichert"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "会话已保存"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セッションを保存済み"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessão salva"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessione salvata"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "세션 저장됨"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сеанс сохранён"
           }
         }
       }
@@ -31165,6 +30515,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Несохранённый сеанс"
+          }
+        }
+      }
+    },
+    "Prise récupérée. Retrouvez-la dans l’historique.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prise récupérée. Retrouvez-la dans l’historique."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording recovered. Open History to review it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabación recuperada. La encontrarás en el historial."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme wiederhergestellt. Du findest sie im Verlauf."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制内容已恢复。请在历史记录中查看。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録を復元しました。履歴で確認できます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravação recuperada. Confira no histórico."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrazione recuperata. La trovi nella cronologia."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹화를 복구했습니다. 기록에서 확인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись восстановлена. Её можно найти в истории."
           }
         }
       }
@@ -31884,71 +31299,6 @@
         }
       }
     },
-    "Quitter et abandonner la prise non enregistrée ?": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitter et abandonner la prise non enregistrée ?"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quit and discard the unsaved session?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Salir y descartar la sesión sin guardar?"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beenden und ungesicherte Aufnahme verwerfen?"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "退出并丢弃未保存的录制？"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未保存の記録を破棄して終了しますか？"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encerrar e descartar a sessão não salva?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uscire e scartare la sessione non salvata?"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장되지 않은 녹음을 삭제하고 종료하시겠습니까?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершить работу и удалить несохранённую запись?"
-          }
-        }
-      }
-    },
     "Quota API OpenAI épuisé": {
       "extractionState": "manual",
       "localizations": {
@@ -32465,6 +31815,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обнаружены React, Vue и Nuxt"
+          }
+        }
+      }
+    },
+    "Rebranchez le micro choisi ou sélectionnez une autre entrée.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebranchez le micro choisi ou sélectionnez une autre entrée."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect the selected microphone or choose another input."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a conectar el micrófono seleccionado o elige otra entrada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließe das gewählte Mikrofon wieder an oder wähle einen anderen Eingang."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新连接所选麦克风或选择其他输入设备。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したマイクを接続し直すか、別の入力を選んでください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconecte o microfone selecionado ou escolha outra entrada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricollega il microfono selezionato o scegli un altro ingresso."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 마이크를 다시 연결하거나 다른 입력 기기를 선택하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключите выбранный микрофон заново или выберите другой вход."
           }
         }
       }
@@ -34744,6 +34159,71 @@
         }
       }
     },
+    "Récupération incomplète. Les fichiers de secours sont conservés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupération incomplète. Les fichiers de secours sont conservés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery incomplete. Backup files have been kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperación incompleta. Se han conservado las copias de seguridad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederherstellung unvollständig. Die Sicherungsdateien bleiben erhalten."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复未完成。备份文件已保留。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元が完了しませんでした。バックアップファイルは保持されています。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperação incompleta. Os arquivos de backup foram mantidos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recupero incompleto. I file di backup sono stati conservati."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부만 복구되었습니다. 백업 파일은 보관되어 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление не завершено. Резервные копии сохранены."
+          }
+        }
+      }
+    },
     "Réduire": {
       "extractionState": "manual",
       "localizations": {
@@ -35325,6 +34805,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Результат остаётся в памяти"
+          }
+        }
+      }
+    },
+    "Résultat partiel copié · audio conservé": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat partiel copié · audio conservé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial result copied · audio saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia parcial · audio guardado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilergebnis kopiert · Audio gesichert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制部分结果 · 音频已保存"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部をコピーし、音声を保存しました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cópia parcial · áudio salvo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia parziale · audio salvato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 결과 복사됨 · 오디오 저장됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировано частично · аудио сохранено"
           }
         }
       }
@@ -35975,6 +35520,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Хранение аудио"
+          }
+        }
+      }
+    },
+    "Sauvegarde temporaire impossible. Gardez Foxpin ouvert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde temporaire impossible. Gardez Foxpin ouvert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporary backup failed. Keep Foxpin open."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de copia temporal. Mantén Foxpin abierto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporäre Sicherung fehlgeschlagen. Lass Foxpin geöffnet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "临时备份失败。请勿关闭 Foxpin。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時保存に失敗しました。Foxpin を閉じないでください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha no backup temporário. Mantenha o Foxpin aberto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup temporaneo non riuscito. Lascia Foxpin aperto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "임시 백업 실패. Foxpin을 종료하지 마세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить копию. Не закрывайте Foxpin."
           }
         }
       }

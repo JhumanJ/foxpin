@@ -56,7 +56,8 @@ struct ShortcutSettings: View {
                 .foregroundStyle(customized ? Color.rust : Color.muted)
                 .disabled(!customized)
             }
-            Hint(localizedText("Cliquez sur un raccourci, puis appuyez sur les nouvelles touches. Échap pour annuler."))
+            Hint(
+                localizedText("Cliquez sur un raccourci et tapez les nouvelles touches. Échap quitte la modification."))
             Card {
                 shortcut(.record)
                 Rule()

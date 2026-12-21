@@ -7,14 +7,12 @@ import SwiftUI
 struct VoiceView: View {
     @ObservedObject var studio: Studio
     var body: some View {
-        VoiceEngineEditor(studio: studio)
-        LanguageSettings(studio: studio)
         LabelTitle(localizedText("Enregistrement"))
         Card {
-            Row("mic", localizedText("Microphone"), localizedText("Foxpin utilise l’entrée audio par défaut du Mac.")) {
-                AccessButton(studio: studio, item: .microphone)
-            }
+            MicrophonePicker(studio: studio)
         }
+        VoiceEngineEditor(studio: studio)
+        LanguageSettings(studio: studio)
         HStack(spacing: 16) {
             Hint(localizedText("Vous pouvez relancer une transcription interrompue depuis l’historique."))
             Spacer()

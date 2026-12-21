@@ -12,13 +12,28 @@ package final class Microphone: @unchecked Sendable {
     private var generation = UUID()
     private var engine: AVAudioEngine?
     private var listener: NSObjectProtocol?
+    private var inputs: MicrophoneInputObservation?
+    private var recovery: Task<Void, Never>?
     private var running = false
     @MainActor package var interrupted: (() -> Void)?
     package init() {}
     package var level: Float { lock.withLock { peak } }
     package var currentOffset: Int { lock.withLock { samples.count / 16 } }
     package func offset(at event: UInt64) -> Int { lock.withLock { clock.offset(at: event) } }
-    @MainActor package func start() throws {
+    // Copy only the new samples. Returning a slice would force the next tap
+    // to copy the entire recording while the disk write is in flight.
+    static let batchSize = 16_000 * 4
+    func pendingAudio(after index: Int) -> [Float] {
+        lock.withLock { Array(samples.dropFirst(index).prefix(Self.batchSize)) }
+    }
+
+    #if DEBUG
+        package func simulateInput(_ pcm: [Float]) {
+            lock.withLock { samples.append(contentsOf: pcm) }
+        }
+    #endif
+
+    @MainActor package func start(inputUID: String? = nil) throws {
         guard !running else { throw Reason.busy }
         lock.withLock {
             samples = []
@@ -26,12 +41,15 @@ package final class Microphone: @unchecked Sendable {
             clock = RecordingClock(start: DispatchTime.now().uptimeNanoseconds, microphone: true)
             peak = 0
         }
-        try connect()
+        try connect(inputUID)
         running = true
     }
-    @MainActor private func connect() throws {
+    @MainActor private func connect(_ inputUID: String?) throws {
+        let route = try InputDevices.current().resolve(inputUID)
         let session = AVAudioEngine()
         let input = session.inputNode
+        // Configure this engine's input unit only, before negotiating its format.
+        try route.configure(set: { try input.auAudioUnit.setDeviceID($0) }, read: { input.auAudioUnit.deviceID })
         let actual = input.outputFormat(forBus: 0)
         guard actual.channelCount > 0, actual.sampleRate > 0,
             let mono = AVAudioFormat(
@@ -40,10 +58,6 @@ package final class Microphone: @unchecked Sendable {
         else { throw Reason.audioInterrupted }
         converter.downmix = true
         let tag = UUID()
-        lock.withLock {
-            accepting = true
-            generation = tag
-        }
         input.installTap(onBus: 0, bufferSize: 1024, format: actual) { [weak self] buffer, time in
             let estimate = ceil(Double(buffer.frameLength) * 16000 / actual.sampleRate) + 128
             guard let self, let result = AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: AVAudioFrameCount(estimate))
@@ -79,32 +93,62 @@ package final class Microphone: @unchecked Sendable {
                 self.peak = max(energy, self.peak * 0.83)
             }
         }
+        // Subscribe before starting so unplugging during setup cannot strand a silent engine.
+        engine = session
+        lock.withLock { generation = tag }
+        inputs = MicrophoneInputs.observeChanges { [weak self, weak session] in
+            guard let self, let session, self.engine === session else { return }
+            self.checkRoute(route, session: session)
+        }
+        listener = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: session, queue: nil
+        ) { [weak self, weak session] _ in
+            // Stop the tap immediately. Never tear down the engine on its notification thread.
+            guard let self else { return }
+            self.lock.withLock {
+                if self.generation == tag { self.accepting = false }
+            }
+            Task { @MainActor in
+                guard let session, self.engine === session else { return }
+                self.checkRoute(route, session: session)
+            }
+        }
         session.prepare()
-        do { try session.start() } catch {
-            input.removeTap(onBus: 0)
-            lock.withLock { accepting = false }
+        do {
+            try session.start()
+        } catch {
+            disconnect()
+            if (try? InputDevices.current().resolve(inputUID)) == nil { throw MicrophoneInputError.unavailable }
             throw Reason.audioInterrupted
         }
-        engine = session
-        listener = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: session, queue: .main
-        ) { [weak self, weak session] _ in
-            Task { @MainActor in
-                guard let self, let session, self.running, self.engine === session, !session.isRunning else { return }
-                self.disconnect()
-                for _ in 0..<3 {
-                    try? await Task.sleep(for: .milliseconds(220))
-                    guard self.running, self.generation == tag || self.engine == nil else { return }
-                    do {
-                        try self.connect()
-                        return
-                    } catch { continue }
-                }
-                self.interrupted?()
+        // A device can disappear between enumeration and start. Publish no samples
+        // until the chosen route has been confirmed on the running engine.
+        guard session.isRunning, route.matches(.current(), actualID: input.auAudioUnit.deviceID) else {
+            disconnect()
+            throw MicrophoneInputError.unavailable
+        }
+        lock.withLock { accepting = true }
+    }
+    @MainActor private func checkRoute(_ route: InputDevices.Route, session: AVAudioEngine) {
+        if session.isRunning, route.matches(.current(), actualID: session.inputNode.auAudioUnit.deviceID) {
+            lock.withLock { accepting = true }
+            return
+        }
+        disconnect()
+        recovery = Task { @MainActor [weak self] in
+            for _ in 0..<3 {
+                try? await Task.sleep(for: .milliseconds(220))
+                guard !Task.isCancelled, let self, self.running, self.engine == nil else { return }
+                do {
+                    try self.connect(route.selection)
+                    return
+                } catch { continue }
             }
+            self?.interrupted?()
         }
     }
     @MainActor private func disconnect() {
+        inputs = nil
         if let listener {
             NotificationCenter.default.removeObserver(listener)
             self.listener = nil
@@ -116,6 +160,8 @@ package final class Microphone: @unchecked Sendable {
     }
     @MainActor package func stop() -> [Float] {
         running = false
+        recovery?.cancel()
+        recovery = nil
         disconnect()
         return lock.withLock {
             let pcm = samples

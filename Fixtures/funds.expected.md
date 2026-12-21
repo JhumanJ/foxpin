@@ -13,5 +13,5 @@ Dans ce tableau [#1] je veux que l’identifiant [#2] ait la même couleur que l
 `foxpin inspect 22222222-2222-4222-8222-222222222222 {numeroRepere}`
 Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
 Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).
-`foxpin screenshot 22222222-2222-4222-8222-222222222222 {numeroRepere}` · 📷 #2, #3 · `--full` pour #3
+`foxpin screenshot 22222222-2222-4222-8222-222222222222 {numeroRepere}` · 📷 [#2], [#3] · `--full` pour [#3]
 `foxpin timeline 22222222-2222-4222-8222-222222222222` · Parcours utilisateur, clics et navigation pendant la prise

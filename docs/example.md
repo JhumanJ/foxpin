@@ -17,5 +17,5 @@ Move this button [#1] down to the empty space. [#2] Match the style of this one.
 `foxpin inspect 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}`
 Combinable filters · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibility
 Replace {numeroRepere} with the marker number (e.g. 2 for #2).
-`foxpin screenshot 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · 📷 #2, #4
+`foxpin screenshot 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · 📷 [#2], [#4]
 ````

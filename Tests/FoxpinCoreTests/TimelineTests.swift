@@ -35,6 +35,19 @@ struct GestureTests {
         #expect(g.stop() == .end(nil))
         #expect(g.release(at: p) == .swallow)
     }
+    @Test func stoppingDuringARegionCommitsTheGestureOnce() {
+        let start = Point(80, 100)
+        for end in [Point(81, 102), Point(120, 132)] {
+            var gate = GestureGate()
+            gate.armRegion()
+            #expect(gate.start(at: start, modifiers: [], pointing: .option) == .begin(start))
+            _ = gate.move(to: end)
+            #expect(gate.stop() == .end(end.x == 81 ? nil : Box(from: start, to: end)))
+            #expect(gate.stop() == .pass)
+            #expect(gate.release(at: end) == .swallow)
+        }
+    }
+
     @Test func sampleClockAndHold() {
         var clock = RecordingClock(start: 1_000_000_000, microphone: true)
         #expect(clock.offset(at: 1_320_000_000) == 0)
@@ -54,6 +67,22 @@ struct GestureTests {
 }
 @MainActor struct TimelineTests {
     let p = Point(-4, 100)
+    @Test func journalHidesUnverifiedAndRemovedTargets() throws {
+        let timeline = Timeline(engine: .local)
+        let token = try #require(timeline.reserve(point: p, offset: 52))
+        var target = try #require(timeline.marker(for: token))
+        target.ax = AXTarget("AXButton", label: "Provisoire")
+        #expect(timeline.publish(token, target, finished: false))
+        let provisional = try #require(timeline.checkpoint.session.markers.first)
+        #expect(provisional.number == token.number && provisional.offsetMs == 52)
+        #expect(provisional.ax == nil && provisional.screenPointPt == nil && !provisional.canHaveImage)
+        #expect(timeline.publish(token, target, images: ImagePair(crop: Acceptance.png()), finished: true))
+        #expect(timeline.checkpoint.session.markers.first?.ax?.label == "Provisoire")
+        #expect(timeline.checkpoint.images.count == 1)
+        timeline.undo()
+        #expect(timeline.checkpoint.session.markers.isEmpty && timeline.checkpoint.images.isEmpty)
+    }
+
     @Test func navigationNeverRunsOutsideTheEnabledTake() async throws {
         let disabled = Timeline(engine: .none)
         let actions = [
@@ -71,10 +100,7 @@ struct GestureTests {
         #expect(timeline.action(.init(.click, 50)) == nil)
         #expect(!timeline.labelClick(.init(.click, 10, app: "Finder"), at: 0))
         #expect(timeline.session.actions == actions)
-        let cancelled = Timeline(engine: .none, navigation: true)
-        cancelled.cancel()
-        #expect(cancelled.action(actions[0]) == nil)
-        #expect(cancelled.session.actions.isEmpty)
+        #expect(await timeline.seal(durationMs: 100) == nil)
     }
 
     @Test func delayedEvidenceNeverReordersOrRelabelsClicks() async throws {

@@ -102,7 +102,7 @@ enum Acceptance {
     #expect(
         sessionLines == [
             "`foxpin inspect \(source.id) {numeroRepere}`",
-            "`foxpin screenshot \(source.id) {numeroRepere}` · 📷 #2, #4",
+            "`foxpin screenshot \(source.id) {numeroRepere}` · 📷 [#2], [#4]",
         ])
     var silent = source
     silent.finish([])
@@ -114,6 +114,35 @@ enum Acceptance {
         "4 repères · \(cards.count) caractères, \(cards.utf8.count) octets. Total \(actual.count) caractères, \(actual.utf8.count) octets"
     )
     #expect(cards.count <= 4 * 300)
+}
+
+@Test func generatedMarkerReferencesAreClosedAtThePasteCursor() throws {
+    var session = Acceptance.sample()
+    session.markers.remove(at: 2)
+    let tail = #"(?<!\S)#[\p{L}\p{M}\p{N}_-]*\z"#
+    #expect("📷 #2, #4".range(of: tail, options: .regularExpression) != nil)
+    var repeated = try Funds.sample().session
+    repeated.actions = []
+    for language in AppLanguage.allCases {
+        session.metadataLanguage = language
+        repeated.metadataLanguage = language
+        session.markers[2].assets.window = nil
+        let crops = Composer.render(session)
+        #expect(crops.hasSuffix("📷 [#2], [#4]"))
+        session.markers[2].assets.window = Assets.path(4, full: true)
+        let full = Composer.render(session)
+        #expect(full.contains("`--full`") && full.contains("[#4]"))
+        for text in [
+            full, Composer.render(repeated), Composer.render(repeated, localHelp: false),
+            Composer.emergency(repeated),
+        ] {
+            #expect(text.range(of: tail, options: .regularExpression) == nil)
+            #expect(text.last?.isWhitespace == false)
+        }
+    }
+    var dictation = Session(engine: .local)
+    dictation.finish([SpeechSpan(0, 1000, text: "Voir la PR #42")])
+    #expect(Composer.render(dictation) == "Voir la PR #42")
 }
 
 @Test(arguments: [false, true], [false, true])
@@ -141,7 +170,7 @@ func localHelpUsesRecordedAssetsAndActions(captures: Bool, navigation: Bool) thr
         Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
         Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).
         """
-    if captures { footer += "\n`foxpin screenshot \(id) {numeroRepere}` · 📷 #2, #4 · `--full` pour #4" }
+    if captures { footer += "\n`foxpin screenshot \(id) {numeroRepere}` · 📷 [#2], [#4] · `--full` pour [#4]" }
     if navigation { footer += "\n`foxpin timeline \(id)` · Parcours utilisateur, clics et navigation pendant la prise" }
     #expect(saved.prompt == body + "\n\n" + footer)
     #expect(try store.reader(id).prompt().utf8.elementsEqual(saved.prompt.utf8))

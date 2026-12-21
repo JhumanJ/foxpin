@@ -2,6 +2,7 @@
     import AppKit
     import SwiftUI
     import Sparkle
+    import FoxpinAudio
     import FoxpinCore
     import FoxpinMac
 
@@ -18,8 +19,10 @@
                 studio.selected = "70c45c31-3ecd-49e1-9af0-b44e139783f8"
                 if let id = studio.selected { studio.preview = try studio.archive.reader(id).prompt() }
                 let export = studio.preview
+                try await checkEscape()
                 try await checkUpdates(studio)
                 try await checkAudioRetention(studio, folder: folder)
+                try await checkMicrophones(folder: folder)
                 try await checkLanguages(folder: folder)
                 try await checkSiteIcons(folder: folder)
                 try await checkShortcuts(folder: folder)
@@ -306,7 +309,6 @@
                 try await render(pill, to: folder.appendingPathComponent("warning.png"))
                 hud.state = .working
                 hud.title = "Transcription en cours"
-                hud.action = .interrupt
                 hud.caption = "4 repères · vous pouvez continuer à travailler"
                 try await render(pill, to: folder.appendingPathComponent("processing.png"))
                 try await checkPermissionGuide(folder: folder)
@@ -564,6 +566,51 @@
             print("Sites · cache, chargement automatique, repli, exclusions et retrait vérifiés hors ligne")
         }
 
+        /// No live names, recording, permission request or change to the Mac input.
+        private static func checkMicrophones(folder: URL) async throws {
+            let root = Product.home.appendingPathComponent("inputs-\(UUID().uuidString)", isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let studio = Studio(settings: Preferences(), root: root)
+            studio.fixedPreviewPermissions = true
+            let picker = MicrophonePicker(studio: studio)
+            let devices = studio.previewMicrophones.devices
+            guard picker.selection.wrappedValue == nil, picker.defaultLabel.contains("MacBook Pro"),
+                picker.warning == nil
+            else { throw ArchiveError.invalid }
+            studio.previewMicrophones = MicrophoneInputs(devices: devices, defaultUID: "usb")
+            guard picker.defaultLabel.contains("USB Microphone"), picker.selection.wrappedValue == nil else {
+                throw ArchiveError.invalid
+            }
+            picker.selection.wrappedValue = "usb"
+            studio.flush()
+            let reopened = Studio(root: root)
+            reopened.fixedPreviewPermissions = true
+            reopened.micAccess = .authorized
+            let restored = MicrophonePicker(studio: reopened)
+            guard restored.selection.wrappedValue == "usb", restored.defaultLabel.contains("MacBook Pro") else {
+                throw ArchiveError.invalid
+            }
+            reopened.phase = .recording
+            restored.selection.wrappedValue = nil
+            guard restored.selection.wrappedValue == "usb" else { throw ArchiveError.invalid }
+            reopened.phase = .idle
+            reopened.previewMicrophones = MicrophoneInputs(devices: [devices[0]], defaultUID: "builtin")
+            guard restored.warning != nil, restored.selection.wrappedValue == "usb" else { throw ArchiveError.invalid }
+            _ = try await renderSettings(
+                Card { restored }, to: folder.appendingPathComponent("microphone-unavailable.png"))
+            reopened.previewMicrophones = MicrophoneInputs(devices: devices, defaultUID: "builtin")
+            guard restored.warning == nil, restored.selection.wrappedValue == "usb" else { throw ArchiveError.invalid }
+            let secondUSB = MicrophoneInput(id: "usb2", name: devices[1].name)
+            reopened.previewMicrophones = MicrophoneInputs(devices: devices + [secondUSB], defaultUID: secondUSB.id)
+            guard restored.defaultLabel.contains("USB Microphone (2)"), restored.selection.wrappedValue == "usb" else {
+                throw ArchiveError.invalid
+            }
+            restored.selection.wrappedValue = nil
+            reopened.previewMicrophones = MicrophoneInputs(devices: [], defaultUID: nil)
+            guard restored.selection.wrappedValue == nil, restored.warning != nil else { throw ArchiveError.invalid }
+            print("Microphone · entrée du Mac, choix fixe, réouverture, verrouillage et débranchement vérifiés")
+        }
+
         /// Reopen a new model from a dedicated synthetic home for each language.
         /// UI, speech and export choices must stay independent across launches.
         private static func checkLanguages(folder: URL) async throws {
@@ -604,6 +651,7 @@
                 reopened.updates = AppUpdates(studio: reopened)
                 let page = VStack(alignment: .leading, spacing: 15) {
                     UpdateSettings(studio: reopened)
+                    Card { MicrophonePicker(studio: reopened) }
                     LanguageSettings(studio: reopened)
                     Text(Screen.privacy.title).font(.title2.bold())
                     PrivacyView(studio: reopened)

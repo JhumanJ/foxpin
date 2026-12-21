@@ -90,7 +90,7 @@ struct LanguageTests {
             #expect(detail.contains("#2") && export.contains(detail))
             for token in [
                 "Dans ce tableau [#1]", "BIC", "Identifiant", "text-neutral-900", "DataTable.vue",
-                "`foxpin timeline \(s.id)`", "`foxpin screenshot \(s.id) {numeroRepere}` · 📷 #2",
+                "`foxpin timeline \(s.id)`", "`foxpin screenshot \(s.id) {numeroRepere}` · 📷 [#2]",
             ] {
                 #expect(export.contains(token))
             }

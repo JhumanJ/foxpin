@@ -340,7 +340,7 @@ struct AudioRetentionView: View {
         }.disabled(studio.phase.busy)
         Hint(
             localizedText(
-                "En cas d’échec ou de transcription partielle, l’audio reste disponible pour réessayer tant que la prise existe."
+                "Foxpin sauvegarde temporairement la prise sur ce Mac. En cas d’échec ou de transcription partielle, l’audio reste disponible dans l’historique."
             ))
     }
 }

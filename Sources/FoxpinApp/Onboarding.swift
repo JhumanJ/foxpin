@@ -395,8 +395,9 @@ private struct MicrophoneSetup: View {
             )
             Image(systemName: "mic.fill").font(.system(size: 39, weight: .medium))
                 .foregroundStyle(Color.rust).frame(width: 94, height: 94)
-                .background(Color.mandarine.opacity(0.1), in: Circle()).padding(.vertical, 28)
+                .background(Color.mandarine.opacity(0.1), in: Circle()).padding(.vertical, 18)
                 .accessibilityHidden(true)
+            MicrophonePicker(studio: studio, guided: true).padding(.bottom, 20)
             if studio.requestingMic {
                 ProgressView(localizedText("Autorisez le microphone dans la fenêtre macOS.")).controlSize(.small)
             } else if next == .restricted {

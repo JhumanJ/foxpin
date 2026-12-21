@@ -1,13 +1,9 @@
-Parakeet Ultra is now the default for new installations. Foxpin keeps your current voice settings. Once you download the model, it loads in the background when recording starts.
+Escape now stops, saves and copies your recording, even during a drag. Asking Foxpin to quit during a take also stops and saves it. You can quit once saving finishes.
 
-With word timings, Foxpin places markers closer to the moment you click or start dragging. New exports omit the approximate placement notice. Archived exports stay unchanged.
+Foxpin keeps a temporary backup on this Mac as you record. It includes audio, markers, permitted screenshots and transcription progress. If the app closes unexpectedly, reopen Foxpin and check History. You can retry transcription there. No audio is sent for recovery.
 
-Test your OpenAI connection with one second of generated silence. Clearer errors explain key, access and billing issues.
+Quiet and incomplete recordings stay in History for retry. Foxpin copies the available text and markers, with a short notice for missing speech.
 
-Optional setup steps now walk you through screen capture and Chrome, with a visual guide to the JavaScript setting.
-
-Foxpin can better distinguish repeated Vue, Nuxt and React controls using nearby labels, Storybook stories and source annotations. Update the optional foxpin-feedback skill in Settings → Agents to look for matching files in your local project.
-
-If you use Foxpin 1.0.8 or earlier, install the DMG once to enable in-app updates.
+Choose a microphone in Settings → Voice or follow the macOS default. Marker references at the end of new exports now use brackets to avoid opening T3 suggestions.
 
 Requires macOS 14 or later on Apple silicon.

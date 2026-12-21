@@ -59,10 +59,10 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
             f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2).",
         ]
         if photos:
-            numbers = ", ".join(f"#{n}" for n in photos)
+            numbers = ", ".join(f"[#{n}]" for n in photos)
             shot = f"`foxpin screenshot {identifier} {placeholder}` · 📷 {numbers}"
             if windows:
-                shot += " · `--full` pour " + ", ".join(f"#{n}" for n in windows)
+                shot += " · `--full` pour " + ", ".join(f"[#{n}]" for n in windows)
             lines.append(shot)
         if any(row["type"] == "action" for row in sequence):
             lines.append(f"`foxpin timeline {identifier}` · Parcours utilisateur, clics et navigation pendant la prise")
@@ -209,6 +209,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert "Storybook" in run("inspect", "--help").decode() and run("show", sid) == exported
     manifest.write_bytes(original_manifest)
     for previous in (
+        text.replace("📷 [#2], [#4]", "📷 #2, #4"),
         f"## Feedback UI · {sid}\n\nAncien retour [#1 à 00:02.140]\n\n`foxpin inspect {sid} N`",
         f"Ancien retour [#1]\n\n## Détails locaux facultatifs\n`foxpin inspect {sid} {placeholder}`"
         f" · `--components` `--dom` `--css` `--ax`\n`foxpin timeline {sid}` · temps exacts",

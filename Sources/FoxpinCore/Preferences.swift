@@ -3,6 +3,8 @@ import Foundation
 package struct Preferences: Codable, Equatable, Sendable {
     package init() {}
     package var engine: Engine = .local
+    // Missing in older preferences. Only a deliberate override pins a Core Audio device.
+    package var microphoneUID: String?
     package var interfaceLanguage: AppLanguage?
     package var dictationLanguage: DictationLanguage = .technical
     package var metadataLanguage: AppLanguage = .en

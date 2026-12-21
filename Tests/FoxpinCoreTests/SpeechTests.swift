@@ -209,7 +209,7 @@ struct SpeechTests {
         #expect(fixed.map(\.text) == ["Extrait 1", "Extrait 2", "Extrait 3", "Extrait 4"])
         var session = Session(engine: .openAI)
         session.finish(results)
-        #expect(session.status == .partial && !session.canCopyAutomatically)
+        #expect(session.status == .partial && session.canCopyAutomatically)
         #expect(Composer.render(session).contains("⟦"))
         session.finish(fixed)
         #expect(Composer.render(session) == "Extrait 1 Extrait 2 Extrait 3 Extrait 4")
@@ -364,7 +364,7 @@ extension SpeechTests {
             #expect(await stub.requests.count == 1)
             var session = Session(engine: .openAI)
             session.finish(failed)
-            #expect(session.status == .partial && !session.canCopyAutomatically)
+            #expect(session.status == .partial && session.canCopyAutomatically)
             #expect(session.transcript == first.text)
 
             let fixed = await Transcriber.run(samples: samples, anchors: [], engine: stub.engine(), retry: failed)

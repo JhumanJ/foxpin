@@ -156,7 +156,7 @@ package enum Composer {
             let captured = s.markers.filter(\.hasCrop)
             if !captured.isEmpty {
                 func numbers(_ markers: [Marker]) -> String {
-                    markers.map { "#\($0.number)" }.joined(separator: ", ")
+                    markers.map(tag).joined(separator: ", ")
                 }
                 let windows = captured.filter { $0.assets.window == Assets.path($0.number, full: true) }
                 var hint = "📷 " + numbers(captured)
@@ -170,6 +170,12 @@ package enum Composer {
                     "`foxpin timeline \(s.id)` · "
                         + localizedText("Parcours utilisateur, clics et navigation pendant la prise"))
             }
+        }
+        // Without CLI help the last card can end in a reference or a CSS hash.
+        // Close that token before the paste cursor so T3 won't open its PR menu.
+        if !localHelp, !s.markers.isEmpty, let last = lines.indices.last {
+            lines[last] = lines[last].replacingOccurrences(
+                of: #"(?<!\S)(#[\p{L}\p{M}\p{N}_-]*)\z"#, with: "`$1`", options: .regularExpression)
         }
         return lines.joined(separator: "\n")
     }

@@ -4,8 +4,45 @@ import FoxpinCore
 import FoxpinMac
 
 extension Studio {
-    func finish(_ result: Finalized, id: String) {
-        let interrupted = processing?.isCancelled == true
+    /// Recovery never starts recognition, changes the clipboard, or interrupts
+    /// a new take. A restored recording is explicitly retried from History.
+    func restoreRecordings() {
+        let store = archive
+        let days = preferences.retention
+        let prune = settingsAvailable
+        let retain = preferences.keepAudio
+        let audioDays = preferences.audioRetention
+        Task {
+            let (restored, cleanupFailed) = await Task.detached(priority: .utility) {
+                let saved = try? RecordingBackup.recover(
+                    in: store, keepAudio: retain, audioRetention: audioDays, compress: RecordingFile.compressed)
+                let keep = Set(saved?.map { $0.session.id } ?? [])
+                let failed = prune && saved != nil && (try? store.prune(days: days, excluding: keep)) == nil
+                return (saved, failed)
+            }.value
+            let recovered = restored?.first?.session.id
+            refreshHistory(focus: phase.busy ? nil : recovered)
+            if restored == nil {
+                notice = localizedText("Récupération incomplète. Les fichiers de secours sont conservés.")
+            } else if let recovered, !phase.busy, failureID == nil {
+                failureID = recovered
+                notice = localizedText("Prise récupérée. Retrouvez-la dans l’historique.")
+                announce?(notice ?? "")
+            } else if cleanupFailed {
+                notice = localizedText("Suppression impossible. Vérifiez le dossier de données.")
+            }
+        }
+    }
+
+    func finish(_ result: Finalized, id: String) async {
+        switch result {
+        case .archived, .empty:
+            do { try await checkpoint?.archived() } catch {
+                notice = localizedText("Suppression impossible. Vérifiez le dossier de données.")
+            }
+            checkpoint = nil
+        case .duplicate, .unsaved: break
+        }
         processing = nil
         let copied = delivery.finish(id, result: result) { copyText($0) }
         hud.action = .none
@@ -13,7 +50,8 @@ extension Studio {
         failureID = nil
         lastFailure = nil
         switch result {
-        case .cancelled, .empty:
+        case .duplicate, .empty:
+            checkpoint = nil
             phase = .idle
             hud.state = .done
             hud.title = localizedText("Rien à copier")
@@ -21,7 +59,7 @@ extension Studio {
         case .archived(let saved):
             let session = saved.session
             refreshHistory(focus: session.id)
-            if copied == true {
+            if copied == true && session.status == .complete {
                 phase = .copied
                 hud.state = .done
                 hud.title =
@@ -33,20 +71,21 @@ extension Studio {
                 phase = .recoverableFailure
                 failureID = session.id
                 hud.state = .failure
-                if interrupted && session.status == .complete {
-                    hud.title = localizedText("Prise enregistrée")
-                    hud.caption = localizedText("Copie annulée")
-                    hud.action = .copy
-                } else if copied == false {
+                if copied == false {
                     hud.title = localizedText("Copie interrompue")
                     hud.caption = localizedText("Le texte est dans l’historique")
                     hud.action = .copy
                 } else {
                     lastFailure = session.speechFailure ?? session.warnings.first
                     hud.title = lastFailure?.message ?? localizedText("Prise incomplète")
-                    hud.caption =
-                        session.hasContent
-                        ? localizedText("Copie partielle dans l’historique") : localizedText("Presse-papier inchangé")
+                    if copied == true {
+                        hud.caption =
+                            session.hasContent
+                            ? localizedText("Résultat partiel copié · audio conservé")
+                            : localizedText("Audio conservé dans l’historique")
+                    } else {
+                        hud.caption = localizedText("Presse-papier inchangé")
+                    }
                     hud.action = .recover
                 }
             }
@@ -55,7 +94,10 @@ extension Studio {
             backup = result
             hud.state = .failure
             hud.title = localizedText("Échec d’enregistrement")
-            hud.caption = localizedText("Résultat conservé en mémoire")
+            hud.caption =
+                copied == true
+                ? localizedText("Copie de secours effectuée sans lien local.")
+                : localizedText("Résultat conservé en mémoire")
             hud.action = .recover
         }
         statusChanged?()
@@ -78,7 +120,6 @@ extension Studio {
     func hudAction(_ action: HUDState.Action) {
         switch action {
         case .none: break
-        case .interrupt: interruptProcessing()
         case .voice: openScreen?(lastFailure == .permissionDenied ? .permissions : .voice)
         case .permissions: openScreen?(.permissions)
         case .recover: openScreen?(.history)
@@ -91,7 +132,7 @@ extension Studio {
         expiryTask = Task { [weak self] in
             do {
                 try await Task.sleep(for: .seconds(max(retry ? 60 : 0.1, min(86_400, deadline.timeIntervalSinceNow))))
-                while self?.phase.busy == true { try await Task.sleep(for: .seconds(5)) }
+                while self?.phase.busy == true || self?.backup != nil { try await Task.sleep(for: .seconds(5)) }
                 self?.refreshHistory(prune: true)
             } catch {}
         }
@@ -101,7 +142,7 @@ extension Studio {
         let generation = UUID()
         historyGeneration = generation
         let days = preferences.retention
-        let canPrune = settingsAvailable && prune
+        let canPrune = settingsAvailable && prune && backup == nil && !phase.busy
         let store = archive
         Task {
             let (recent, retryCleanup) = await Task.detached(priority: .utility) { () -> ([Session]?, Bool) in
@@ -115,7 +156,7 @@ extension Studio {
                 return
             }
             sessions = recent
-            scheduleAudioCleanup(recent, retry: retryCleanup)
+            scheduleAudioCleanup(recent, retry: retryCleanup || (prune && !canPrune))
             if retryCleanup { notice = localizedText("Suppression impossible. Vérifiez le dossier de données.") }
             if let focus, recent.contains(where: { $0.id == focus }) {
                 select(focus)
@@ -173,7 +214,7 @@ extension Studio {
         }
     }
     func remove(_ id: String) {
-        guard !phase.busy else { return }
+        guard !phase.busy, backup == nil else { return }
         do {
             try archive.delete(id)
             if failureID == id { failureID = nil }
@@ -203,7 +244,7 @@ extension Studio {
         hud.state = .working
         hud.title = localizedText("Nouvel essai")
         hud.caption = localizedText("Même prise · mêmes numéros")
-        hud.action = .interrupt
+        hud.action = .none
         showHUD?()
         statusChanged?()
         let settings = preferences
@@ -218,7 +259,7 @@ extension Studio {
                     session.id, engine: provider, keepAudio: settings.keepAudio,
                     audioRetention: settings.audioRetention, dictation: settings.dictationLanguage,
                     metadata: settings.metadataLanguage, decompress: { try RecordingFile.decode($0) })
-                finish(result, id: session.id)
+                await finish(result, id: session.id)
             } catch {
                 processing = nil
                 delivery.cancel()
@@ -244,7 +285,7 @@ extension Studio {
                 let result = await finalizer.persist(
                     snapshot, samples: samples, keepAudio: preferences.keepAudio,
                     audioRetention: preferences.audioRetention, replacing: replacing)
-                finish(result, id: id)
+                await finish(result, id: id)
             }
         } else {
             if copyText(Composer.emergency(snapshot.session)) {

@@ -211,7 +211,7 @@
             }
             guard listener.start(pointing: .option, navigation: true) else { throw Reason.permissionDenied }
             defer {
-                listener.stop(cancel: true)
+                listener.stop()
                 overlay.clear()
             }
             func send(_ type: CGEventType, _ flags: CGEventFlags, dx: CGFloat = 0, dy: CGFloat = 0) async throws {
@@ -291,16 +291,12 @@
             defer { studio.close() }
             studio.start(.silent)
             guard studio.phase.live, studio.hud.pointing else { throw Reason.permissionDenied }
-            try await send(.leftMouseDown, .maskAlternate)
-            try await send(.leftMouseUp, [])
             studio.key(.escape, true)
-            guard studio.phase == .idle, board.changeCount == initial, try studio.archive.recent().isEmpty
-            else { throw Reason.invalidResponse }
-            studio.start(.silent)
-            studio.stop()
             await studio.processing?.value
-            guard studio.phase == .idle, board.changeCount == initial else { throw Reason.invalidResponse }
-            print("Prises annulée et vide · génération du presse-papier inchangée")
+            guard studio.phase == .idle, board.changeCount == initial, try studio.archive.recent().isEmpty else {
+                throw Reason.invalidResponse
+            }
+            print("Échap sur prise vide · génération du presse-papier inchangée")
             studio.start(.silent)
             guard studio.phase.live, studio.hud.pointing else { throw Reason.permissionDenied }
             for _ in 0..<2 {
@@ -311,12 +307,13 @@
             try await send(.leftMouseDown, .maskAlternate)
             try await send(.leftMouseDragged, [], dx: -42, dy: -22)
             // Closing the stream here must finalize the rectangle and consume the up.
-            studio.stop()
-            studio.stop()
+            studio.key(.escape, true)
+            studio.key(.escape, true)
             try await send(.leftMouseUp, [], dx: -42, dy: -22)
             await studio.processing?.value
             guard studio.phase == .copied, board.changeCount == initial + 1,
-                let saved = try studio.archive.recent().first, saved.markers.map(\.number) == [1, 3],
+                try studio.archive.recent().count == 1, let saved = try studio.archive.recent().first,
+                saved.markers.map(\.number) == [1, 3],
                 saved.markers.first?.ax?.label == "Clics 1", saved.markers.last?.kind == .region,
                 saved.markers.last?.regionPt?.width == 42, saved.markers.last?.regionPt?.height == 22,
                 await label() == "Clics 1"
@@ -331,7 +328,7 @@
             guard board.changeCount == initial + 2, board.string(forType: .string) == prompt else {
                 throw Reason.invalidResponse
             }
-            print("Prise sans micro · #1 AX, #2 annulé, #3 zone · double Stop, copie unique et recopie exacte")
+            print("Prise sans micro · #1 AX, #2 annulé, #3 zone · double Échap, copie unique et recopie exacte")
         }
     }
 #endif

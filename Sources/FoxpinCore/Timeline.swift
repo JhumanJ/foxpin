@@ -28,9 +28,25 @@ package struct Snapshot: Sendable {
 /// Delivery runs on the main actor. Producers do all AX, AE, image and file work off that actor.
 @MainActor
 package final class Timeline {
-    package enum Phase: Equatable { case recording, finalizing, sealed, cancelled }
+    package enum Phase: Equatable { case recording, finalizing, sealed }
     package private(set) var phase: Phase = .recording
     package private(set) var session: Session
+    /// Notify the writer without copying or encoding the timeline in the input callback.
+    package var changed: (() -> Void)?
+    package var checkpoint: Snapshot {
+        var safe = session
+        // Never journal speculative observations while the target's privacy
+        // checks are still in flight. Its number and timing can already survive.
+        if !pending.isEmpty {
+            let unchecked = Set(pending.map(\.marker))
+            for i in safe.markers.indices where unchecked.contains(safe.markers[i].id) {
+                let marker = safe.markers[i]
+                safe.markers[i] = Marker(number: marker.number, offsetMs: marker.offsetMs, point: nil, id: marker.id)
+                safe.markers[i].warnings = [.unknownPrivacy]
+            }
+        }
+        return Snapshot(safe, images: pictures)
+    }
     private var next = 1
     private var pending = Set<Inspection>()
     private var pictures = [Int: ImagePair]()
@@ -53,6 +69,7 @@ package final class Timeline {
         let marker = Marker(number: next, offsetMs: max(0, offset), point: point)
         next += 1
         session.markers.append(marker)
+        changed?()
         return ticket(marker, 0)
     }
     private func ticket(_ m: Marker, _ gen: Int) -> Inspection {
@@ -70,6 +87,7 @@ package final class Timeline {
         pictures.removeValue(forKey: m.number)
         if let index = session.markers.lastIndex(where: { $0.id == m.id }) {
             session.markers[index] = Marker(number: m.number, offsetMs: m.offsetMs, point: m.screenPointPt, id: m.id)
+            changed?()
         }
     }
     package func region(_ t: Inspection, box: Box, anchor: Point) -> Inspection? {
@@ -80,6 +98,7 @@ package final class Timeline {
         session.markers[i].kind = .region
         session.markers[i].screenPointPt = anchor
         session.markers[i].regionPt = box
+        changed?()
         return ticket(session.markers[i], t.generation + 1)
     }
     @discardableResult
@@ -98,6 +117,7 @@ package final class Timeline {
             marker.assets = Assets()
         }
         session.markers[i] = marker
+        changed?()
         if finished {
             pending.remove(t)
             sealIfReady()
@@ -109,6 +129,7 @@ package final class Timeline {
         guard phase == .recording, let last = session.markers.popLast() else { return nil }
         pending = pending.filter { $0.marker != last.id }
         pictures.removeValue(forKey: last.number)
+        changed?()
         return last.number
     }
     /// Keep a click anonymous until a second observation confirms its original target.
@@ -122,6 +143,7 @@ package final class Timeline {
         let safe = Navigation.sanitized(action)
         guard safe.app != nil || safe.role != nil else { return false }
         session.actions[index] = safe
+        changed?()
         return true
     }
     @discardableResult
@@ -133,6 +155,7 @@ package final class Timeline {
         if safe.kind == .page && safe.page == nil { return nil }
         if safe.kind == .modal && !["AXDialog", "AXSheet"].contains(safe.role ?? "") { return nil }
         session.actions.append(safe)
+        changed?()
         return session.actions.count - 1
     }
 
@@ -155,17 +178,6 @@ package final class Timeline {
             }
         }
         session.actions = ordered
-    }
-    package func cancel() {
-        guard !frozen else { return }
-        phase = .cancelled
-        frozen = true
-        pending.removeAll()
-        pictures.removeAll()
-        timeout?.cancel()
-        timeout = nil
-        completion?.resume(returning: nil)
-        completion = nil
     }
     package func seal(durationMs: Int, budgetMs: Int = 1500) async -> Snapshot? {
         guard phase == .recording else { return nil }

@@ -93,9 +93,9 @@ import FoxpinCore
         receive?(.cancelGesture)
         return true
     }
-    package func stop(cancel: Bool = false) {
+    package func stop() {
         active = false
-        let event = cancel ? gate.cancel() : gate.stop()
+        let event = gate.stop()
         forward(event, time: 0)
         if !gate.ownsStream { detach() }
     }

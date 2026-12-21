@@ -107,6 +107,9 @@ package struct ArchiveStore: Sendable {
     }
     package func delete(_ id: String) throws {
         let session = try reader(id).session
+        // A crash between publication and journal removal must never resurrect
+        // a deleted take. Let recovery reconcile the two copies first.
+        try RecordingBackup.requireRetired(in: root, id: session.id)
         try FileManager.default.removeItem(at: sessions.appendingPathComponent(session.id))
     }
     // Never recompose the Markdown or move the PNGs to retire a recording.
@@ -143,12 +146,12 @@ package struct ArchiveStore: Sendable {
         else { throw ArchiveError.invalid }
     }
     @discardableResult
-    package func prune(days: Int = 7, now: Date = Date()) throws -> Int {
+    package func prune(days: Int = 7, now: Date = Date(), excluding: Set<String> = []) throws -> Int {
         let items = try recent()
         let threshold = now.addingTimeInterval(-Double(max(1, days)) * 86_400)
         var n = 0
         var failed = false
-        for item in items {
+        for item in items where !excluding.contains(item.id) {
             do {
                 if item.createdAt < threshold {
                     try delete(item.id)

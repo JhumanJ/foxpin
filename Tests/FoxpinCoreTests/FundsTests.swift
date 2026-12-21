@@ -96,7 +96,7 @@ struct FundsTests {
         let cards = text.components(separatedBy: "## Repères\n")[1].components(separatedBy: "\n\n")[0]
         #expect(cards.count <= 1200)
         #expect(cards.filter { $0 == "📷" }.count == 2)
-        #expect(text.contains("`--full` pour #3"))
+        #expect(text.contains("`--full` pour [#3]"))
         #expect(try store.reader(input.session.id).prompt() == text)
         let expected = try String(
             contentsOf: Acceptance.root.appendingPathComponent("Fixtures/funds.expected.md"), encoding: .utf8)

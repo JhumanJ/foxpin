@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.10"
+    package static let version = "1.0.11"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -40,6 +40,7 @@ package enum Reason: String, Codable, Error, Sendable, CaseIterable {
     case invalidResponse, unavailable, busy, cancelled, crossOrigin, noImagePermission, privateWindow
     case emptyResponse, transcriptionRefused, localLanguage
     case missingKey, rejectedKey, tooLarge, rateLimit, network, server, localModel, noSpeech, audioInterrupted
+    case microphoneUnavailable
     case keychainRead, openAIPermission, openAIQuota, openAICredits, openAISpendingLimit, openAIModel
     package var message: String {
         switch self {
@@ -81,6 +82,7 @@ package enum Reason: String, Codable, Error, Sendable, CaseIterable {
         case .localModel: localizedText("Installez ou vérifiez Parakeet dans les réglages")
         case .noSpeech: localizedText("Aucune voix détectée")
         case .audioInterrupted: localizedText("Entrée audio interrompue")
+        case .microphoneUnavailable: localizedText("Microphone indisponible")
         }
     }
 }
@@ -455,7 +457,7 @@ package struct Session: Codable, Equatable, Identifiable, Sendable {
     }
     // Automatic navigation is local context only. A copy requires intentional content.
     package var hasContent: Bool { !transcript.isEmpty || !markers.isEmpty }
-    package var canCopyAutomatically: Bool { status == .complete && hasContent }
+    package var canCopyAutomatically: Bool { hasContent || (status != .complete && audio != nil) }
     package mutating func finish(_ spans: [SpeechSpan]) {
         speech = spans.sorted { $0.startMs < $1.startMs }
         transcript = speech.compactMap { $0.failure == nil ? $0.text : nil }.filter { !$0.isEmpty }.joined(

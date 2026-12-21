@@ -121,6 +121,9 @@ import FoxpinMac
     let archive: ArchiveStore
     let finalizer: Finalizer
     let mic = Microphone()
+    var checkpoint: AudioCheckpoint?
+    var checkpointTask: Task<Void, Never>?
+    var contextTask: Task<Void, Never>?
     let keys = Shortcuts()
     let pointer = PointerListener()
     let delivery = Delivery()
@@ -151,6 +154,8 @@ import FoxpinMac
     var pinnedWindow: WindowAnchor?
     var dragStarted = false
     var inputInterrupted = false
+    var lastAudioOffset = 0
+    var lastAudioProgress: UInt64 = 0
     var enrichments: [Inspection: Task<Void, Never>] = [:]
     var navigation = NavigationWatch()
     var appObservers: [NSObjectProtocol] = []
@@ -203,7 +208,7 @@ import FoxpinMac
         configureKeys()
         refreshPermissions()
         refreshVoice()
-        refreshHistory(prune: true)
+        restoreRecordings()
         refreshAgents()
         siteIcons.start(studio: self)
         openGuide(returnTo: screen)
@@ -248,7 +253,7 @@ import FoxpinMac
         siteIcons.stop()
         stopShortcutCapture()
         permissionGuide.dismiss()
-        if phase.live || phase == .preparing { cancel() }
+        if phase.live || phase == .preparing { stop() }
         keys.remove()
         flush()
     }
@@ -261,6 +266,11 @@ import FoxpinMac
     }
     #if DEBUG
         var fixedPreviewPermissions = false
+        @Published var previewMicrophones = MicrophoneInputs(
+            devices: [
+                MicrophoneInput(id: "builtin", name: "MacBook Pro"),
+                MicrophoneInput(id: "usb", name: "USB Microphone"),
+            ], defaultUID: "builtin")
     #endif
     func refreshPermissions() {
         #if DEBUG

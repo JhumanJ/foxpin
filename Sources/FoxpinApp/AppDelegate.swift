@@ -30,6 +30,10 @@ import SwiftUI
                 Task { await InstallCheck.run(studio: studio, workspace: workspace) { self.checkInterface() } }
                 return
             }
+            if CommandLine.arguments.contains("--recovery-check") {
+                Task { await RecoveryCheck.run() }
+                return
+            }
             if CommandLine.arguments.contains("--self-annotation-check") {
                 guard ProcessInfo.processInfo.environment["FOXPIN_HOME"] != nil,
                     ProcessInfo.processInfo.environment["FOXPIN_NATIVE_CHECK"] == "1"
@@ -206,12 +210,14 @@ import SwiftUI
         if studio.phase == .finalizing || studio.installing || studio.modelActivity == .removing {
             return .terminateCancel
         }
-        if studio.phase.busy || studio.backup != nil {
-            let ask = NSAlert()
-            ask.messageText = localizedText("Quitter et abandonner la prise non enregistrée ?")
-            ask.addButton(withTitle: localizedText("Continuer la prise"))
-            ask.addButton(withTitle: localizedText("Abandonner et quitter"))
-            if ask.runModal() != .alertSecondButtonReturn { return .terminateCancel }
+        if studio.phase.busy {
+            // Keep the process alive through transcription and the archive write.
+            studio.stop()
+            return .terminateCancel
+        }
+        if studio.backup != nil {
+            studio.openScreen?(.history)
+            return .terminateCancel
         }
         return .terminateNow
     }
@@ -293,19 +299,43 @@ import SwiftUI
             matches(localizedText("Délimiter une zone"), .region),
             matches(localizedText("Historique"), .history)
         else { return false }
+        func hasSingleStop(_ shortcut: ShortcutAction) -> Bool {
+            let rows = menu.items.filter { $0.action == #selector(stopTake) }
+            return rows.count == 1 && rows[0].isEnabled && matches(localizedText("Terminer et copier"), shortcut)
+        }
+        let openScreen = studio.openScreen
+        defer {
+            studio.stopAfterStart = false
+            studio.openScreen = openScreen
+            studio.backup = nil
+            studio.phase = .idle
+        }
+        studio.phase = .preparing
+        menuNeedsUpdate(menu)
+        guard hasSingleStop(.escape), applicationShouldTerminate(NSApp) == .terminateCancel, studio.stopAfterStart
+        else { return false }
         studio.phase = .recording
         updateStatus()
         menuNeedsUpdate(menu)
-        defer { studio.phase = .idle }
         guard !validateMenuItem(appUpdate), menu.item(withTitle: updateTitle)?.isEnabled == false,
             button.image === Brand.menu, button.contentTintColor != nil,
-            menu.item(withTitle: localizedText("Terminer et copier"))?.isEnabled == true,
-            menu.item(withTitle: localizedText("Annuler la prise"))?.isEnabled == true,
-            matches(localizedText("Terminer et copier"), .record),
+            hasSingleStop(.record), applicationShouldTerminate(NSApp) == .terminateCancel,
             matches(localizedText("Annuler le dernier repère"), .undo),
-            matches(localizedText("Annuler la prise"), .escape),
             menu.item(withTitle: localizedText("Démarrer une prise")) == nil
         else { return false }
+        studio.phase = .finalizing
+        menuNeedsUpdate(menu)
+        guard applicationShouldTerminate(NSApp) == .terminateCancel,
+            menu.item(withTitle: localizedText("Quitter Foxpin"))?.isEnabled == false
+        else { return false }
+        studio.phase = .recoverableFailure
+        studio.backup = .unsaved(Snapshot(Session(engine: .local)), [], replacing: false)
+        var destination: Screen?
+        studio.openScreen = { destination = $0 }
+        guard applicationShouldTerminate(NSApp) == .terminateCancel, destination == .history, studio.backup != nil
+        else { return false }
+        studio.backup = nil
+        guard applicationShouldTerminate(NSApp) == .terminateNow else { return false }
         let bundle = Bundle.main.bundleURL
         let drag = PermissionDragIcon(bundleURL: bundle)
         guard let item = drag.makeDraggingItem(), let file = item.item as? NSURL,
@@ -335,22 +365,17 @@ import SwiftUI
                 studio.hud.pointing
                     ? localizedText("Pointage actif") + " · " + markerCountText(studio.hud.count)
                     : localizedText("Pointage suspendu · clics transmis"), "", nil)
-            _ = add(localizedText("Terminer et copier"), "stop.fill", #selector(toggle), .record)
+            _ = add(localizedText("Terminer et copier"), "stop.fill", #selector(stopTake), .record)
             _ = add(
                 localizedText("Délimiter une zone"), "viewfinder", #selector(region), .region,
                 enabled: studio.hud.pointing)
             _ = add(
                 localizedText("Annuler le dernier repère"), "arrow.uturn.backward", #selector(undo),
                 .undo, enabled: studio.hud.count > 0)
-            // While drawing, the shortcut cancels only the region.
-            _ = add(
-                localizedText("Annuler la prise"), "xmark.circle", #selector(cancel),
-                studio.pointer.selectingRegion ? nil : .escape)
         } else if studio.phase.busy {
             _ = add(studio.hud.title, "clock", nil)
-            if studio.phase == .preparing { _ = add(localizedText("Annuler"), "xmark", #selector(cancel), .escape) }
-            if studio.hud.action == .interrupt {
-                _ = add(localizedText("Interrompre la transcription"), "pause.circle", #selector(interrupt))
+            if studio.phase == .preparing {
+                _ = add(localizedText("Terminer et copier"), "stop.fill", #selector(stopTake), .escape)
             }
         } else {
             if studio.backup != nil || studio.failureID != nil {
@@ -358,7 +383,8 @@ import SwiftUI
                 menu.addItem(.separator())
             }
             _ = add(
-                localizedText("Démarrer une prise"), "mic", #selector(toggle), .record, enabled: studio.backup == nil)
+                localizedText("Démarrer une prise"), "mic", #selector(startTake), .record, enabled: studio.backup == nil
+            )
             _ = add(
                 localizedText("Note sur un élément"), "cursorarrow.rays", #selector(note), enabled: studio.backup == nil
             )
@@ -405,13 +431,12 @@ import SwiftUI
         _ = add(
             localizedText("Quitter Foxpin"), "", #selector(quit), command: "q", enabled: studio.phase != .finalizing)
     }
-    @objc func toggle() { if studio.phase.live { studio.stop() } else { studio.start(.voice) } }
+    @objc func startTake() { studio.start(.voice) }
+    @objc func stopTake() { studio.stop() }
     @objc func note() { studio.start(.target) }
     @objc func silent() { studio.start(.silent) }
     @objc func region() { studio.key(.region, true) }
     @objc func undo() { studio.undo() }
-    @objc func cancel() { studio.cancel() }
-    @objc func interrupt() { studio.interruptProcessing() }
     @objc func allowOnce() { if let origin = studio.pendingOrigin { studio.authorize(origin, always: false) } }
     @objc func allowAlways() { if let origin = studio.pendingOrigin { studio.authorize(origin, always: true) } }
     @objc func history() { studio.openScreen?(.history) }

@@ -9,7 +9,7 @@ extension ShortcutAction {
         case .region: localizedText("Sélectionner une zone")
         case .undo: localizedText("Annuler le dernier repère")
         case .history: localizedText("Ouvrir l’historique")
-        case .escape: localizedText("Annuler la zone en cours ou la prise")
+        case .escape: localizedText("Terminer et copier")
         }
     }
 

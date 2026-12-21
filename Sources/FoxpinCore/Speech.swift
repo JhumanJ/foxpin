@@ -16,6 +16,7 @@ package protocol TranscriptionEngine: Sendable {
 
 package struct AudioPlan {
     package static let rate = 16_000
+    package static let maximumMs = 600_000
     private static let frame = 320
     private static let minimumActiveFrames = 8
 
@@ -37,7 +38,7 @@ package struct AudioPlan {
         }
         return true
     }
-    package static func spans(samples: [Float], anchors: [Int], maximumMs: Int = 600_000) -> [Range<Int>] {
+    package static func spans(samples: [Float], anchors: [Int], maximumMs: Int = AudioPlan.maximumMs) -> [Range<Int>] {
         guard !samples.isEmpty else { return [] }
         let rms: [Float] = stride(from: 0, to: samples.count, by: frame).map { start in
             let end = min(start + frame, samples.count)
@@ -133,7 +134,8 @@ package enum Transcriber {
     /// Retry spans are the actual prior audio intervals, never recomputed from today's settings.
     package static func run(
         samples: [Float], anchors: [Int], engine: any TranscriptionEngine,
-        retry previous: [SpeechSpan]? = nil
+        retry previous: [SpeechSpan]? = nil,
+        progress: (@Sendable ([SpeechSpan]) async -> Void)? = nil
     ) async -> [SpeechSpan] {
         let intervals: [Range<Int>]
         if let previous {
@@ -146,7 +148,14 @@ package enum Transcriber {
             intervals = AudioPlan.spans(samples: samples, anchors: engine.precision == .text ? anchors : [])
         }
         let concurrency = engine.precision == .text ? 3 : 1
-        var output = previous ?? []
+        // Each checkpoint is a complete, ordered retry plan. Recognizers can
+        // finish in any order, so missing work must have a slot before they start.
+        var output =
+            previous?.sorted { $0.startMs < $1.startMs }
+            ?? intervals.map {
+                SpeechSpan($0.lowerBound / 16, ($0.upperBound + 15) / 16, failure: .audioInterrupted)
+            }
+        if !intervals.isEmpty { await progress?(output) }
         await withTaskGroup(of: SpeechSpan.self) { group in
             var next = 0
             func enqueue(_ interval: Range<Int>) {
@@ -192,13 +201,14 @@ package enum Transcriber {
                     }
                     next = intervals.count
                 }
+                await progress?(output)
                 if next < intervals.count {
                     enqueue(intervals[next])
                     next += 1
                 }
             }
         }
-        return output.sorted { $0.startMs < $1.startMs }
+        return output
     }
 }
 
