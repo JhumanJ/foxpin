@@ -30,4 +30,4 @@ For interface changes, run `scripts/test-ui.sh` in a logged-in Mac session. It r
 - For user-facing strings, update the catalogs in `Resources/` and run `python3 scripts/check-languages.py`.
 - For archive or CLI changes, check older recordings and JSON output. Flag any change to permissions, network requests or retention.
 
-Contributions are covered by the [MIT license](LICENSE).
+Please follow our [community guidelines](CODE_OF_CONDUCT.md). Contributions are covered by the [MIT license](LICENSE).
