@@ -88,7 +88,8 @@ export function page({ t, language, languages, origin, download, localInstall })
   const root = language.dir ? '../' : './'
   const asset = root + 'assets/'
   const url = dir => escape((origin ? origin + '/' : root) + dir)
-  const logo = `<a class="brand" href="#top" aria-label="Foxpin"><img src="${asset}foxpin.webp" width="48" height="48" alt=""><span>Foxpin</span></a>`
+  const brandIcon = `${asset}foxpin.webp?v=2`
+  const logo = `<a class="brand" href="#top" aria-label="Foxpin"><img src="${brandIcon}" width="48" height="48" alt=""><span>Foxpin</span></a>`
   const dmg = download || (localInstall ? root + 'Foxpin.dmg' : null)
   const downloadButton = (short = false) => {
     const label = icon('apple') + (short ? t.download : t.downloadMac)
@@ -117,7 +118,7 @@ export function page({ t, language, languages, origin, download, localInstall })
   <meta property="og:image" content="${url('assets/alpine.webp')}">` : '<meta name="robots" content="noindex">'}
   ${languages.map(l=> `<link rel="alternate" hreflang="${l.tag}" href="${url(l.dir)}">`).join('\n  ')}
   <link rel="alternate" hreflang="x-default" href="${url('')}">
-  <link rel="icon" href="${asset}foxpin.webp">
+  <link rel="icon" href="${brandIcon}">
   <link rel="preload" as="image" href="${asset}alpine.webp">
   <link rel="stylesheet" href="${asset}site.css">
   <script defer src="${asset}site.js"></script>
@@ -166,7 +167,7 @@ export function page({ t, language, languages, origin, download, localInstall })
     ${contextSection(t)}
     <section class="feature wrap" id="privacy">
       <div class="privacy-art" aria-hidden="true">
-        <div class="rings"></div><img src="${asset}foxpin.webp" alt="" loading="lazy" width="126" height="126"><span>${icon('lock')}</span>
+        <div class="rings"></div><img src="${brandIcon}" alt="" loading="lazy" width="126" height="126"><span>${icon('lock')}</span>
       </div>
       <div><div class="eyebrow">${t.privacy}</div><h2>${t.privacyTitle}</h2><p>${t.privacyCopy}</p></div>
     </section>

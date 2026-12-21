@@ -30,6 +30,9 @@ mounted=1
 copy="$mount/Foxpin.app"
 codesign --verify --deep --strict "$copy"
 cmp "$copy/Contents/Resources/AppIcon.icns" "$mount/.VolumeIcon.icns"
+cmp "$app/Contents/Resources/AppIcon.icns" "$copy/Contents/Resources/AppIcon.icns"
+iconutil -c iconset "$mount/.VolumeIcon.icns" -o "$work/volume.iconset"
+swift scripts/check-icon.swift Resources/Brand/icone.png "$work/volume.iconset/icon_512x512@2x.png"
 cmp "$copy/Contents/MacOS/Foxpin" "$app/Contents/MacOS/Foxpin"
 test "$("$copy/Contents/Helpers/foxpin" --version)" = "$version"
 FOXPIN_HOME="$work/Archives" FOXPIN_SKILL_HOME="$work/Agents" "$copy/Contents/MacOS/Foxpin" --check-interface --expect-image

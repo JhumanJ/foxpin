@@ -55,7 +55,7 @@ for asset in icone.png icone.svg menu.svg menu@2x.png symbole.svg palette.txt; d
 done
 iconutil -c iconset "$c/Resources/AppIcon.icns" -o "$work/verify.iconset"
 swift scripts/check-icon.swift Resources/Brand/icone.png "$work/verify.iconset/icon_512x512@2x.png"
-echo "Icône A et symbole du menu · conformes aux originaux Foxpin"
+echo "Icône de l’app et symbole du menu · conformes aux originaux Foxpin"
 test -s "$c/Resources/NOTICE.md"
 cmp ThirdParty/Sparkle-LICENSE "$c/Resources/ThirdParty/Sparkle-LICENSE"
 cmp Resources/Inspect.js "$c/Resources/Inspect.js"

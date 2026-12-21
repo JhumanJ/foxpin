@@ -280,6 +280,11 @@ try {
     assert.equal(await page.locator('.picker a').count(), 10)
     assert.equal(await page.locator('.picker [aria-current]').getAttribute('lang'), tags[id] || id)
     assert.ok(await page.evaluate(() => Array.from(document.images).filter(img => !img.loading).every(img => img.naturalWidth > 0)))
+    const favicon = await page.locator('link[rel="icon"]').getAttribute('href')
+    const logos = await page.locator('header .brand img, #privacy .rings + img, footer .brand img').evaluateAll(
+      images => images.map(image => image.getAttribute('src'))
+    )
+    assert.deepEqual(logos, [favicon, favicon, favicon], id + ': shared app icon')
     for (const [width, height] of layouts) {
       await page.setViewportSize({ width, height })
       await checkContextLayout(page, id, width)
