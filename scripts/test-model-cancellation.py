@@ -75,8 +75,8 @@ class Registry(BaseHTTPRequestHandler):
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    if not (root / ".build/debug/FoxpinCoreTests.xctest").exists():
-        raise SystemExit("Compilez les tests avec swift test avant cet essai.")
+    # SwiftPM may group all tests in a package bundle or build one per target.
+    # Let --skip-build locate it. The registry assertions also catch an empty filter.
     with tempfile.TemporaryDirectory(prefix=".foxpin-model.", dir="/tmp") as tmp, \
             ThreadingHTTPServer(("127.0.0.1", 0), Registry) as server:
         server.home = Path(tmp)
