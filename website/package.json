@@ -1,0 +1,13 @@
+{
+  "name": "foxpin-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "axe-core": "4.14.1"
+  }
+}
