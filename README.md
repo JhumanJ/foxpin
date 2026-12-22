@@ -34,13 +34,17 @@ You can also mark elements without a microphone. On sites you allow in Chrome, F
 
 <p align="center"><img src="docs/screens/welcome-en.png" width="680" alt="Foxpin welcome screen with the three default shortcuts and installation options"></p>
 
-Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, run the active tab check and choose which sites Foxpin may inspect. When you enable Chrome integration, **Allow all sites** is on by default for markers and the active tab check. Turn it off to limit access to selected sites or local servers. Private windows, protected fields and exclusions stay protected. Detailed click tracking and site icons still require individual site permissions. The guide shows whether **JavaScript from Apple Events** worked on the last check. If Chrome reports it disabled, Foxpin shows where to enable it. Component details can remain hidden even when JavaScript works.
+Accessibility enables pointing. Microphone access enables dictation. Screen Recording lets Foxpin save optional crops. For extra Chrome context, run the active tab check and choose which sites Foxpin may inspect. When you enable Chrome integration, **Allow all sites** is on by default for markers and the active tab check. Turn it off to limit access to selected sites or local servers. Private windows, protected fields and exclusions stay protected. Detailed click tracking and site icons still require individual site permissions.
+
+The guide shows whether **JavaScript from Apple Events** worked on the last check. If Chrome reports it disabled, Foxpin shows where to enable it. On any site you allow, including through **Allow all sites**, Foxpin can briefly add a script to the page head to identify React 18/19 and Vue 3 components, including those in Nuxt, when Apple Events cannot see them directly. Foxpin removes the script immediately. This is visible to the page and limited to point markers and explicit diagnostics. If the page blocks it, Foxpin keeps the available HTML and style information.
 
 </details>
 
 ## Install or update
 
-[Download the signed DMG](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg), quit any running copy and install Foxpin in Applications. Starting with 1.0.9, choose **Check for Updates…** from the Foxpin menu or the menu bar icon. Older versions require one manual update.
+[Download the signed DMG](https://github.com/JhumanJ/foxpin/releases/latest/download/Foxpin.dmg) and open it. Drag **Foxpin** onto the **Applications** folder in the same window. When the copy finishes, eject the disk image and open **Foxpin** from Applications.
+
+Already using Foxpin 1.0.9 or later? Choose **Check for Updates…** from the Foxpin menu or the menu bar icon. For an older version, quit Foxpin before replacing it manually.
 
 Installed releases check GitHub daily by default. Turn off daily checks under **Settings → Access**. Foxpin asks before installing and waits for recording and transcription to finish. Update checks never include recordings, screenshots or site context. Source builds and copies running from a disk image leave the updater off.
 
@@ -65,7 +69,7 @@ Foxpin follows your Mac’s default input. Choose a specific microphone in **Set
 
 Foxpin saves a temporary backup of your audio, markers, permitted screenshots and transcription progress on this Mac. If Foxpin closes unexpectedly, reopen it and look in **History**. Recovery restores what reached disk and waits for you to retry any missing speech. Partial transcripts and markers are copied automatically.
 
-Existing installations keep their selected engine. You can choose **OpenAI** in **Settings → Voice** to send audio and transcription settings using your own API key. By default, Foxpin keeps audio for one day after successful transcription and history for seven days.
+Existing installations keep their selected engine. You can choose **OpenAI** in **Settings → Voice** to send audio and transcription settings using your own API key. By default, Foxpin keeps each take for one day. In **Settings → Privacy → History**, choose 1, 3, 7, 14, 30 or 90 days for the transcript, markers, screenshots and saved audio together. You can turn off audio storage after successful transcription. Upgrades keep your existing history setting and honor earlier deadlines on previously saved audio.
 
 Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker or a selection, open one saved crop at a time or check the timeline. Use `foxpin inspect UUID 7 9 11 --components --dom --json` to compare markers, or `foxpin inspect UUID --all --css --ax` for the whole recording. One number returns a JSON object. A selection or `--all` returns an array with one result per distinct number. The [example export](Fixtures/funds.expected.md) lists saved crops next to 📷. Foxpin suggests `screenshot` only when a crop is available and `timeline` only when it recorded navigation.
 

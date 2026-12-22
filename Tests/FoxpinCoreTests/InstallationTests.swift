@@ -70,6 +70,29 @@ struct InstallationTests {
         }
     }
 
+    @Test func reopeningDiskImageFindsOnlyTheExactBuildDraggedIntoApplications() throws {
+        try withHome { home in
+            let source = try fakeBundle(home, version: "2")
+            let shared = home.appendingPathComponent("Shared Applications", isDirectory: true)
+            let dragged = shared.appendingPathComponent("Foxpin.app", isDirectory: true)
+            let plan = AppInstallation(source: source, home: home, sharedApplications: shared)
+            try fm.createDirectory(at: shared, withIntermediateDirectories: false)
+            try fm.copyItem(at: try fakeBundle(home, version: "1"), to: dragged)
+            #expect(plan.identicalInstallation() == nil)
+            try fm.removeItem(at: dragged)
+            try fm.copyItem(at: source, to: dragged)
+            #expect(plan.identicalInstallation() == dragged)
+            #expect(!fm.fileExists(atPath: plan.destination.path))
+            let installed = AppInstallation(source: dragged, home: home, sharedApplications: shared)
+            #expect(installed.inApplications && installed.identicalInstallation() == nil)
+            try Data("changed".utf8).write(to: dragged.appendingPathComponent("Contents/Helpers/foxpin"))
+            #expect(plan.identicalInstallation() == nil)
+            try fm.removeItem(at: dragged)
+            try fm.createSymbolicLink(at: dragged, withDestinationURL: source)
+            #expect(plan.identicalInstallation() == nil)
+        }
+    }
+
     @Test func identicalInstallationRejectsLinksAndDamagedCopies() throws {
         try withHome { home in
             let source = try fakeBundle(home, version: "1")

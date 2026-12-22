@@ -32,3 +32,5 @@ jobs:
         env:
           FOXPIN_SIGN_IDENTITY: "-"
         run: scripts/build-app.sh --debug
+      - name: Verify the Finder installer on a read-only disk image
+        run: scripts/package.sh --debug

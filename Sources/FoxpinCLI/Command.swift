@@ -83,6 +83,24 @@ enum Command {
     static func json<T: Encodable>(_ object: T) throws -> String {
         String(decoding: try Coding.encoder.encode(object), as: UTF8.self) + "\n"
     }
+    // The app may be closed at expiry. Standalone archives without a settings file
+    // have no configured policy and remain readable without changing anything on disk.
+    private static func consult(_ id: String) throws -> ArchiveReader {
+        let reader = try ArchiveReader(id: id)
+        if let days = preferences?.retention, reader.session.expiresAt(after: days) <= Date() {
+            throw ArchiveError.missing
+        }
+        return reader
+    }
+
+    static let preferences: Preferences? = {
+        let root = Product.home
+        guard FileManager.default.fileExists(atPath: root.appendingPathComponent("preferences.json").path) else {
+            return nil
+        }
+        return try? Preferences.load(root: root)
+    }()
+
     static func run(_ args: [String]) async throws -> String {
         guard let cmd = args.first else { return usage(nil) + "\n" }
         if args == ["--version"] { return Product.version + "\n" }
@@ -149,8 +167,13 @@ enum Command {
         guard let id = a.first, UUID.canonical(id) != nil else { throw ArchiveError.usage }
         if cmd == "show" || cmd == "timeline" {
             guard a.count == 1 else { throw ArchiveError.usage }
-            let reader = try ArchiveReader(id: id)
-            if cmd == "show" { return structured ? try json(reader.session) : try reader.prompt() }
+            let reader = try consult(id)
+            if cmd == "show" {
+                guard structured else { return try reader.prompt() }
+                var session = reader.session
+                session.recoveredAt = nil  // Internal cleanup metadata isn't part of the CLI schema.
+                return try json(session)
+            }
             let events =
                 structured
                 ? AppLanguage.$output.withValue(.fr) { TimelineEntry.entries(reader.session) }
@@ -162,11 +185,11 @@ enum Command {
         let full = a.contains("--full")
         guard a.count >= 2, let n = markerNumber(a[1]) else {
             // Keep the original argument error if the session cannot be read safely.
-            guard let reader = try? ArchiveReader(id: id) else { throw ArchiveError.usage }
+            guard let reader = try? consult(id) else { throw ArchiveError.usage }
             throw MarkerSelectionError(.usage, reader, screenshot: true, full: full)
         }
         guard a.count == 2 || (a.count == 3 && a[2] == "--full") else { throw ArchiveError.usage }
-        let reader = try ArchiveReader(id: id)
+        let reader = try consult(id)
         do {
             let result = try reader.screenshot(n, full: full)
             return structured ? try json(result) : result.path + "\n"
@@ -189,13 +212,13 @@ enum Command {
         guard !all || selectors.isEmpty else { throw ArchiveError.usage }
         let numbers = selectors.compactMap(markerNumber)
         guard all || (!numbers.isEmpty && numbers.count == selectors.count) else {
-            guard let reader = try? ArchiveReader(id: id) else { throw ArchiveError.usage }
+            guard let reader = try? consult(id) else { throw ArchiveError.usage }
             throw MarkerSelectionError(.usage, reader)
         }
 
         // Validate every requested number before producing any output. An explicit
         // batch stays an array even when duplicates collapse to a single result.
-        let reader = try ArchiveReader(id: id)
+        let reader = try consult(id)
         let markers = reader.session.markers
         let indices: [Int]
         if all {

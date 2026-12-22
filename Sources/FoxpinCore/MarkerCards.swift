@@ -247,7 +247,24 @@ struct MarkerCards {
             result.append(title)
         }
         if components.last?.via == "react-sentry" { result.append("Sentry") }
-        if !components.isEmpty {
+        if let ancestor = web.reactAncestor {
+            result.append(ancestor.name + " (" + localizedText("parent possible") + ")")
+        }
+        if web.framework == .vue, components.count > 5,
+            let first = components.firstIndex(where: { $0.definition != nil })
+        {
+            // Start at application code. Retain the control at the boundary
+            // with a library and the actual host, but not every internal wrapper.
+            let names = components.indices.dropFirst(first).compactMap { i -> String? in
+                if components[i].definition != nil || i == components.count - 1
+                    || (i > first && components[i - 1].definition != nil)
+                {
+                    return components[i].name
+                }
+                return nil
+            }
+            result.append(names.suffix(5).joined(separator: " > "))
+        } else if !components.isEmpty {
             let names = components.map(\.name)
             let relevant = components.enumerated().filter { i, c in
                 i == 0 || i == components.count - 1 || c.ownerCandidate == true
@@ -283,9 +300,14 @@ struct MarkerCards {
                 location(template.display, label)
             }
             if let ancestor = web.ancestorAnnotation { location(ancestor.source.display, ancestor.label) }
-            if let owner = components.last(where: { $0.ownerCandidate == true })?.definition,
-                owner.file != web.template?.file
-            {
+            var owner = components.last(where: { $0.ownerCandidate == true })?.definition
+            if owner == nil, web.framework == .vue, components.last?.definition == nil {
+                let parents = components.dropLast()
+                owner =
+                    parents.last(where: { $0.via == "vnode.ctx" && $0.definition != nil })?.definition
+                    ?? parents.last(where: { $0.definition != nil })?.definition
+            }
+            if let owner, owner.file != web.template?.file {
                 location(owner.file, localizedText("parent possible"))
             }
         }

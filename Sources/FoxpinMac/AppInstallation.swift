@@ -26,7 +26,12 @@ package struct AppInstallation: Sendable {
     package let source: URL
     package let destination: URL
     private let applications: URL
-    package init(source: URL = Bundle.main.bundleURL, home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+    private let sharedApplications: URL
+    package init(
+        source: URL = Bundle.main.bundleURL, home: URL = FileManager.default.homeDirectoryForCurrentUser,
+        sharedApplications: URL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+    ) {
+        self.sharedApplications = sharedApplications
         self.source = source.standardizedFileURL
         applications = home.appendingPathComponent("Applications", isDirectory: true)
         destination = applications.appendingPathComponent("Foxpin.app", isDirectory: true)
@@ -47,7 +52,7 @@ package struct AppInstallation: Sendable {
     }
     package var inApplications: Bool {
         let path = source.resolvingSymlinksInPath().path
-        let paths = [applications, URL(fileURLWithPath: "/Applications", isDirectory: true)]
+        let paths = [applications, sharedApplications]
         return paths.contains { Self.isDirectory($0) && path.hasPrefix($0.resolvingSymlinksInPath().path + "/") }
     }
 
@@ -74,15 +79,14 @@ package struct AppInstallation: Sendable {
         return hash
     }
 
-    /// A read-only handoff is possible only for the same signed build in the user's Applications folder.
+    /// Reopening the disk image after a Finder drag should launch that same
+    /// signed build. The built-in installer still writes only to ~/Applications.
     package func identicalInstallation() -> URL? {
-        guard Self.isDirectory(applications.deletingLastPathComponent()), Self.isDirectory(applications),
-            Self.isDirectory(destination), Self.isDirectory(source.deletingLastPathComponent()),
-            Self.isDirectory(source), !inApplications,
-            let original = try? Self.signature(of: source),
-            let installed = try? Self.signature(of: destination), original == installed
-        else { return nil }
-        return destination
+        guard !inApplications, Self.isDirectory(source.deletingLastPathComponent()) else { return nil }
+        let candidates = [sharedApplications.appendingPathComponent("Foxpin.app", isDirectory: true), destination]
+            .filter { Self.isDirectory($0.deletingLastPathComponent()) && Self.isDirectory($0) }
+        guard !candidates.isEmpty, let original = try? Self.signature(of: source) else { return nil }
+        return candidates.first { (try? Self.signature(of: $0)) == original }
     }
 
     package func install(replacing approved: Data? = nil) throws -> URL {

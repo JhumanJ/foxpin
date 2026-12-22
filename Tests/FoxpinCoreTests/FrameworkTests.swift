@@ -84,6 +84,36 @@ struct FrameworkTests {
         }
     }
 
+    @Test func vueLibraryButtonKeepsItsOwnIdentityAndTheEnclosingApplicationSource() throws {
+        var web = try observation("dev", point: Point(210, 220))
+        web.template = nil
+        web.usage = nil
+        web.leafComponent = nil
+        let screen = "client/workbench/orders/OrderDetails.vue"
+        web.components = [
+            .init(name: "Provider", via: "parent"),
+            .init(name: "OrderDetails", definition: .init(file: screen, via: "type.__file"), via: "vnode.ctx"),
+            .init(
+                name: "OrderSummary", definition: .init(file: "components/OrderSummary.vue", via: "type.__file"),
+                via: "parent"),
+            .init(name: "ActionButton", via: "parent"),
+            .init(name: "LinkSlot", via: "parent"),
+            .init(name: "LinkBase", ownerCandidate: true, via: "vnode.ctx"),
+            .init(name: "Primitive", via: "vueNode"),
+        ]
+        var marker = Marker(number: 1, offsetMs: 200, point: Point(210, 220))
+        marker.web = Sanitizer.web(web)
+        let card = Composer.card(marker, compact: true)
+        #expect(card.contains("Vue · OrderDetails > OrderSummary > ActionButton > Primitive"))
+        #expect(card.contains("`\(screen)` (parent possible)"))
+        #expect(!card.contains("LinkSlot") && !card.contains("Provider"))
+        #expect(!card.contains("usage observé") && !card.contains("définition"))
+        let detail = Detail(marker, sections: [.components])
+        #expect(detail.components?.map(\.name) == web.components?.map(\.name))
+        #expect(detail.components?.last?.definition == nil && detail.usage == nil)
+        #expect(detail.components?[1].definition?.file == screen)
+    }
+
     @Test func jsxSourcesCannotBecomeVueEvidence() throws {
         var info = try observation("react18-dev")
         let original = info
@@ -151,6 +181,64 @@ struct FrameworkTests {
         m.warnings = [.sensitive]
         #expect(!Composer.card(m).contains("oklch"))
         #expect(Detail(m, sections: [.dom]).dom == nil)
+    }
+
+    @Test func reactAnonymousParentsNeverBecomeSelectionsOrUsage() throws {
+        var web = try observation("react18-dev")
+        let parent = Component(name: "TreeRowContent", ownerCandidate: true, via: "react-fiber")
+        web.reactAncestor = parent
+        #expect(Sanitizer.web(web)?.reactAncestor == nil)
+        web.components = nil
+        web.template = nil
+        web.leafComponent = nil
+        var marker = Marker(number: 1, offsetMs: 120, point: Point(100, 100))
+        marker.web = web
+        let detail = Detail(marker, sections: [.components])
+        #expect(detail.reactAncestor == parent && detail.components == nil && detail.usage == nil)
+        #expect(detail.missing.isEmpty)
+        #expect(detail.human(marker, sections: [.components]).contains("TreeRowContent · parent possible"))
+        #expect(Composer.card(marker, compact: true).contains("TreeRowContent (parent possible)"))
+        #expect(Detail(marker, sections: [.dom]).reactAncestor == nil)
+        let temp = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: temp) }
+        var session = Session(engine: .none)
+        session.durationMs = 400
+        session.markers = [marker]
+        session.finish([])
+        let store = ArchiveStore(root: temp)
+        try store.save(Snapshot(session))
+        let saved = try store.reader(session.id).marker(1)
+        #expect(saved.web?.reactAncestor == parent && saved.web?.components == nil && saved.web?.usage == nil)
+        marker.kind = .region
+        #expect(Sanitizer.marker(marker).web?.reactAncestor == nil)
+        marker.kind = .element
+        marker.warnings = [.crossOrigin]
+        #expect(Sanitizer.marker(marker).web?.reactAncestor == nil)
+        marker.warnings = [.sensitive]
+        #expect(Sanitizer.marker(marker).web == nil)
+        web.reactAncestor?.via = "react-sentry"
+        #expect(Sanitizer.web(web)?.reactAncestor == nil)
+        web.reactAncestor = parent
+        web.framework = .vue
+        #expect(Sanitizer.web(web)?.reactAncestor == nil)
+    }
+
+    @Test func reactDisplayNamesStayBoundToTheVerifiedRenderer() throws {
+        var web = try observation("react18-dev")
+        let parent = Component(name: "TreeRowContent", ownerCandidate: true, via: "react-fiber")
+        let styled = Component(name: "Styled(button)", via: "react-fiber")
+        web.components = [parent, styled]
+        #expect(Sanitizer.web(web)?.components?.last == styled)
+        web.components = [parent, .init(name: "Styled(button)", via: "react-sentry")]
+        #expect(Sanitizer.web(web)?.components == nil && Sanitizer.web(web)?.usage == nil)
+        for invalid in ["Styled(button) text", "Styled(secret/path)", "Styled()", "Other(button)"] {
+            web.components = [parent, .init(name: invalid, via: "react-devtools")]
+            #expect(Sanitizer.web(web)?.components == nil)
+        }
+        web.components = [parent]
+        #expect(Sanitizer.web(web)?.components == nil)
+        web.components = Array(repeating: parent, count: 8) + [styled]
+        #expect(Sanitizer.web(web)?.components == nil)
     }
 
     @Test func annotatedJSXIsNotAnInvocation() throws {

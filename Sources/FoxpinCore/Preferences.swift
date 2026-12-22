@@ -17,8 +17,9 @@ package struct Preferences: Codable, Equatable, Sendable {
     package var navigation = true
     package var imageMode: ImageMode = .crop
     package var keepAudio = true
-    package var audioRetention = 1
-    package var retention = 7
+    package static let retentionOptions = [1, 3, 7, 14, 30, 90]
+    package static let defaultRetention = 1
+    package var retention = Self.defaultRetention
     package var chrome = false {
         didSet {
             if oldValue != chrome { chromeSetupComplete = false }
@@ -80,13 +81,11 @@ package struct Preferences: Codable, Equatable, Sendable {
             if object["dictationLanguage"] == nil, let automatic = object["autoLanguage"] as? Bool {
                 object["dictationLanguage"] = automatic ? "auto" : "technical"
                 object["metadataLanguage"] = object["metadataLanguage"] ?? "fr"
-                object["audioRetention"] = object["audioRetention"] ?? 1
             }
             guard let migrated = try? JSONSerialization.data(withJSONObject: object),
                 var settings = try? JSONDecoder().decode(Self.self, from: migrated),
-                [1, 3, 7].contains(settings.audioRetention),
                 settings.engine != .none, ["Z", "U", "B"].contains(settings.undoKey),
-                [1, 7, 14, 30, 90].contains(settings.retention)
+                Self.retentionOptions.contains(settings.retention)
             else { throw ArchiveError.invalid }
             // Older versions kept the result in memory. Don't ask users with
             // Chrome already enabled and onboarding finished to repeat setup.

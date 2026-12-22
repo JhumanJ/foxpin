@@ -1,4 +1,4 @@
-(async (inspect,dev,major) => {
+(async (inspect,dev,major,fromClient) => {
   const tests = [];
   function pass(value,title,details) {
     if (!value) throw Error(title+" · "+JSON.stringify(details)?.slice(0,1000));
@@ -8,11 +8,16 @@
   function point(sel,options={}) {
     const b=$(sel).getBoundingClientRect();
     const req={origin:location.origin,path:location.pathname,nonce:"77777777-7777-4777-8777-777777777777",
-      u:(b.left+b.width/2)/innerWidth,v:(b.top+b.height/2)/innerHeight,...options};
+      u:(b.left+b.width/2)/innerWidth,v:(b.top+b.height/2)/innerHeight,pageRuntime:fromClient,...options};
     return JSON.parse(inspect(req));
   }
   try {
-    pass(Number(window.fixtureVersion?.split(".")[0])===major,"React "+major+" monté",window.fixtureVersion);
+    if (fromClient) {
+      const noAccess=point("path",{pageRuntime:false}).web;
+      pass(!window.fixtureVersion && !Object.getOwnPropertyNames($("path")).some(k=>k.startsWith("__reactFiber")) &&
+        noAccess.dom?.tag==="button" && !noAccess.framework && !noAccess.components,
+        "Aucun accès direct à React depuis le monde isolé");
+    } else pass(Number(window.fixtureVersion?.split(".")[0])===major,"React "+major+" monté",window.fixtureVersion);
     const result=point("path"), w=result.web, nested=point('[data-testid="second"]');
     pass(w?.framework==="react" && w.dom.leaf==="path" && w.dom.tag==="button" &&
       w.dom.label==="Publier","React · SVG vers bouton",result);
@@ -40,10 +45,25 @@
     if (!dev) pass(w.components.length===1 && !w.leafComponent,"Noms minifiés écartés",w.components);
     pass(!JSON.stringify(result).includes("/Users/") && !JSON.stringify(result).includes("node_modules"),"Aucun chemin système");
     pass($("#count").textContent==="0","Aucune activation");
+    if (fromClient) {
+      const button=$('[data-testid="publish"]');
+      const diag=point("#plain",{diagnostic:true});
+      pass(diag.diagnostic?.react==="runtime" && !diag.web && !JSON.stringify(diag).includes("Publish"),
+        "Racine React vérifiée dans le monde isolé",diag);
+      button.setAttribute("data-sentry-source-file","OtherPanel.tsx");
+      button.setAttribute("data-sentry-component","OtherPanel");
+      const live=point("path").web;
+      pass(live.components?.at(-1)?.name==="PublishButton" && !live.template?.file.includes("OtherPanel"),
+        "La preuve Fiber prime sur une annotation contradictoire",live);
+      button.removeAttribute("data-sentry-source-file");button.removeAttribute("data-sentry-component");
+      return JSON.stringify({tests,result,nested});
+    }
     $('[data-testid="publish"]').click();
     await new Promise(resolve=>setTimeout(resolve,0));
     const updated=point("path").web;
     pass($("#count").textContent==="1" && updated.components?.at(-1)?.name==="PublishButton","Après rendu React",updated);
+    if (dev) pass(point('[data-testid="save"]').web.components?.at(-1)?.name==="SaveButton",
+      "Le bouton mémoïsé conserve son identité après le rendu de son voisin");
     const plain=$("#plain");
     let touched=0;
     Object.defineProperty(plain,"__reactFiber$getter",{configurable:true,get(){touched++; throw Error("getter")}});
@@ -55,8 +75,8 @@
     pass(!point("#plain").web?.framework,"Cycle ignoré");
     plain.__reactFiber$fake=Object.getOwnPropertyNames($("path")).filter(k=>k.startsWith("__reactFiber$")).map(k=>$("path")[k])[0];
     pass(!point("#plain").web?.framework,"Autre cible ignorée");
-    function nestedFiber(depth) {
-      const root={tag:3,stateNode:{}};
+    function nestedFiber(depth,containerInfo) {
+      const root={tag:3,stateNode:{containerInfo}};
       root.stateNode.current=root;
       let branch=root;
       for (let i=0;i<depth;i++) {
@@ -80,7 +100,13 @@
       "Le créateur JSX d’un enfant transmis est distingué du conteneur");
     delete host._debugOwner;
     inner.type={name:"x"};
-    pass(!point("#plain").web.components,"Un enfant minifié ne prend pas le nom de son parent");
+    const anonymous=point("#plain").web;
+    pass(!anonymous.components && !anonymous.usage && anonymous.reactAncestor?.name==="ParentPanel" &&
+      anonymous.reactAncestor.ownerCandidate,"Un enfant minifié ne prend pas le nom de son parent",anonymous);
+    inner.type={displayName:"Styled(button)"};
+    const styled=point("#plain").web;
+    pass(styled.components?.at(-1)?.name==="Styled(button)" && !styled.reactAncestor && !styled.usage,
+      "Nom explicite de la bibliothèque de styles",styled);
     inner.type={displayName:"DeepAction"};
     inner.child={...host,stateNode:$("#dialog")};
     pass(!point("#plain").web.framework,"Fiber détaché même si son ancien chemin pointe sur la racine courante");
@@ -212,6 +238,9 @@
         "Quatre instances à la même ligne d’appel JSX",repeated.map(item=>item.usage));
     } else pass(repeated.every(item=>!item.usage),"La répétition DOM ne fournit aucune ligne d’appel");
     window.mountTable();
+    // The branch is internally consistent, but its alleged host is outside
+    // the declared container. It must not pass the page reader's mount check.
+    plain.__reactFiber$fake=nestedFiber(1,root);
     // Leave the active registry visible to the page only. The same document
     // will be inspected from a separate JavaScript world by the runner.
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__=hook;

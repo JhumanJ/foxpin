@@ -21,7 +21,7 @@
                 let export = studio.preview
                 try await checkEscape()
                 try await checkUpdates(studio)
-                try await checkAudioRetention(studio, folder: folder)
+                try await checkHistoryRetention(folder: folder)
                 try await checkMicrophones(folder: folder)
                 try await checkLanguages(folder: folder)
                 try await checkSiteIcons(folder: folder)
@@ -458,18 +458,45 @@
             print("Sparkle · contrôles, report de relance et protection des prises vérifiés hors ligne")
         }
 
-        static func checkAudioRetention(_ studio: Studio, folder: URL) async throws {
-            let original = studio.preferences.keepAudio
-            defer { studio.preferences.keepAudio = original }
+        static func checkHistoryRetention(folder: URL) async throws {
+            let root = Product.home.appendingPathComponent("retention-\(UUID().key)")
+            let studio = Studio(root: root)
+            defer {
+                studio.expiryTask?.cancel()
+                studio.close()
+                try? FileManager.default.removeItem(at: root)
+            }
+            guard studio.preferences.retention == 1, studio.preferences.keepAudio else { throw ArchiveError.invalid }
             func height(enabled: Bool) async throws -> CGFloat {
                 studio.preferences.keepAudio = enabled
-                let view = VStack(alignment: .leading, spacing: 15) { AudioRetentionView(studio: studio) }
+                let view = VStack(alignment: .leading, spacing: 15) { HistoryRetentionView(studio: studio) }
                 return try await renderSettings(
                     view, to: folder.appendingPathComponent(enabled ? "audio-on.png" : "audio-off.png"))
             }
-            let hidden = try await height(enabled: false)
-            let visible = try await height(enabled: true)
-            guard hidden > 0, visible - hidden >= 36 else { throw ArchiveError.invalid }
+            let withoutAudio = try await height(enabled: false)
+            let withAudio = try await height(enabled: true)
+            guard withoutAudio > 0, withAudio == withoutAudio else { throw ArchiveError.invalid }
+
+            // A plain refresh should schedule cleanup even with no audio deadlines.
+            var old = Session(engine: .none, now: Date().addingTimeInterval(-86_401))
+            old.markers = [Marker(number: 1, offsetMs: 0, point: Point(15, 20))]
+            old.finish([])
+            let crop = try ArchiveReader(id: "70c45c31-3ecd-49e1-9af0-b44e139783f8").cropData(2)
+            try studio.archive.save(Snapshot(old, images: [1: ImagePair(crop: crop)]))
+            var fresh = Session(engine: .local)
+            fresh.durationMs = 100
+            fresh.finish([SpeechSpan(0, 100, text: "À conserver.")])
+            try studio.archive.save(Snapshot(fresh), audio: Data([1]))
+            studio.refreshHistory()
+            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+            while studio.sessions.map(\.id) != [fresh.id] && ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            guard studio.sessions.map(\.id) == [fresh.id],
+                !FileManager.default.fileExists(atPath: root.appendingPathComponent("sessions/\(old.id)").path),
+                try studio.archive.reader(fresh.id).audioData() == Data([1])
+            else { throw ArchiveError.invalid }
+            print("Historique · délai unique de 24 h, nettoyage automatique sans audio et prise récente préservée")
         }
 
         /// Exercise automatic icon requests with a synthetic cache and a local fetch stub only.
@@ -744,7 +771,7 @@
                 settings.preferences.interfaceLanguage = language
                 settings.preferences.dictationLanguage = language == .de ? .fr : .de
                 settings.preferences.metadataLanguage = language == .en ? .ja : .en
-                settings.preferences.audioRetention = 3
+                settings.preferences.retention = 3
                 settings.flush()
                 let saved = try Preferences.load(root: root)
                 guard AppLanguage.current == language, saved == settings.preferences else { throw ArchiveError.invalid }

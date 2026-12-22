@@ -7,8 +7,76 @@ struct AudioRetentionTests {
     private let day: TimeInterval = 86_400
     private let audio = Data("synthetic recording".utf8)
 
+    /// Reproduce the separate audio deadline written by earlier releases.
+    private func legacySave(_ take: Snapshot, in store: ArchiveStore, expiry: Date) throws -> Saved {
+        let saved = try store.save(take, audio: audio)
+        var legacy = saved.session
+        legacy.appVersion = "1.0.10"
+        legacy.audioExpiresAt = expiry
+        let file = store.root.appendingPathComponent("sessions/\(legacy.id)/session.json")
+        try Coding.encoder.encode(legacy).write(to: file)
+        return Saved(session: legacy, prompt: saved.prompt)
+    }
+
+    @Test(arguments: Preferences.retentionOptions)
+    func oneDeadlineRemovesAllFiles(days: Int) throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let store = ArchiveStore(root: home)
+        var take = try Acceptance.snapshot()
+        take.session.actions = [Navigation(.scroll, 300)]
+        take.images[2]?.window = Acceptance.png(640, 480)
+        let saved = try store.save(take, audio: audio)
+        let id = saved.session.id
+        let expiry = take.session.createdAt.addingTimeInterval(Double(days) * day)
+        #expect(saved.session.audioExpiresAt == nil)
+        #expect(saved.session.nextCleanup(after: days) == expiry)
+        #expect(try store.prune(days: days, now: expiry.addingTimeInterval(-1)) == 0)
+        let before = try store.reader(id)
+        #expect(try before.audioData() == audio)
+        #expect(try before.screenshot(2, full: true).width == 640)
+        #expect(try before.screenshot(4).height == 90)
+        #expect(try before.prompt() == saved.prompt)
+        #expect(before.session.actions == take.session.actions)
+        let directory = home.appendingPathComponent("sessions/\(id)")
+        #expect(
+            try String(contentsOf: directory.appendingPathComponent("transcript.txt"), encoding: .utf8)
+                == take.session.transcript)
+        #expect(try store.prune(days: days, now: expiry) == 1)
+        #expect(!FileManager.default.fileExists(atPath: directory.path))
+        #expect(throws: ArchiveError.missing) { try store.reader(id) }
+        #expect(try store.prune(days: days, now: expiry) == 0)
+    }
+
+    @Test(arguments: [Engine.local, .none])
+    func oneDayDefaultWithNoAudioBackup(engine: Engine) async throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let store = ArchiveStore(root: home)
+        var session = Session(engine: engine)
+        session.durationMs = 1000
+        session.markers = [Marker(number: 1, offsetMs: 200, point: Point(42, 42))]
+        session.finish(engine == .none ? [] : [SpeechSpan(0, 1000, text: "Ici.")])
+        let take = Snapshot(session, images: [1: ImagePair(crop: Acceptance.png())])
+        let service = Finalizer(archive: store, compress: { _ in throw Reason.unavailable })
+        let result = await service.persist(
+            take, samples: engine == .none ? [] : [0.1], keepAudio: false, replacing: false)
+        guard case .archived(let saved) = result else {
+            Issue.record("Missing archive")
+            return
+        }
+        #expect(saved.session.audio == nil)
+        let expiry = saved.session.createdAt.addingTimeInterval(day)
+        #expect(saved.session.nextCleanup(after: Preferences().retention) == expiry)
+        #expect(try store.prune(now: expiry.addingTimeInterval(-1)) == 0)
+        #expect(try store.reader(session.id).screenshot(1).width == 284)
+        #expect(try store.reader(session.id).prompt() == saved.prompt)
+        #expect(try store.prune(now: expiry) == 1)
+        #expect(try store.recent().isEmpty)
+    }
+
     @Test(arguments: [1, 3, 7])
-    func onlyAudioExpiresAtTheChosenDeadline(days: Int) throws {
+    func earlierAudioDeadlinesRemainEffectiveForLegacyArchives(days: Int) throws {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }
         let store = ArchiveStore(root: home)
@@ -16,8 +84,9 @@ struct AudioRetentionTests {
         take.session.actions = [Navigation(.scroll, 300)]
         take.images[2]?.window = Acceptance.png(640, 480)
         let published = take.session.createdAt.addingTimeInterval(60)
-        let saved = try store.save(take, audio: audio, audioRetention: days, now: published)
         let expiry = published.addingTimeInterval(Double(days) * day)
+        let saved = try legacySave(take, in: store, expiry: expiry)
+        #expect(saved.session.nextCleanup(after: 14) == expiry)
         let id = saved.session.id
         let directory = home.appendingPathComponent("sessions/\(id)")
         let recording = directory.appendingPathComponent("audio.m4a")
@@ -71,7 +140,7 @@ struct AudioRetentionTests {
         let store = ArchiveStore(root: home)
         let take = try Acceptance.snapshot()
         let now = take.session.createdAt
-        let saved = try store.save(take, audio: audio, now: now)
+        let saved = try store.save(take, audio: audio)
         var legacy = saved.session
         legacy.appVersion = "1.0.3"
         legacy.audioExpiresAt = nil
@@ -86,13 +155,26 @@ struct AudioRetentionTests {
         #expect(try store.prune(days: 14, now: now.addingTimeInterval(15 * day)) == 1)
     }
 
+    @Test func replacingAnOlderRecordingCannotExtendItsAudioDeadline() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let store = ArchiveStore(root: home)
+        let expiry = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970) + day)
+        let old = try legacySave(Acceptance.snapshot(), in: store, expiry: expiry)
+        let input = try store.reader(old.session.id).snapshot()
+        let retained = try store.save(input, audio: audio, replacing: true)
+        #expect(retained.session.audioExpiresAt == expiry)
+        let discarded = try store.save(input, replacing: true)
+        #expect(discarded.session.audioExpiresAt == nil && discarded.session.audio == nil)
+    }
+
     @Test func invalidDeadlinesCannotTriggerCleanupOfRecoveryFiles() throws {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }
         let store = ArchiveStore(root: home)
         let take = try Acceptance.snapshot()
         let now = take.session.createdAt
-        let saved = try store.save(take, audio: audio, audioRetention: 7, now: now)
+        let saved = try legacySave(take, in: store, expiry: now.addingTimeInterval(7 * day))
         let folder = home.appendingPathComponent("sessions/\(saved.session.id)")
         let file = folder.appendingPathComponent("session.json")
         for status in [Session.Status.complete, .failed, .partial] {
@@ -116,8 +198,7 @@ struct AudioRetentionTests {
         let store = ArchiveStore(root: home)
         let take = try Acceptance.snapshot()
         let now = take.session.createdAt
-        #expect(throws: ArchiveError.invalid) { try store.save(take, audio: audio, audioRetention: 0, now: now) }
-        let saved = try store.save(take, audio: audio, now: now)
+        let saved = try legacySave(take, in: store, expiry: now.addingTimeInterval(day))
         let directory = home.appendingPathComponent("sessions/\(saved.session.id)")
         let manifest = directory.appendingPathComponent("session.json")
         let original = Data("Original, byte for byte.\n\n".utf8)
@@ -140,7 +221,7 @@ struct AudioRetentionTests {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }
         let store = ArchiveStore(root: home)
-        let saved = try store.save(Acceptance.snapshot(), audio: audio, now: Date().addingTimeInterval(-2 * day))
+        let saved = try legacySave(Acceptance.snapshot(), in: store, expiry: Date().addingTimeInterval(-day))
         let service = Finalizer(archive: store, compress: { _ in Data() })
         await #expect(throws: ArchiveError.unavailable) {
             try await service.retry(
@@ -159,15 +240,15 @@ struct AudioRetentionTests {
         let store = ArchiveStore(root: home)
         let older = try Acceptance.snapshot()
         let now = older.session.createdAt
-        let saved = try store.save(older, audio: audio, now: now)
+        let saved = try legacySave(older, in: store, expiry: now.addingTimeInterval(day))
         var newer = Session(engine: .local, now: now.addingTimeInterval(30))
         newer.durationMs = 100
         newer.finish([SpeechSpan(0, 100, text: "Alternative.")])
-        try store.save(Snapshot(newer), audio: audio, now: now)
+        _ = try legacySave(Snapshot(newer), in: store, expiry: now.addingTimeInterval(day))
         let file = home.appendingPathComponent("sessions/\(newer.id)/audio.m4a")
         try FileManager.default.removeItem(at: file)
         try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
-        #expect(throws: ArchiveError.invalid) { try store.prune(now: now.addingTimeInterval(day)) }
+        #expect(throws: ArchiveError.invalid) { try store.prune(days: 7, now: now.addingTimeInterval(day)) }
         #expect(try store.reader(saved.session.id).session.audio == nil)
         #expect(try store.reader(newer.id).prompt().contains("Alternative."))
     }
@@ -205,30 +286,29 @@ struct AudioRetentionTests {
         let id = session.id
         #expect(try store.prune(days: 14, now: start.addingTimeInterval(1.5 * day)) == 0)
         #expect(try store.reader(id).audioData() == audio)
-        let windowStart = Date().addingTimeInterval(3 * day - 1)
         let retried = try await service.retry(
-            id, engine: Recovery(), keepAudio: true, audioRetention: 3, dictation: .fr, metadata: .en,
+            id, engine: Recovery(), keepAudio: true, dictation: .fr, metadata: .en,
             decompress: { _ in samples })
         guard case .archived(let recovered) = retried else {
             Issue.record("Missing completed archive")
             return
         }
         let updated = recovered.session
-        let expiry = try #require(updated.audioExpiresAt)
-        #expect(expiry >= windowStart && expiry <= Date().addingTimeInterval(3 * day))
+        #expect(updated.audioExpiresAt == nil)
+        let expiry = saved.session.createdAt.addingTimeInterval(3 * day)
+        #expect(updated.nextCleanup(after: 3) == expiry)
         #expect(updated.id == id && updated.createdAt == saved.session.createdAt)
         #expect(updated.status == .complete && updated.dictationLanguage == .fr && updated.metadataLanguage == .en)
         #expect(updated.transcript == (status == .partial ? "Début. Suite." : "Suite."))
         #expect(try store.recent() == [updated])
         #expect(try store.reader(id).audioData() == audio)
-        #expect(try store.prune(days: 14, now: expiry) == 0)
+        #expect(try store.prune(days: 3, now: expiry.addingTimeInterval(-1)) == 0)
         let final = try store.reader(id)
-        #expect(final.session.audio == nil && final.session.audioExpiresAt == nil)
+        #expect(try final.audioData() == audio)
         #expect(try final.prompt() == recovered.prompt)
         #expect(try final.screenshot(3).width == 284)
         #expect(try final.marker(3).id == session.markers.first?.id)
-        await #expect(throws: ArchiveError.unavailable) {
-            try await service.retry(id, engine: Recovery(), keepAudio: true, decompress: { _ in samples })
-        }
+        #expect(try store.prune(days: 3, now: expiry) == 1)
+        #expect(throws: ArchiveError.missing) { try store.reader(id) }
     }
 }

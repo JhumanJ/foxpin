@@ -5,7 +5,7 @@ import FoxpinCore
 @main
 struct FoxpinCommand {
     static func main() async {
-        AppLanguage.configure((try? Preferences.load(root: Product.home))?.interfaceLanguage)
+        AppLanguage.configure(Command.preferences?.interfaceLanguage)
         do {
             let output = try await Command.run(Array(CommandLine.arguments.dropFirst()))
             FileHandle.standardOutput.write(Data(output.utf8))

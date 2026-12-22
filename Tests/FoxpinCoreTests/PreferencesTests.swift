@@ -4,6 +4,30 @@ import Testing
 @testable import FoxpinCore
 
 struct PreferencesTests {
+    @Test(arguments: [true, false])
+    func unifiedRetentionPreservesExistingHistoryAndAudioChoice(keepAudio: Bool) throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let file = home.appendingPathComponent("preferences.json")
+        var old = try #require(
+            JSONSerialization.jsonObject(with: Coding.encoder.encode(Preferences())) as? [String: Any])
+        old["retention"] = 14
+        old["audioRetention"] = 1
+        old["keepAudio"] = keepAudio
+        let bytes = try JSONSerialization.data(withJSONObject: old)
+        try bytes.write(to: file)
+        var loaded = try Preferences.load(root: home)
+        #expect(loaded.retention == 14 && loaded.keepAudio == keepAudio)
+        #expect(try Data(contentsOf: file) == bytes)
+        for days in Preferences.retentionOptions {
+            loaded.retention = days
+            try loaded.save(root: home)
+            #expect(try Preferences.load(root: home) == loaded)
+            let saved = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+            #expect(saved["audioRetention"] == nil)
+        }
+    }
+
     @Test func microphoneSelectionIsLocalAndOptionalAcrossUpgrades() throws {
         let home = try makeTemp()
         defer { try? FileManager.default.removeItem(at: home) }

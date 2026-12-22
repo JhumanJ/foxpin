@@ -10,8 +10,8 @@ enum Acceptance {
     static let uuid = UUID(uuidString: "70c45c31-3ecd-49e1-9af0-b44e139783f8")!
     static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent()
-    static func sample() -> Session {
-        var s = Session(id: uuid, engine: .local, now: Date(timeIntervalSince1970: 1_787_000_000))
+    static func sample(now: Date = Date(timeIntervalSince1970: 1_787_000_000)) -> Session {
+        var s = Session(id: uuid, engine: .local, now: now)
         s.durationMs = 18_420
         let view = Viewport(width: 1280, height: 800, scrollX: 0, scrollY: 330, devicePixelRatio: 2, scale: 1)
         let chrome = Application("Google Chrome", "com.google.Chrome")

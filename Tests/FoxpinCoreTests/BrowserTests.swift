@@ -31,6 +31,47 @@ private func fixtureScale(_ name: String = "dev") -> Double {
 }
 
 struct WebTests {
+    @Test func frameworkPageReaderFollowsSiteAccessAndNeverRunsForRegions() throws {
+        var access = policy
+        access.allSites = true
+        access.origins = ["https://dev.example.org:3443", "https://other.example.org"]
+        func probe(_ address: String, diagnostic: Bool = false, region: Box? = nil) throws -> WebRequest {
+            try WebRequest(
+                url: address, policy: access, surface: surface, point: target, region: region,
+                since: Date(), nonce: nonce, diagnostic: diagnostic)
+        }
+        for site in [
+            "http://localhost:3000", "http://127.0.0.1:6100", "http://[::1]:6100", "https://dev.example.org:3443",
+            "https://public.example.org", "https://studio.example:8454", "https://dev.example.org:3444",
+        ] {
+            let point = try probe(site + "/iframe.html?id=gallery--form&viewMode=story&args=private")
+            #expect(point.pageRuntime)
+            let script = try point.program(source: "fixture")
+            #expect(script.contains(#""pageRuntime":true"#))
+            #expect(
+                !script.contains("gallery--form") && !script.contains("private") && !script.contains("other.example"))
+            #expect(try probe(site, diagnostic: true).pageRuntime)
+            #expect(try !probe(site, region: Box(-1200, -600, 20, 40)).pageRuntime)
+        }
+        access.allSites = false
+        #expect(try probe("https://dev.example.org:3443").pageRuntime)
+        #expect(try probe("http://localhost:6100", diagnostic: true).pageRuntime)
+        for site in ["https://public.example.org", "https://localhost.example.org", "https://dev.example.org:3444"] {
+            #expect(throws: Reason.originDenied) { try probe(site) }
+            #expect(throws: Reason.originDenied) { try probe(site, diagnostic: true) }
+        }
+        access.allSites = true
+        access.chrome = false
+        #expect(throws: Reason.originDenied) { try probe("https://public.example.org") }
+        access.chrome = true
+        access.excludedDomains = ["localhost", "example.org"]
+        #expect(throws: Reason.originDenied) { try probe("http://localhost:3000") }
+        #expect(throws: Reason.originDenied) { try probe("https://dev.example.org:3443") }
+        access.allSites = false
+        access.localSites = false
+        #expect(throws: Reason.originDenied) { try probe("http://127.0.0.1:6100") }
+    }
+
     @Test func swiftDecodesRealWebKitAndChecksEvidence() throws {
         for build in ["dev", "production"] {
             let r = try WebResult.decode(
@@ -563,6 +604,10 @@ extension TransportTests {
         #expect(!settings.policy(once: []).permits(otherPort))
         settings.chrome = true
         #expect(settings.policy(once: []).permits(otherPort))
+        let point = try WebRequest(
+            url: otherPort, policy: settings.policy(once: []), surface: surface, point: target, region: nil,
+            since: Date())
+        #expect(point.pageRuntime)
         settings.localSites = false
         settings.origins = ["https://studio.example:8452"]
         settings.excludedDomains = "private.example"

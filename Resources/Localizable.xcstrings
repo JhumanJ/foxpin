@@ -5559,71 +5559,6 @@
         }
       }
     },
-    "Audio conservé avec la prise": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio conservé avec la prise"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio saved with session"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio guardado con la sesión"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio mit Sitzung gespeichert"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音频随会话保留"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声はセッションと一緒に保存"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Áudio salvo com a sessão"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio salvato con la sessione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "세션과 함께 오디오 보관"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудио хранится с сеансом"
-          }
-        }
-      }
-    },
     "Audio conservé dans l’historique": {
       "extractionState": "manual",
       "localizations": {
@@ -19014,6 +18949,71 @@
         }
       }
     },
+    "Gardez l’audio avec la prise pour pouvoir la retranscrire. Ce choix s’applique aux prochaines transcriptions réussies.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez l’audio avec la prise pour pouvoir la retranscrire. Ce choix s’applique aux prochaines transcriptions réussies."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep audio with the recording so you can transcribe it again. This applies to future successful transcriptions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda el audio con la grabación para poder volver a transcribirla. Se aplicará a las próximas transcripciones que se completen correctamente."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichere das Audio mit der Aufnahme, um sie erneut transkribieren zu können. Dies gilt für künftige erfolgreiche Transkriptionen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留录音以便重新转录。此设置适用于之后成功完成的转录。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再度文字起こしができるように記録と一緒に音声を保存します。今後の文字起こしが成功した場合に適用されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarde o áudio com a gravação para poder transcrevê-la novamente. Isso vale para as próximas transcrições concluídas com sucesso."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva l’audio insieme alla registrazione per poterla trascrivere di nuovo. La scelta si applica alle prossime trascrizioni riuscite."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 받아쓸 수 있도록 오디오를 기록과 함께 보관합니다. 이후 받아쓰기가 성공한 경우에 적용됩니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняйте аудио вместе с записью, чтобы её можно было расшифровать заново. Настройка применяется к следующим успешным расшифровкам."
+          }
+        }
+      }
+    },
     "Gardez une copie stable dans vos Applications personnelles avant de valider les accès.": {
       "extractionState": "manual",
       "localizations": {
@@ -23759,71 +23759,6 @@
         }
       }
     },
-    "Les prochaines transcriptions réussies, y compris les réessais, suivent ce réglage. Les enregistrements déjà conservés gardent leur échéance.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les prochaines transcriptions réussies, y compris les réessais, suivent ce réglage. Les enregistrements déjà conservés gardent leur échéance."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applies to future successful transcriptions, including retries. Existing recordings keep their expiry dates."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se aplica a futuras transcripciones correctas, incluidos los reintentos. Las grabaciones existentes conservan su fecha de caducidad."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gilt für künftige erfolgreiche Transkriptionen, auch bei erneutem Versuch. Bisherige Löschfristen bleiben erhalten."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "适用于之后成功的转录，包括重试。现有录音的到期时间保持不变。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再試行を含め、今後成功した文字起こしに適用されます。保存済みの音声の期限は変わりません。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vale para as próximas transcrições bem-sucedidas, inclusive novas tentativas. Os prazos atuais não mudam."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vale per le prossime trascrizioni riuscite, anche dopo un nuovo tentativo. Le scadenze attuali restano invariate."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이후 성공한 전사와 재시도에 적용됩니다. 기존 녹음의 만료일은 바뀌지 않습니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Применяется к будущим успешным расшифровкам, включая повторы. Сроки для старых записей не меняются."
-          }
-        }
-      }
-    },
     "Les sous-domaines sont aussi exclus. Un repère protégé garde uniquement son temps et son numéro.": {
       "extractionState": "manual",
       "localizations": {
@@ -24470,71 +24405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Аудио сеанса недоступно."
-          }
-        }
-      }
-    },
-    "L’audio reste sur ce Mac jusqu’à cette échéance ou jusqu’à la suppression de la prise.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’audio reste sur ce Mac jusqu’à cette échéance ou jusqu’à la suppression de la prise."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio stays on this Mac until then or until the session is deleted."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El audio se guarda en este Mac hasta entonces o hasta que se elimine la sesión."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio bleibt bis zum Ablauf oder bis zum Löschen der Sitzung auf diesem Mac."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音频会在此 Mac 上保留到期，或随会话一起删除。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "期限が来るかセッションが削除されるまで、この Mac に音声を保存します。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O áudio fica neste Mac até o fim do prazo ou até a sessão ser apagada."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’audio resta sul Mac fino alla scadenza o all’eliminazione della sessione."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "만료일 또는 세션을 삭제할 때까지 이 Mac에 오디오가 보관됩니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудио остаётся на Mac до конца срока или удаления сеанса."
           }
         }
       }
@@ -29999,6 +29869,71 @@
         }
       }
     },
+    "Pour un repère ou un diagnostic, Foxpin peut ajouter un script temporaire à la page. Les exclusions restent prioritaires.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour un repère ou un diagnostic, Foxpin peut ajouter un script temporaire à la page. Les exclusions restent prioritaires."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a marker or a diagnostic, Foxpin may add a temporary script to the page. Exclusions still apply."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al marcar un elemento o ejecutar un diagnóstico, Foxpin puede añadir un script temporal a la página. Se respetan las exclusiones."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Markierungen oder Diagnosen kann Foxpin der Seite kurz ein Skript hinzufügen. Ausschlüsse gelten weiterhin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加标记或运行诊断时，Foxpin 可能会在页面中临时添加脚本。排除设置仍然有效。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マーカーの追加時や診断時に、Foxpin がページに一時的なスクリプトを追加することがあります。除外設定は引き続き適用されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao marcar um elemento ou executar um diagnóstico, o Foxpin pode adicionar um script temporário à página. As exclusões continuam válidas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per un indicatore o una diagnosi, Foxpin può aggiungere temporaneamente uno script alla pagina. Le esclusioni restano valide."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마커를 추가하거나 진단할 때 Foxpin이 페이지에 스크립트를 일시적으로 추가할 수 있습니다. 제외 설정은 계속 적용됩니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При добавлении метки или диагностике Foxpin может временно добавить на страницу скрипт. Исключения по-прежнему действуют."
+          }
+        }
+      }
+    },
     "Pour une prise": {
       "extractionState": "manual",
       "localizations": {
@@ -30190,6 +30125,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Буфер обмена не изменён"
+          }
+        }
+      }
+    },
+    "Prise conservée jusqu’au %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prise conservée jusqu’au %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording kept until %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabación guardada hasta el %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme gespeichert bis %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制内容保留至 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録の保存期限 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravação mantida até %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrazione conservata fino al %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@까지 녹음 보관"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись хранится до %@"
           }
         }
       }
@@ -35459,71 +35459,6 @@
         }
       }
     },
-    "Sauvegarde audio": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sauvegarde audio"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio storage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento de audio"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audiospeicher"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音频存储"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声の保存"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Armazenamento de áudio"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salvataggio audio"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오디오 저장"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хранение аудио"
-          }
-        }
-      }
-    },
     "Sauvegarde temporaire impossible. Gardez Foxpin ouvert.": {
       "extractionState": "manual",
       "localizations": {
@@ -37665,71 +37600,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить Parakeet с этого Mac?"
-          }
-        }
-      }
-    },
-    "Supprimer automatiquement après": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer automatiquement après"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatically delete after"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar automáticamente tras"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisch löschen nach"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动删除时间"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自動削除までの期間"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apagar automaticamente após"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina automaticamente dopo"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자동 삭제 기간"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалять автоматически через"
           }
         }
       }
@@ -40655,71 +40525,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Только во время записи. Нажатия, прокрутка и смена приложений остаются в локальной хронологии. На разрешённых сайтах Foxpin также может определять страницы и диалоговые окна."
-          }
-        }
-      }
-    },
-    "Uniquement pour vos repères et le diagnostic de l’onglet actif. Les exclusions restent prioritaires.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uniquement pour vos repères et le diagnostic de l’onglet actif. Les exclusions restent prioritaires."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only for your markers and active tab diagnostics. Exclusions still apply."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo para tus marcadores y el diagnóstico de la pestaña activa. Se respetan las exclusiones."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur für deine Markierungen und die Diagnose des aktiven Tabs. Ausschlüsse haben weiterhin Vorrang."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只用于你放置的标记和当前标签页诊断。排除规则仍然优先。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手動のマーカーとアクティブなタブの診断にのみ適用します。除外設定は優先されます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somente para seus marcadores e o diagnóstico da aba ativa. As exclusões continuam valendo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo per i tuoi marcatori e la diagnostica della scheda attiva. Le esclusioni hanno sempre la precedenza."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "직접 추가한 마커와 활성 탭 진단에만 적용됩니다. 제외 설정이 우선합니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только для ваших меток и диагностики активной вкладки. Исключения по-прежнему действуют."
           }
         }
       }

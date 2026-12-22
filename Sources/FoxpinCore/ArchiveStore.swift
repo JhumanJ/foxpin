@@ -33,7 +33,7 @@ package struct ArchiveStore: Sendable {
     /// On retry RENAME_SWAP leaves the old take intact until the new one can actually be read.
     @discardableResult
     package func save(
-        _ input: Snapshot, audio: Data? = nil, audioRetention: Int = 1, now: Date = Date(), replacing: Bool = false
+        _ input: Snapshot, audio: Data? = nil, replacing: Bool = false
     ) throws -> Saved {
         var session = Sanitizer.session(input.session)
         guard let id = UUID.canonical(session.id)?.key, id == session.id else { throw ArchiveError.invalid }
@@ -71,11 +71,8 @@ package struct ArchiveStore: Sendable {
             }
         }
         session.audio = audio == nil ? nil : "audio.m4a"
-        session.audioExpiresAt = nil
-        if session.status == .complete, audio != nil {
-            guard [1, 3, 7].contains(audioRetention) else { throw ArchiveError.invalid }
-            session.audioExpiresAt = now.addingTimeInterval(Double(audioRetention) * 86_400)
-        }
+        // Retrying a legacy take must not extend a deadline already promised for this audio.
+        if !replacing || audio == nil || session.status != .complete { session.audioExpiresAt = nil }
         if let audio { try Self.writePrivate(audio, to: staging.appendingPathComponent("audio.m4a")) }
         let prompt = Composer.render(session)
         guard !prompt.isEmpty else { throw ArchiveError.unavailable }
@@ -112,7 +109,7 @@ package struct ArchiveStore: Sendable {
         try RecordingBackup.requireRetired(in: root, id: session.id)
         try FileManager.default.removeItem(at: sessions.appendingPathComponent(session.id))
     }
-    // Never recompose the Markdown or move the PNGs to retire a recording.
+    // Honor earlier deadlines already recorded by versions with separate audio retention.
     // Pin the original directory even if a concurrent retry publishes a new
     // version with RENAME_SWAP. A crash after unlink is repaired on next prune.
     private func expireAudio(_ item: Session, now: Date) throws {
@@ -146,14 +143,15 @@ package struct ArchiveStore: Sendable {
         else { throw ArchiveError.invalid }
     }
     @discardableResult
-    package func prune(days: Int = 7, now: Date = Date(), excluding: Set<String> = []) throws -> Int {
+    package func prune(days: Int = Preferences.defaultRetention, now: Date = Date(), excluding: Set<String> = []) throws
+        -> Int
+    {
         let items = try recent()
-        let threshold = now.addingTimeInterval(-Double(max(1, days)) * 86_400)
         var n = 0
         var failed = false
         for item in items where !excluding.contains(item.id) {
             do {
-                if item.createdAt < threshold {
+                if item.expiresAt(after: days) <= now {
                     try delete(item.id)
                     n += 1
                 } else if item.status == .complete, item.audio != nil, let expiry = item.audioExpiresAt, expiry <= now {

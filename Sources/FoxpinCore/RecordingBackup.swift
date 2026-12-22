@@ -113,7 +113,7 @@ package final class RecordingBackup {
     /// Never calls a speech engine or writes to the clipboard. Failed imports
     /// stay on disk. A bad draft must not prevent the others from being saved.
     package static func recover(
-        in archive: ArchiveStore, keepAudio: Bool = true, audioRetention: Int = 1, compress: ([Float]) throws -> Data
+        in archive: ArchiveStore, keepAudio: Bool = true, compress: ([Float]) throws -> Data
     ) throws -> [Saved] {
         let folder: SafeDirectory
         do { folder = try directory(archive.root) } catch ArchiveError.missing { return [] }
@@ -125,7 +125,7 @@ package final class RecordingBackup {
             do {
                 if let saved = try restore(
                     id, folder: folder, archive: archive, keepAudio: keepAudio,
-                    audioRetention: audioRetention, compress: compress)
+                    compress: compress)
                 {
                     restored.append(saved)
                 }
@@ -137,7 +137,7 @@ package final class RecordingBackup {
 
     private static func restore(
         _ id: UUID, folder: SafeDirectory, archive: ArchiveStore, keepAudio: Bool,
-        audioRetention: Int, compress: ([Float]) throws -> Data
+        compress: ([Float]) throws -> Data
     ) throws -> Saved? {
         let name = id.key + ".pcm"
         let fd = openat(folder.descriptor, name, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
@@ -216,7 +216,8 @@ package final class RecordingBackup {
         } else {
             audio = nil
         }
-        let saved = try archive.save(snapshot, audio: audio, audioRetention: audioRetention)
+        snapshot.session.recoveredAt = Date()
+        let saved = try archive.save(snapshot, audio: audio)
         try retire()
         return saved
     }

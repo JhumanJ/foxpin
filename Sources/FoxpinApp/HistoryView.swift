@@ -297,11 +297,13 @@ struct HistoryView: View {
     }
 
     private func audioLabel(_ session: Session) -> String {
-        guard let expiry = session.audioExpiresAt else { return localizedText("Audio conservé avec la prise") }
-        let limit = session.createdAt.addingTimeInterval(Double(studio.preferences.retention) * 86_400)
-        let day = min(expiry, limit).formatted(
+        let days = studio.preferences.retention
+        let day = session.nextCleanup(after: days).formatted(
             .dateTime.locale(AppLanguage.current.locale).day().month(.abbreviated).hour().minute())
-        return localizedText("Audio jusqu’au %@", day)
+        if let legacy = session.audioExpiresAt, legacy < session.expiresAt(after: days) {
+            return localizedText("Audio jusqu’au %@", day)
+        }
+        return localizedText("Prise conservée jusqu’au %@", day)
     }
 }
 

@@ -12,7 +12,8 @@ struct ChromeSiteOptions: View {
         Row(
             "network", all,
             localizedText(
-                "Uniquement pour vos repères et le diagnostic de l’onglet actif. Les exclusions restent prioritaires.")
+                "Pour un repère ou un diagnostic, Foxpin peut ajouter un script temporaire à la page. Les exclusions restent prioritaires."
+            )
         ) {
             Toggle(all, isOn: $allSites).toggleStyle(.switch).labelsHidden().accessibilityLabel(all)
         }
@@ -228,7 +229,6 @@ struct ChromeView: View {
 
 struct PrivacyView: View {
     @ObservedObject var studio: Studio
-    @State private var retention: Int?
     var body: some View {
         Card {
             Row(
@@ -280,7 +280,19 @@ struct PrivacyView: View {
                 placeholder: "example.com, private.example.org", value: $studio.preferences.excludedDomains)
         }
         .disabled(studio.phase.busy)
-        AudioRetentionView(studio: studio)
+        HistoryRetentionView(studio: studio)
+        Hint(
+            localizedText(
+                "Foxpin n’envoie ni image ni archive. Le mode sans image reste le choix le plus prudent sur une page contenant des informations sensibles."
+            )
+        )
+    }
+}
+
+struct HistoryRetentionView: View {
+    @ObservedObject var studio: Studio
+    @State private var retention: Int?
+    var body: some View {
         LabelTitle(localizedText("Historique"))
         Card {
             Row(
@@ -299,17 +311,23 @@ struct PrivacyView: View {
                             }
                         })
                 ) {
-                    ForEach([1, 7, 14, 30, 90], id: \.self) { days in Text(daysText(days)).tag(days)
+                    ForEach(Preferences.retentionOptions, id: \.self) { days in
+                        Text(daysText(days)).tag(days)
                     }
                 }.labelsHidden()
             }
+            Rule()
+            Row(
+                "waveform", localizedText("Conserver l’audio après transcription"),
+                localizedText(
+                    "Gardez l’audio avec la prise pour pouvoir la retranscrire. Ce choix s’applique aux prochaines transcriptions réussies."
+                )
+            ) {
+                Toggle(localizedText("Conserver l’audio après transcription"), isOn: $studio.preferences.keepAudio)
+                    .labelsHidden().toggleStyle(.switch)
+            }
         }
         .disabled(studio.phase.busy)
-        Hint(
-            localizedText(
-                "Foxpin n’envoie ni image ni archive. Le mode sans image reste le choix le plus prudent sur une page contenant des informations sensibles."
-            )
-        )
         .confirmationDialog(
             localizedText("Supprimer les prises de plus de %@ ?", daysText(retention ?? 0)),
             isPresented: Binding(get: { retention != nil }, set: { if !$0 { retention = nil } })
@@ -321,40 +339,6 @@ struct PrivacyView: View {
         } message: {
             Text(localizedText("Le texte, les images et l’audio de ces prises seront supprimés définitivement."))
         }
-    }
-}
-
-struct AudioRetentionView: View {
-    @ObservedObject var studio: Studio
-    var body: some View {
-        LabelTitle(localizedText("Sauvegarde audio"))
-        Card {
-            Row(
-                "waveform", localizedText("Conserver l’audio après transcription"),
-                localizedText(
-                    "Les prochaines transcriptions réussies, y compris les réessais, suivent ce réglage. Les enregistrements déjà conservés gardent leur échéance."
-                )
-            ) {
-                Toggle(localizedText("Conserver l’audio après transcription"), isOn: $studio.preferences.keepAudio)
-                    .labelsHidden().toggleStyle(.switch)
-            }
-            if studio.preferences.keepAudio {
-                Rule()
-                Row(
-                    "timer", localizedText("Supprimer automatiquement après"),
-                    localizedText(
-                        "L’audio reste sur ce Mac jusqu’à cette échéance ou jusqu’à la suppression de la prise.")
-                ) {
-                    Picker(
-                        localizedText("Supprimer automatiquement après"), selection: $studio.preferences.audioRetention
-                    ) {
-                        ForEach([1, 3, 7], id: \.self) { days in
-                            Text(daysText(days)).tag(days)
-                        }
-                    }.labelsHidden()
-                }
-            }
-        }.disabled(studio.phase.busy)
         Hint(
             localizedText(
                 "Foxpin sauvegarde temporairement la prise sur ce Mac. En cas d’échec ou de transcription partielle, l’audio reste disponible dans l’historique."

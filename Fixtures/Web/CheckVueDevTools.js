@@ -226,10 +226,10 @@
     }
     delete window.__VUE_DEVTOOLS_GLOBAL_HOOK__;
     pass(fallback(),"Sans DevTools, style de la cible");
-    // Leave both registries available in the page. The isolated-world check
-    // must find the same control and style without claiming either registry.
+    // Leave the passive registries in the page for the isolated-world checks.
     window.__VUE_DEVTOOLS_GLOBAL_HOOK__={apps:[{app}]};
     window.__vue_tracer__={hasData:true,vnodeToPos:positions};
+    window.__NUXT_DEVTOOLS_HOST__=nuxt;
     root.__vue_app__=app;root._vnode=tree;
     const live=point().web;
     pass(live?.components?.at(-1)?.via==="vueDevTools" && live.template?.via==="vue-tracer" &&

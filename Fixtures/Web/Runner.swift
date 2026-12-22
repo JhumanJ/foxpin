@@ -38,22 +38,25 @@ struct Runner {
             if major == 0 {
                 try await checkVueWorlds(dir: dir, build: build, html: html, source: js)
             }
-            let test = major == 0 ? check : reactCheck
-            let program = "return await (\n\(test)\n)(\n\(js)\n,\(build.hasSuffix("dev")),\(major));"
-            let result = try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: .page)
-            guard let text = result as? String, let data = text.data(using: .utf8),
-                let report = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let names = report["tests"] as? [String]
-            else {
-                print("Résultat absent")
-                exit(1)
+            func run(_ world: WKContentWorld, isolated: Bool, title: String) async throws -> [String: Any] {
+                let test = major == 0 ? check : reactCheck
+                let argument = major == 0 ? String(isolated) : "\(major),\(isolated)"
+                let program = "return await (\n\(test)\n)(\n\(js)\n,\(build.hasSuffix("dev")),\(argument));"
+                let result = try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: world)
+                guard let text = result as? String, let data = text.data(using: .utf8),
+                    let report = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                    let names = report["tests"] as? [String], report["error"] == nil
+                else {
+                    print("Échec du test \(title)", result ?? "")
+                    exit(1)
+                }
+                print("\(title) · \(names.count) · \(names.joined(separator:", "))")
+                return report
             }
-            print("\(build) · \(names.count) · \(names.joined(separator:", "))")
-            if let error = report["error"] {
-                print(error)
-                print(report["stack"] ?? "")
-                exit(1)
-            }
+            // Exercise the same Vue and React controls from both worlds. Feed
+            // the isolated observations through Swift, the archive and the CLI.
+            let report = try await run(.defaultClient, isolated: true, title: "\(build) isolé")
+            _ = try await run(.page, isolated: false, title: build)
             if major != 0 {
                 let script = "return (\n\(isolated)\n)(\n\(js)\n);"
                 let value = try await web.callAsyncJavaScript(
@@ -160,24 +163,19 @@ struct Runner {
             exit(1)
         }
         print("\(build) Vue DevTools · \(names.count) · \(names.joined(separator: ", "))")
-        let program = """
-            if (\(mounted) || window.__VUE_DEVTOOLS_GLOBAL_HOOK__ || window.__vue_tracer__ ||
-                document.getElementById("options").__vueParentComponent) return false;
-            const inspect=(\n\(source)\n);
-            const request={origin:location.origin,path:location.pathname,nonce:"isolated",u:.5,v:.5};
-            const observation=JSON.parse(inspect(request)).web;
-            const status=JSON.parse(inspect({...request,diagnostic:true}));
-            return observation?.dom?.selector==="#options" && !observation.components && !observation.usage &&
-              observation.vueStyles?.[0]?.file==="src/components/PublishActions.vue" &&
-              observation.vueStyles[0].relation==="element" && status.diagnostic?.vue==="styles" &&
-              status.diagnostic.vueStyle==="element" && !observation.template &&
-              !status.web && !JSON.stringify(status).includes("PublishActions");
-            """
-        guard
-            try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: .defaultClient) as? Bool
-                == true
-        else { throw CocoaError(.fileReadCorruptFile) }
-        print("\(build) isolé · DevTools et Vue Tracer masqués, style de la cible retrouvé, diagnostic sans contenu")
+        let bridge = try String(
+            contentsOf: dir.appendingPathComponent("Fixtures/Web/CheckVueBridge.js"), encoding: .utf8)
+        let observed = try await web.callAsyncJavaScript(
+            "return (\n\(bridge)\n)(\n\(source)\n,\(build == "dev"));", arguments: [:], in: nil,
+            contentWorld: .defaultClient)
+        guard let text = observed as? String,
+            let report = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+            let names = report["tests"] as? [String], report["error"] == nil
+        else {
+            print("Échec du test Vue en contexte isolé", observed ?? "")
+            exit(1)
+        }
+        print("\(build) Vue isolé · \(names.count) · \(names.joined(separator: ", "))")
     }
 
     /// The CLI example contains only synthetic crops. Never capture the desktop.

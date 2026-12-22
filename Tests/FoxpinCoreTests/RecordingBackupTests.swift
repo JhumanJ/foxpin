@@ -52,6 +52,9 @@ struct RecordingBackupTests {
         let entry = try store.reader(take.id)
         let session = entry.session
         #expect(session.durationMs == 420_000 && session.createdAt == take.createdAt)
+        let recovered = try #require(session.recoveredAt)
+        #expect(session.expiresAt(after: 1) == recovered.addingTimeInterval(86_400))
+        #expect(try store.prune(now: recovered.addingTimeInterval(86_399)) == 0)
         #expect(session.engine == .openAI && session.status == .failed)
         #expect(session.dictationLanguage == .technical && session.metadataLanguage == .en)
         #expect(session.transcript.isEmpty && session.actions.isEmpty && session.markers.isEmpty)

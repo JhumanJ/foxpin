@@ -1,4 +1,4 @@
-(async (inspect,dev) => {
+(async (inspect,dev,fromClient=false) => {
   const tests=[];
   const pass=(ok,name,extra)=>{
     if (!ok) throw Error(name+" · "+JSON.stringify(extra)?.slice(0,800));
@@ -6,7 +6,7 @@
   };
   const id = "77777777-7777-4777-8777-777777777777";
   const request = (x,y,extra={}) => ({
-    origin:location.origin,path:location.pathname,nonce:id,u:x/innerWidth,v:y/innerHeight,...extra
+    origin:location.origin,path:location.pathname,nonce:id,u:x/innerWidth,v:y/innerHeight,pageRuntime:fromClient,...extra
   });
   const point = (el,opts) => {
     const b=el.getBoundingClientRect();
@@ -14,7 +14,8 @@
   };
   const $ = sel => document.querySelector(sel);
   try {
-    pass(window.finished && !!$("#actions"),"Vue montée",document.body.innerText.slice(0,150));
+    pass((fromClient ? !window.finished && !$("#app").__vue_app__ : window.finished) && !!$("#actions"),
+      fromClient ? "Vue montée, instances masquées" : "Vue montée",document.body.innerText.slice(0,150));
     const first = $('[data-testid="publish"]'), icon=first.querySelector("path");
     let r=point(icon), d=r.web?.dom;
     pass(d?.tag === "button" && d?.leaf === "path" && d?.label==="Publier","SVG → bouton",r);
@@ -36,18 +37,29 @@
       pass(names?.join(",")==="FormEditor,PublishActions,BaseButton","Hiérarchie réelle",r.web);
       pass(r.web.usage?.file==="components/PublishActions.vue" && r.web.usage.line===9,"Usage et ligne de l’appel",[r.web.usage,r.web.components,r.web.template]);
       pass(!JSON.stringify(r).includes("/Users/"),"Aucun chemin absolu");
+      const app=$("#app"), state=document.createElement("script");
+      state.type="application/json";state.id="__NUXT_DATA__";state.setAttribute("data-nuxt-data","nuxt-app");
+      app.id="__nuxt";document.body.appendChild(state);
+      try {
+        const page=point(icon).web;
+        pass(page.nuxt?.via==="vue" && page.nuxt.source.file==="pages/FormEditor.vue" &&
+          page.components.at(-1).name==="BaseButton" && page.usage?.line===9,
+          "Nuxt sans DevTools, page distincte du bouton et de son appel",page.nuxt);
+      } finally { app.id="app";state.remove(); }
     } else {
       pass(r.web.components?.map(c=>c.name).join(",")==="FormEditor,PublishActions,BaseButton" &&
         r.web.components.at(-1).via==="vnode.el","Production, propriétaire du nœud rendu",r.web.components);
       pass(!r.web.components.some(c=>c.definition) && !r.web.usage && r.web.css.fontWeight==="600",
         "Production sans fichier inventé",r.web.components);
-      const root=$("#app"), tree=root._vnode;
-      try {
-        root._vnode=null;
-        const stripped=point(icon).web;
-        pass(!stripped.components && !stripped.usage && stripped.dom?.label==="Publier" && stripped.css.fontWeight==="600",
-          "Sans arbre exposé, DOM et CSS conservés");
-      } finally { root._vnode=tree; }
+      if (!fromClient) {
+        const root=$("#app"), tree=root._vnode;
+        try {
+          root._vnode=null;
+          const stripped=point(icon).web;
+          pass(!stripped.components && !stripped.usage && stripped.dom?.label==="Publier" && stripped.css.fontWeight==="600",
+            "Sans arbre exposé, DOM et CSS conservés");
+        } finally { root._vnode=tree; }
+      }
     }
     const nested=point($('[data-testid="preview"] path'));
     pass(nested.web?.dom?.selector==='[data-testid="preview"]' && nested.web.dom.leaf==="path","Icône dans un slot",nested);
@@ -62,6 +74,7 @@
         nested.web?.leafComponent?.name==="CheckGlyph" && !nested.web?.leafComponent?.definition,
         "Production, propriétaires distincts du bouton et du slot",nested.web?.leafComponent);
     }
+    if (fromClient) return JSON.stringify({tests,result:r,nested});
     const diagnostic=opts=>JSON.parse(inspect(request(innerWidth/2,innerHeight/2,{diagnostic:true,...opts})));
     const traceButton=document.createElement("button");
     traceButton.style.cssText="position:fixed;top:40%;left:44%;z-index:100";
@@ -117,6 +130,36 @@
       Object.defineProperty(window.__vue_tracer__,"vnodeToPos",{get(){ touched++; throw Error("getter"); }});
       pass(!point(traceButton).web.template && !touched,"Aucun getter du traceur appelé");
     } finally {delete window.__vue_tracer__; traceButton.remove();}
+    // A teleported control can be many library wrappers away from the
+    // component which supplied the slot. Keep both identities distinct.
+    const action=document.createElement("button");
+    action.style.cssText="position:fixed;top:40%;left:44%;z-index:100";
+    action.textContent="Confirmer";
+    document.body.appendChild(action);
+    try {
+      const root={}, page={type:{__name:"OrderForm",__file:"/Users/demo/checkout/client/workbench/cards/OrderForm.vue"},
+        root,isMounted:true};
+      let outer=page;
+      for (let i=0;i<30;i++) outer={type:{name:"Layer"+i},root,parent:outer,isMounted:true};
+      const control={type:{name:"ActionButton"},root,parent:outer,isMounted:true,vnode:{ctx:page}};
+      const host=action.__vueParentComponent={type:{name:"Primitive"},root,parent:control,isMounted:true,vnode:{ctx:control}};
+      const node=action.__vnode={__v_isVNode:true,type:"button",el:action,ctx:host};
+      const deep=point(action).web;
+      pass(deep.components?.length===8 && deep.components.at(-1).name==="Primitive" &&
+        deep.components.at(-2).name==="ActionButton" && deep.components[0].via==="vnode.ctx" &&
+        deep.components[0].definition?.file==="client/workbench/cards/OrderForm.vue" && !deep.usage,
+        "Bouton imbriqué, appelant conservé sans ligne supposée",deep.components);
+      host.type={name:"BaseTransition"};host.subTree=node;node.ctx=page;
+      const transition=point(action).web;
+      pass(transition.components?.at(-1)?.name==="OrderForm" && transition.components.at(-1).via==="vnode.ctx" &&
+        !transition.usage,"Slot d’une transition relié à son auteur exact",transition.components);
+      node.ctx={...page};
+      pass(!point(action).web.components,"Contexte extérieur à la chaîne de parents écarté");
+      node.ctx=page;page.root={};
+      pass(!point(action).web.components,"Transition d’une autre application écartée");
+      page.root=root;page.isDeactivated=true;
+      pass(!point(action).web.components,"Auteur désactivé écarté");
+    } finally { action.remove(); }
     const cover=document.createElement("div");
     cover.style="position:fixed;top:45%;left:45%;width:10%;height:10%;z-index:101;background:white";
     cover.textContent="Étiquette non exportée";document.body.appendChild(cover);

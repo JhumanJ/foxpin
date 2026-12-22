@@ -56,6 +56,7 @@ package struct Detail: Encodable {
     package var sourceAnnotations: [SourceAnnotation]?
     package var storybook: StorybookSelection?
     package var components: [Component]?
+    package var reactAncestor: Component?
     package var leafComponent: Component?
     package var slot: String?
     package var vueStyles: [VueStyle]?
@@ -99,13 +100,15 @@ package struct Detail: Encodable {
                 nuxt = web?.nuxt
                 nuxtInspector = web?.nuxtInspector
                 components = web?.components
+                reactAncestor = web?.reactAncestor
                 vueStyles = web?.vueStyles
                 leafComponent = web?.leafComponent
                 slot = web?.slot
                 usage = web?.usage
                 template = web?.template
                 ancestorAnnotation = web?.ancestorAnnotation
-                if (components ?? []).isEmpty && leafComponent == nil && usage == nil && template == nil
+                if (components ?? []).isEmpty && reactAncestor == nil && leafComponent == nil && usage == nil
+                    && template == nil
                     && ancestorAnnotation == nil && vueStyles == nil && sourceAnnotations == nil && storybook == nil
                 {
                     missing.append(part)
@@ -149,6 +152,9 @@ package struct Detail: Encodable {
                 }
                 lines.append(label)
             }
+        }
+        if let reactAncestor {
+            lines.append(reactAncestor.name + " · " + localizedText("parent possible"))
         }
         if let leafComponent {
             var line = localizedText("Sous-élément") + " · \(leafComponent.name)"

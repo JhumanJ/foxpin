@@ -28,6 +28,12 @@ plutil -extract SUPublicEDKey raw Resources/Info.plist
 
 These public values must match. The dedicated Sparkle private key stays in the login Keychain under the account `net.nahum.foxpin`. Keep access to that Keychain when migrating signing machines. A new key would break continuity with installed copies. The script rejects a key change from the previous release. Consult [Sparkle’s key rotation guidance](https://sparkle-project.org/documentation/#rotating-signing-keys) before any planned migration.
 
+## Check the installer locally
+
+Run `scripts/build-app.sh --debug` and `scripts/package.sh --debug`. The latter downloads two hash-pinned Python wheels into a temporary directory to write Finder metadata. They are only needed on the packaging Mac. Packaging requires no Finder automation or user preferences.
+
+Open `build/development/Foxpin.dmg`. Check that the Finder window shows the app at left and the Applications shortcut at right, with a clear arrow and both instructions. Eject the volume without installing this test build. The release script packages the distribution build with the same layout.
+
 ## Release in one command
 
 After bumping the version, pushing the reviewed commit to `main` and waiting for GitHub Checks to pass, run `scripts/release.sh --publish` on this Mac. The script builds, signs, notarizes and publishes the latest stable release. The website follows that release without a redeploy. Creating an empty release on GitHub will not build the installer.

@@ -1,10 +1,14 @@
 # Foxpin à l’écran
 
-Ces vues proviennent des composants SwiftUI de l’app compilée. Le contrôle utilise une fenêtre AppKit avec des données de démonstration et des états d’autorisation simulés. Il ne capture ni document personnel ni boîte de dialogue macOS. Les boutons de fenêtre fournis par le système restent hors de l’image.
+La première image montre le disque d’installation ouvert dans le Finder. Les autres vues proviennent des composants SwiftUI de l’app compilée. Le contrôle utilise une fenêtre AppKit avec des données de démonstration et des états d’autorisation simulés. Il ne capture ni document personnel ni boîte de dialogue macOS. Les boutons de fenêtre fournis par le système restent hors de l’image.
 
 ## Installer et retrouver Foxpin
 
-L’écran d’accueil montre l’icône choisie et les trois gestes usuels. **Installer Foxpin** copie l’app dans le dossier Applications de votre compte. Quand la copie est prête, la fenêtre revient au premier plan. Rouvrir la même image disque redirige vers l’app déjà installée si les signatures et le contenu concordent. Pour un essai à l’emplacement actuel, choisissez **Continuer sans installer**.
+À l’ouverture de **Foxpin.dmg**, faites glisser le renard vers le dossier **Applications** à droite. Ouvrez ensuite la copie installée.
+
+<img src="screens/installer.png" width="664" alt="Fenêtre du Finder avec Foxpin à gauche et une flèche vers le dossier Applications à droite">
+
+Si vous ouvrez directement l’app depuis le disque, vous pouvez aussi l’installer pour votre compte. L’écran d’accueil montre l’icône choisie et les trois gestes usuels. **Installer Foxpin** copie l’app dans le dossier Applications de votre compte. Quand la copie est prête, la fenêtre revient au premier plan. Rouvrir la même image disque redirige vers l’app déjà installée si les signatures et le contenu concordent. Pour un essai à l’emplacement actuel, choisissez **Continuer sans installer**.
 
 Après fermeture de la fenêtre, cliquez sur le renard du Dock pour retrouver la rubrique en cours. Un clic droit donne accès à l’historique, aux réglages et à la copie ouverte dans le Finder. **⌘0** ramène à l’accueil. Si vous avez quitté l’app, ouvrez Foxpin dans Spotlight avec **⌘Espace**.
 
@@ -51,7 +55,7 @@ Après avoir activé ou passé le pointage, le guide propose deux étapes indép
 
 <img src="screens/setup-capture.png" width="820" alt="Choisir d’autoriser les captures ou de poursuivre sans image">
 
-Le second propose de tester l’onglet actif de Chrome. **Autoriser tous les sites** est présélectionné. Désactivez-le pour choisir les sites à autoriser. Le choix prend effet quand vous lancez le test. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement. **Non testé** reste affiché tant que Foxpin n’a pas pu lancer le test.
+Le second propose de tester l’onglet actif de Chrome. **Autoriser tous les sites** est présélectionné. Pour identifier un composant lors du diagnostic ou d’un repère ponctuel, Foxpin peut ajouter un script à la page et le retirer aussitôt. Désactivez l’accès global pour choisir les sites à autoriser. Le choix prend effet quand vous lancez le test. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement. **Non testé** reste affiché tant que Foxpin n’a pas pu lancer le test.
 
 <img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome avec accès à tous les sites présélectionné">
 
@@ -95,11 +99,11 @@ L’accueil indique le moteur actif. Vous pouvez en changer dans **Réglages ›
 
 ## Langues et confidentialité
 
-**Réglages › Voix** distingue la langue des menus, la langue parlée et celle des indications pour l’agent. Dans **Réglages › Confidentialité**, la désactivation de la sauvegarde audio masque son délai et laisse accessible celui de l’historique.
+**Réglages › Voix** distingue la langue des menus, la langue parlée et celle des indications pour l’agent. Dans **Réglages › Confidentialité › Historique**, une seule durée s’applique au texte, aux captures et à l’audio. Le réglage reste visible même si vous désactivez la sauvegarde audio.
 
-Les deux blocs sont réunis ci-dessous pour vérifier les durées et les langues sur une configuration de démonstration. La transcription est en allemand et les indications pour l’agent en anglais.
+Les deux blocs sont réunis ci-dessous pour une configuration de démonstration. La transcription est en allemand, les indications pour l’agent en anglais et la durée de conservation de trois jours.
 
-<img src="screens/settings-fr.png" width="650" alt="Choix indépendants des trois langues et des délais audio et historique">
+<img src="screens/settings-fr.png" width="650" alt="Choix des trois langues et durée de conservation commune à toute la prise">
 
 ## Annoter Foxpin
 

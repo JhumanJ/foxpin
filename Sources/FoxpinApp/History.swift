@@ -11,11 +11,10 @@ extension Studio {
         let days = preferences.retention
         let prune = settingsAvailable
         let retain = preferences.keepAudio
-        let audioDays = preferences.audioRetention
         Task {
             let (restored, cleanupFailed) = await Task.detached(priority: .utility) {
                 let saved = try? RecordingBackup.recover(
-                    in: store, keepAudio: retain, audioRetention: audioDays, compress: RecordingFile.compressed)
+                    in: store, keepAudio: retain, compress: RecordingFile.compressed)
                 let keep = Set(saved?.map { $0.session.id } ?? [])
                 let failed = prune && saved != nil && (try? store.prune(days: days, excluding: keep)) == nil
                 return (saved, failed)
@@ -126,9 +125,10 @@ extension Studio {
         case .copy: if let failureID { recopy(failureID) }
         }
     }
-    private func scheduleAudioCleanup(_ items: [Session], retry: Bool) {
+    private func scheduleHistoryCleanup(_ items: [Session], retry: Bool) {
         expiryTask?.cancel()
-        guard settingsAvailable, let deadline = items.compactMap(\.audioExpiresAt).min() else { return }
+        let days = preferences.retention
+        guard settingsAvailable, let deadline = items.map({ $0.nextCleanup(after: days) }).min() else { return }
         expiryTask = Task { [weak self] in
             do {
                 try await Task.sleep(for: .seconds(max(retry ? 60 : 0.1, min(86_400, deadline.timeIntervalSinceNow))))
@@ -156,7 +156,7 @@ extension Studio {
                 return
             }
             sessions = recent
-            scheduleAudioCleanup(recent, retry: retryCleanup || (prune && !canPrune))
+            scheduleHistoryCleanup(recent, retry: retryCleanup || (prune && !canPrune))
             if retryCleanup { notice = localizedText("Suppression impossible. Vérifiez le dossier de données.") }
             if let focus, recent.contains(where: { $0.id == focus }) {
                 select(focus)
@@ -223,7 +223,7 @@ extension Studio {
         } catch { notice = localizedText("Suppression impossible. Vérifiez le dossier de données.") }
     }
     func retry(_ session: Session) {
-        if let deadline = session.audioExpiresAt, deadline <= Date() {
+        if session.nextCleanup(after: preferences.retention) <= Date() {
             notice = localizedText("L’audio de cette prise est indisponible.")
             refreshHistory(prune: true)
             return
@@ -257,7 +257,7 @@ extension Studio {
                 }.value
                 let result = try await finalizer.retry(
                     session.id, engine: provider, keepAudio: settings.keepAudio,
-                    audioRetention: settings.audioRetention, dictation: settings.dictationLanguage,
+                    dictation: settings.dictationLanguage,
                     metadata: settings.metadataLanguage, decompress: { try RecordingFile.decode($0) })
                 await finish(result, id: session.id)
             } catch {
@@ -284,7 +284,7 @@ extension Studio {
             Task {
                 let result = await finalizer.persist(
                     snapshot, samples: samples, keepAudio: preferences.keepAudio,
-                    audioRetention: preferences.audioRetention, replacing: replacing)
+                    replacing: replacing)
                 await finish(result, id: id)
             }
         } else {

@@ -10,10 +10,10 @@ func makeTemp() throws -> URL {
     return path
 }
 extension Acceptance {
-    static func snapshot() throws -> Snapshot {
+    static func snapshot(_ session: Session = sample()) throws -> Snapshot {
         let images = root.appendingPathComponent("Fixtures/images")
         return try Snapshot(
-            sample(),
+            session,
             images: [
                 2: ImagePair(crop: Data(contentsOf: images.appendingPathComponent("2.png"))),
                 4: ImagePair(crop: Data(contentsOf: images.appendingPathComponent("4.png"))),
@@ -179,7 +179,8 @@ struct ArchiveTests {
             return
         }
         let store = ArchiveStore(root: URL(fileURLWithPath: example))
-        let input = try Acceptance.snapshot()
+        // The live History view schedules expiry for every take, including silent examples.
+        let input = try Acceptance.snapshot(Acceptance.sample(now: Date()))
         let previous = try? store.reader(input.session.id)
         _ = try store.save(input, replacing: previous != nil)
     }

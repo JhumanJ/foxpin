@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
-import { version } from "react";
+import { forwardRef, version } from "react";
 import { createApp, h } from "vue";
 import { PublishToolbar } from "../components/PublishToolbar";
 import { PublishButton } from "../components/PublishButton";
@@ -25,11 +25,19 @@ window.addVueIsland = () => {
   }).mount(island);
 };
 
+const Hidden = forwardRef(function x(_, ref) { return <button id="masked" ref={ref}>Lire</button>; });
+const Styled = forwardRef((_, ref) => <button id="styled" ref={ref}>Écrire</button>);
+Styled.displayName = "Styled(button)";
+function RowActions() {
+  return <aside><Hidden /><Styled /></aside>;
+}
+RowActions.displayName = "RowActions";
+
 window.mountTable = () => flushSync(() => root.render(
-  <table style={{color:"rgb(12, 12, 12)", font:"12px/16px monospace", margin:50}}>
+  <><table style={{color:"rgb(12, 12, 12)", font:"12px/16px monospace", margin:50}}>
     <thead><tr><th>Référence</th><th>Code</th></tr></thead>
     <tbody>{[1,2].map(n => <tr key={n}><td><AccountNumber /></td><td><BankCell /></td></tr>)}</tbody>
-  </table>
+  </table><RowActions /></>
 ));
 
 // Four separate renderings of one JSX call. Only two have a section name.

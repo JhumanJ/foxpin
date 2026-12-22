@@ -13,7 +13,7 @@ struct LanguageTests {
         #expect(
             fresh.interfaceLanguage == nil && fresh.metadataLanguage == .en && fresh.dictationLanguage == .technical)
         #expect(fresh.navigation)
-        #expect(fresh.retention == 7 && fresh.keepAudio && fresh.audioRetention == 1)
+        #expect(fresh.retention == 1 && fresh.keepAudio)
         #expect(AppLanguage.resolve(["sv", "zh-Hans-CN"]) == .zh)
         #expect(AppLanguage.resolve(["pt-PT"]) == .pt)
         #expect(AppLanguage.resolve(["fr-CA"]) == .fr)
@@ -21,7 +21,7 @@ struct LanguageTests {
         for automatic in [false, true] {
             var legacy = try #require(
                 JSONSerialization.jsonObject(with: Coding.encoder.encode(fresh)) as? [String: Any])
-            for key in ["dictationLanguage", "metadataLanguage", "audioRetention"] { legacy.removeValue(forKey: key) }
+            for key in ["dictationLanguage", "metadataLanguage"] { legacy.removeValue(forKey: key) }
             legacy["autoLanguage"] = automatic
             legacy["engine"] = Engine.openAI.rawValue
             legacy["keepAudio"] = automatic
@@ -32,16 +32,16 @@ struct LanguageTests {
             var migrated = try Preferences.load(root: home)
             #expect(migrated.engine == .openAI)
             #expect(migrated.navigation == automatic)
-            #expect(migrated.retention == 14 && migrated.keepAudio == automatic && migrated.audioRetention == 1)
+            #expect(migrated.retention == 14 && migrated.keepAudio == automatic)
             #expect(migrated.metadataLanguage == .fr && migrated.dictationLanguage == (automatic ? .auto : .technical))
             #expect(try Data(contentsOf: url) == bytes)
             migrated.interfaceLanguage = .it
             migrated.dictationLanguage = .de
             migrated.metadataLanguage = .ja
-            migrated.audioRetention = 3
+            migrated.retention = 3
             try migrated.save(root: home)
             #expect(try Preferences.load(root: home) == migrated)
-            migrated.audioRetention = 8
+            migrated.retention = 8
             try Coding.encoder.encode(migrated).write(to: url)
             #expect(throws: ArchiveError.invalid) { try Preferences.load(root: home) }
         }

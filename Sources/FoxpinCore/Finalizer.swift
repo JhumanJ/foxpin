@@ -23,7 +23,7 @@ package struct Finalizer: Sendable {
     }
     @MainActor package func stop(
         _ timeline: Timeline, samples: [Float], durationMs: Int,
-        engine: (any TranscriptionEngine)?, keepAudio: Bool, audioRetention: Int = 1,
+        engine: (any TranscriptionEngine)?, keepAudio: Bool,
         interrupted: Bool = false, budgetMs: Int = 1500,
         sealed: (@Sendable (Snapshot) async -> Void)? = nil,
         progress: (@Sendable ([SpeechSpan]) async -> Void)? = nil
@@ -52,11 +52,11 @@ package struct Finalizer: Sendable {
         snapshot.session.finish(spans)
         guard snapshot.session.hasContent || snapshot.session.status != .complete else { return .empty }
         return await persist(
-            snapshot, samples: samples, keepAudio: keepAudio, audioRetention: audioRetention, replacing: false)
+            snapshot, samples: samples, keepAudio: keepAudio, replacing: false)
     }
     package func retry(
         _ id: String, engine: any TranscriptionEngine, keepAudio: Bool,
-        audioRetention: Int = 1, dictation: DictationLanguage? = nil, metadata: AppLanguage? = nil,
+        dictation: DictationLanguage? = nil, metadata: AppLanguage? = nil,
         decompress: @Sendable (Data) throws -> [Float]
     ) async throws -> Finalized {
         let reader = try archive.reader(id)
@@ -81,15 +81,15 @@ package struct Finalizer: Sendable {
         }
         snapshot.session.finish(spans)
         return await persist(
-            snapshot, samples: samples, keepAudio: keepAudio, audioRetention: audioRetention, replacing: true)
+            snapshot, samples: samples, keepAudio: keepAudio, replacing: true)
     }
     package func persist(
-        _ snapshot: Snapshot, samples: [Float], keepAudio: Bool, audioRetention: Int = 1, replacing: Bool
+        _ snapshot: Snapshot, samples: [Float], keepAudio: Bool, replacing: Bool
     ) async -> Finalized {
         do {
             let retain = keepAudio || snapshot.session.status != .complete
             let audio = retain && !samples.isEmpty ? try compress(samples) : nil
-            let result = try archive.save(snapshot, audio: audio, audioRetention: audioRetention, replacing: replacing)
+            let result = try archive.save(snapshot, audio: audio, replacing: replacing)
             return .archived(result)
         } catch { return .unsaved(snapshot, samples, replacing: replacing) }
     }

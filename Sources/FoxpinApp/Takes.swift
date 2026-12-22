@@ -295,7 +295,6 @@ extension Studio {
         hud.caption = markerCountText(count) + " · " + localizedText("Vous pouvez continuer à travailler")
         statusChanged?()
         let retain = preferences.keepAudio
-        let days = preferences.audioRetention
         let interrupted = inputInterrupted
         let id = timeline.session.id
         hud.action = .none
@@ -311,7 +310,7 @@ extension Studio {
             }
             let result = await finalizer.stop(
                 timeline, samples: samples, durationMs: duration,
-                engine: engine, keepAudio: retain, audioRetention: days, interrupted: interrupted,
+                engine: engine, keepAudio: retain, interrupted: interrupted,
                 sealed: { snapshot in
                     do { try await copy?.seal(snapshot) } catch { await self.warnAboutBackup(for: copy) }
                 },

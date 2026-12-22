@@ -82,7 +82,15 @@ package enum Sanitizer {
             w.layout = nil
         }
         func component(_ item: Component) -> Component? {
-            guard let name = Privacy.identifier(item.name, limit: 80), Privacy.clean(name) != nil else { return nil }
+            // Some libraries explicitly publish names like Styled(button).
+            // Keep this grammar local to Fiber names, never to selectors or identifiers.
+            guard let name = Privacy.clean(item.name, limit: 80), name == item.name,
+                Privacy.identifier(name, limit: 80) != nil
+                    || (item.isReactFiber
+                        && name.range(
+                            of: #"^(?:Styled|ForwardRef|Memo|WithTheme)\([A-Za-z][A-Za-z0-9_]{0,62}\)\z"#,
+                            options: .regularExpression) != nil)
+            else { return nil }
             let react = input.framework == .react
             guard (item.isReactFiber || item.via == "react-sentry") == react else { return nil }
             let definition =
@@ -95,8 +103,23 @@ package enum Sanitizer {
         }
         w.leafComponent = w.leafComponent.flatMap(component)
         w.leafComponent?.ownerCandidate = nil
-        w.components = w.components.map { $0.prefix(w.leafComponent == nil ? 8 : 7).compactMap(component) }
-        if w.components?.isEmpty == true { w.components = nil }
+        // A truncated chain or an invalid last entry would promote a parent
+        // to the selected component. Do not reassign the hit during cleanup.
+        if let chain = input.components, !chain.isEmpty, chain.count <= (w.leafComponent == nil ? 8 : 7),
+            let selected = chain.last.flatMap(component), selected.ownerCandidate != true
+        {
+            w.components = chain.dropLast().compactMap(component) + [selected]
+        } else {
+            w.components = nil
+        }
+        if w.framework == .react, w.dom != nil, w.regionCssPx == nil, input.components == nil,
+            let ancestor = w.reactAncestor.flatMap(component), ancestor.isReactFiber, ancestor.ownerCandidate == true,
+            ancestor.name.range(of: #"^[A-Z][A-Za-z0-9_]{2,79}\z"#, options: .regularExpression) != nil
+        {
+            w.reactAncestor = ancestor
+        } else {
+            w.reactAncestor = nil
+        }
         w.slot = slot(w)
         if let styles = w.vueStyles {
             var seen = Set<String>()
@@ -219,6 +242,7 @@ package enum Sanitizer {
         if m.kind == .region || m.warnings.contains(.crossOrigin) {
             m.web?.sourceAnnotations = nil
             m.web?.storybook = nil
+            m.web?.reactAncestor = nil
         }
         if m.warnings.contains(.crossOrigin) {
             m.web?.dom?.context = nil

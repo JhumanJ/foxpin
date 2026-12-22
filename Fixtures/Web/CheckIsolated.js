@@ -17,6 +17,21 @@
       !Object.getOwnPropertyNames(first).some(k=>k.startsWith("__reactFiber")),
       "Contexte JavaScript isolé");
     const a=point(first).web, b=point(second).web;
+    const masked=point($("#masked"),{pageRuntime:true}).web, styled=point($("#styled"),{pageRuntime:true}).web;
+    pass(masked.framework==="react" && !masked.components && !masked.usage &&
+      masked.reactAncestor?.name==="RowActions" && masked.reactAncestor.via==="react-devtools" &&
+      masked.reactAncestor.ownerCandidate,"Parent confirmé par React DevTools, enfant anonyme");
+    pass(styled.components?.at(-1)?.name==="Styled(button)" && styled.components.at(-1).via==="react-devtools" &&
+      !styled.reactAncestor,"Nom de bibliothèque explicite via React DevTools");
+    pass(!point($("#plain"),{pageRuntime:true}).web.framework,
+      "Le Fiber d’un bouton hors de sa racine ne suffit pas");
+    const runtime=point(first,{pageRuntime:true}).web;
+    pass(runtime.framework==="react" && runtime.components?.at(-1)?.name==="AccountNumber" &&
+      ["react-devtools","react-sentry"].includes(runtime.components.at(-1).via) && !runtime.reactAncestor,
+      "Annotation conservée quand React ne fournit aucun nom");
+    const island=point($("#vue-island"),{pageRuntime:true}).web;
+    pass(island.framework==="vue" && island.components?.at(-1)?.name==="VueIsland" && !island.reactAncestor,
+      "Îlot Vue indépendant au sein d’une page React");
     pass(a?.framework==="react" && a.components.at(-1)?.name==="AccountNumber" &&
       a.template?.file==="AccountNumber.tsx" && !a.usage && !a.template.line,"Annotation de composant");
     pass(b?.framework==="react" && !b.components && b.template?.file==="components/BankCell.tsx" &&
@@ -112,6 +127,19 @@
     pass(jsx.diagnostic?.react==="nearbyTemplate" && !jsx.diagnostic.nuxt && !point(mount).web.components &&
       !/OtherControl|PRIVATE_HYDRATION/.test(JSON.stringify(jsx)) && reads===0,
       "Annotation React voisine sans Fiber ni DevTools accessibles");
+    mount.remove();payload.remove();sheet.remove();
+    const csp=document.createElement("meta");
+    csp.httpEquiv="Content-Security-Policy";csp.content="script-src 'none'";
+    document.head.appendChild(csp);
+    const blocked=point($("#styled"),{pageRuntime:true}).web;
+    pass(!blocked.framework && !blocked.components && blocked.dom?.tag==="button" && blocked.css?.borderRadius==="10px",
+      "Le refus du script laisse le bouton et ses styles accessibles");
+    const annotated=$("#styled");
+    annotated.setAttribute("data-sentry-source-file","PublicAction.tsx");
+    annotated.setAttribute("data-sentry-component","PublicAction");
+    const fallback=point(annotated,{pageRuntime:true}).web;
+    pass(fallback.components?.at(-1)?.via==="react-sentry" && fallback.template?.file==="PublicAction.tsx" &&
+      !fallback.usage && !fallback.reactAncestor,"Sans lecteur, provenance Sentry conservée sans appel JSX");
     return JSON.stringify({tests});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

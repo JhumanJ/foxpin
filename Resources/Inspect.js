@@ -1,5 +1,6 @@
 // Called once, with a JSON-encoded argument, in the identified Chrome tab.
-// The function has no side effects. All coordinates in the output are top-level CSS pixels.
+// Coordinates are top-level CSS pixels. Only the optional framework reader touches the DOM,
+// briefly adding a script to the authorized document head, never to the hit element.
 (function inspect(request) {
   "use strict";
   const { origin, path, nonce, u, v, region } = request;
@@ -23,20 +24,8 @@
   // An editable target is deliberately opaque. Never read a field's value or a parent form's text.
   const protectedSelector = 'input,textarea,select,option,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[data-foxpin-private]';
   const interactive = 'button,a[href],summary,label,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="switch"],[role="checkbox"],[role="radio"]';
-  const safe = (x, max = 120) => {
-    if (typeof x !== "string" || x.length > max * 2 || /(?:https?:\/\/|file:|\/(?:Users|home)\/|[\w.-]+@[\w.-]+\.\w+|(?:password|bearer|cookie|secret|token|key)\s*[:= ]|[a-z0-9_-]{35,})/i.test(x)) return;
-    const value = x.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").trim().replace(/\s+/g," ");
-    if (value && value.length <= max) return value;
-  };
-  // Never treat a bank reference, an account number or a long token as a caption.
-  function caption(value,max=60) {
-    const text=safe(value,max);
-    if (!text || /(?:\d{5}|(?:\d[ .-]?){6}|\b[A-Z]{6}[A-Z\d]{2}(?:[A-Z\d]{3})?\b)/.test(text)) return;
-    if (/\b(?:[a-z]{2}\d{2}(?:[ -]?[a-z\d]){8,}|[a-z]{2}[a-z\d]{9}\d)\b/i.test(text)) return;
-    if (/[?&][\w-]+=|\b(?:sk-|ghp_|github_pat_)[\w-]+|\/(?:private|var|Volumes)\//i.test(text)) return;
-    if (/(?:token|bearer|password|secret|api[-_]?key|cookie|authorization)\s*[:= ]/i.test(text)) return;
-    return text;
-  }
+  const {safe,caption,tag,stable,own,sensitiveName,source,mountOf,instanceOf,nuxtEvidence,vue,
+    reactMount,reactPath,react,reactLabel}=createRendererReader();
   function visible(el, forText = true) {
     if (!el || el.hidden || (forText && el.closest('[aria-hidden="true"],[hidden]'))) return false;
     if (typeof el.checkVisibility === "function" &&
@@ -107,9 +96,7 @@
     }
     return leaf;
   };
-  const tag = el => el.localName.toLowerCase();
   const role = el => safe(el.getAttribute("role"),40) || ({button:"button",a:"link",img:"img",summary:"button"})[tag(el)] || tag(el);
-  const stable = s => caption(s,80) && /^[a-zA-Z_][\w.:-]{0,79}$/.test(s) && !/(?:\d{5}|[0-9a-f]{9}|^(?:radix-|headlessui-|reka-|v-\d|:r\d))/i.test(s);
   // Keep the generic secret filter intact. The only exception is a complete,
   // word-based action ID on its own test attribute, never a caption or prefix.
   // Keep in sync with ContextEvidence.swift.
@@ -185,65 +172,612 @@
     }
     return result(options[0],false);
   }
-  // Only own data descriptors. In particular do not enumerate a Vue proxy or evaluate computed props.
-  function own(object,key) {
-    if (!object || (typeof object !== "object" && typeof object !== "function")) return;
-    try { return Object.getOwnPropertyDescriptor(object,key)?.value; } catch { return; }
-  }
-  const sensitiveName = name=>/token|secret|password|bearer|session|credential|cookie|authorization|private|(?:api|access|auth)[._-]?key/i.test(name);
-  function source(value, via) {
-    if (typeof value !== "string" || value.length > 1024 || value.includes("..")) return;
-    const clean = value.replace(/\\/g,"/").split(/[?#]/)[0];
-    const jsx = via === "react-host-jsx" || via === "react-owner-jsx" || via === "react-inspector" ||
-      via==="data-tsd-source" || (via==="data-insp-path" && !clean.endsWith(".vue"));
-    // Exclude dependencies and generated output before trimming absolute
-    // paths. A package's components/ directory is not a Nuxt application.
-    if (/(?:^|\/)(?:node_modules|\.next|\.nuxt|\.output|dist|build)\//i.test(clean)) return;
-    const m = jsx ? clean.match(/^(.*\.[jt]sx?)$/) : clean.match(/^(.*\.vue)(?::(\d+)(?::(\d+))?)?$/i);
-    if (!m) return;
-    const pieces = m[1].replace(/^(?:[A-Za-z][A-Za-z0-9+.-]*:)?\/\/[^/]*/,"").split("/").filter(Boolean);
-    let at = pieces.findLastIndex(p=>["pages","components","layouts","views","features","modules","widgets"].includes(p));
-    if (at < 0) at = pieces.findLastIndex(p=>["app","src","ui","packages"].includes(p));
-    if (at < 0) return;
-    // Keep a meaningful module prefix without including the machine or project root.
-    const privateFolder = name=>/^(users|home|private|var|volumes)$/i.test(name||"");
-    const feature=pieces[at-1];
-    if (at>=2 && pieces[at]==="components" && ["domains","features","modules"].includes(pieces[at-2]) &&
-        /^[A-Za-z][A-Za-z0-9_-]{0,33}$/.test(feature) && !privateFolder(feature) && !privateFolder(pieces[at-3]) &&
-        caption(feature)===feature && !sensitiveName(feature) && !/^node_modules$|[0-9a-f]{9}|[a-z0-9]{20}/i.test(feature) &&
-        (feature.length<16 || !/\d/.test(feature))) at-=2;
-    if (["app","src"].includes(pieces[at-1]) && !privateFolder(pieces[at-2])) at--;
-    else if (pieces[at-2]==="resources" && pieces[at-1]==="js" && !privateFolder(pieces[at-3])) at-=2;
-    if (privateFolder(pieces[at-1])) return;
-    const file = safe(pieces.slice(at).join("/"),230);
-    if (!file) return;
-    const s = {file,via};
-    if (via !== "type.__file" && m[2]) {
-      s.line = Number(m[2]);
-      if (m[3]) s.column = Number(m[3]);
+  // This factory is self-contained. Only its static source and the receiver
+  // below may run in the page. No request values or page strings become code.
+  function createRendererReader() {
+    "use strict";
+    const safe = (x, max = 120) => {
+      if (typeof x !== "string" || x.length > max * 2 || /(?:https?:\/\/|file:|\/(?:Users|home)\/|[\w.-]+@[\w.-]+\.\w+|(?:password|bearer|cookie|secret|token|key)\s*[:= ]|[a-z0-9_-]{35,})/i.test(x)) return;
+      const value = x.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").trim().replace(/\s+/g," ");
+      if (value && value.length <= max) return value;
+    };
+    // Never treat a bank reference, an account number or a long token as a caption.
+    function caption(value,max=60) {
+      const text=safe(value,max);
+      if (!text || /(?:\d{5}|(?:\d[ .-]?){6}|\b[A-Z]{6}[A-Z\d]{2}(?:[A-Z\d]{3})?\b)/.test(text)) return;
+      if (/\b(?:[a-z]{2}\d{2}(?:[ -]?[a-z\d]){8,}|[a-z]{2}[a-z\d]{9}\d)\b/i.test(text)) return;
+      if (/[?&][\w-]+=|\b(?:sk-|ghp_|github_pat_)[\w-]+|\/(?:private|var|Volumes)\//i.test(text)) return;
+      if (/(?:token|bearer|password|secret|api[-_]?key|cookie|authorization)\s*[:= ]/i.test(text)) return;
+      return text;
     }
-    return s;
-  }
-  const wrapper = /^(?:NuxtRoot|NuxtPage|NuxtLayout|NuxtLayoutProvider|Transition|BaseTransition|Suspense|KeepAlive|RouterView|AsyncComponentWrapper|ClientOnly|Teleport|Fragment|Anonymous|ComponentLoader)$/i;
-  function liveVue(instance) {
-    return !!instance && own(instance,"isUnmounted")!==true && own(instance,"isDeactivated")!==true &&
-      own(instance,"isMounted")!==false;
-  }
-  function linkedVueOwner(el) {
-    const vnode=own(el,"__vnode"), type=own(vnode,"type");
-    // A cached VNode from a replaced node, or the context that *called* a
-    // component, must not become the component of this host.
-    if (vnode && (own(vnode,"__v_isVNode")!==true || own(vnode,"el")!==el ||
-        typeof type==="string" && type.toLowerCase()!==tag(el))) return;
-    const owner=own(el,"__vueParentComponent") || own(vnode,"component") || own(vnode,"ctx");
-    if (!liveVue(owner)) return;
-    const tree=own(owner,"subTree");
-    if (!tree || own(vnode,"ctx")===owner) return {instance:owner,host:vnode};
-    const match=renderedOwner(tree,el,owner);
-    if (match?.instance===owner) return match;
-  }
-  function instanceOf(el) {
-    return linkedVueOwner(el)?.instance;
+    const tag = el => el.localName.toLowerCase();
+    const stable = s => caption(s,80) && /^[a-zA-Z_][\w.:-]{0,79}$/.test(s) && !/(?:\d{5}|[0-9a-f]{9}|^(?:radix-|headlessui-|reka-|v-\d|:r\d))/i.test(s);
+    // Only own data descriptors. In particular do not enumerate a Vue proxy or evaluate computed props.
+    function own(object,key) {
+      if (!object || (typeof object !== "object" && typeof object !== "function")) return;
+      try { return Object.getOwnPropertyDescriptor(object,key)?.value; } catch { return; }
+    }
+    const sensitiveName = name=>/token|secret|password|bearer|session|credential|cookie|authorization|private|(?:api|access|auth)[._-]?key/i.test(name);
+    function source(value, via) {
+      if (typeof value !== "string" || value.length > 1024 || value.includes("..")) return;
+      const clean = value.replace(/\\/g,"/").split(/[?#]/)[0];
+      const jsx = via === "react-host-jsx" || via === "react-owner-jsx" || via === "react-inspector" ||
+        via==="data-tsd-source" || (via==="data-insp-path" && !clean.endsWith(".vue"));
+      // Exclude dependencies and generated output before trimming absolute
+      // paths. A package's components/ directory is not a Nuxt application.
+      if (/(?:^|\/)(?:node_modules|\.next|\.nuxt|\.output|dist|build)\//i.test(clean)) return;
+      const m = jsx ? clean.match(/^(.*\.[jt]sx?)$/) : clean.match(/^(.*\.vue)(?::(\d+)(?::(\d+))?)?$/i);
+      if (!m) return;
+      const pieces = m[1].replace(/^(?:[A-Za-z][A-Za-z0-9+.-]*:)?\/\/[^/]*/,"").split("/").filter(Boolean);
+      let at = pieces.findLastIndex(p=>["pages","components","layouts","views","features","modules","widgets"].includes(p));
+      if (at < 0) at = pieces.findLastIndex(p=>["app","src","ui","packages"].includes(p));
+      if (at < 0 && !jsx) {
+        // Vite can serve SFCs outside components/ (e.g. Storybook examples).
+        // Retain a bounded application suffix, never an arbitrary path prefix.
+        at=pieces.lastIndexOf("client");
+        const rest=pieces.slice(at+1);
+        if (at<0 || rest.length>8 || rest.some(p=>caption(p)!==p || sensitiveName(p) ||
+            !/^[a-zA-Z_][a-zA-Z0-9._-]{0,59}$/.test(p) || /^(?:users|home|var|volumes)$|[a-f0-9]{9}/i.test(p))) return;
+      }
+      if (at < 0) return;
+      // Keep a meaningful module prefix without including the machine or project root.
+      const privateFolder = name=>/^(users|home|private|var|volumes)$/i.test(name||"");
+      const feature=pieces[at-1];
+      if (at>=2 && pieces[at]==="components" && ["domains","features","modules"].includes(pieces[at-2]) &&
+          /^[A-Za-z][A-Za-z0-9_-]{0,33}$/.test(feature) && !privateFolder(feature) && !privateFolder(pieces[at-3]) &&
+          caption(feature)===feature && !sensitiveName(feature) && !/^node_modules$|[0-9a-f]{9}|[a-z0-9]{20}/i.test(feature) &&
+          (feature.length<16 || !/\d/.test(feature))) at-=2;
+      if (["app","src"].includes(pieces[at-1]) && !privateFolder(pieces[at-2])) at--;
+      else if (pieces[at-2]==="resources" && pieces[at-1]==="js" && !privateFolder(pieces[at-3])) at-=2;
+      if (privateFolder(pieces[at-1])) return;
+      const file = safe(pieces.slice(at).join("/"),230);
+      if (!file) return;
+      const s = {file,via};
+      if (via !== "type.__file" && m[2]) {
+        s.line = Number(m[2]);
+        if (m[3]) s.column = Number(m[3]);
+      }
+      return s;
+    }
+    const wrapper = /^(?:NuxtRoot|NuxtPage|NuxtLayout|NuxtLayoutProvider|Transition|BaseTransition|Suspense|KeepAlive|RouterView|AsyncComponentWrapper|ClientOnly|Teleport|Fragment|Anonymous|ComponentLoader)$/i;
+    function liveVue(instance) {
+      return !!instance && own(instance,"isUnmounted")!==true && own(instance,"isDeactivated")!==true &&
+        own(instance,"isMounted")!==false;
+    }
+    function linkedVueOwner(el) {
+      const vnode=own(el,"__vnode"), type=own(vnode,"type");
+      // A cached VNode from a replaced node, or the context that *called* a
+      // component, must not become the component of this host.
+      if (vnode && (own(vnode,"__v_isVNode")!==true || own(vnode,"el")!==el ||
+          typeof type==="string" && type.toLowerCase()!==tag(el))) return;
+      const owner=own(el,"__vueParentComponent") || own(vnode,"component") || own(vnode,"ctx");
+      if (!liveVue(owner)) return;
+      const tree=own(owner,"subTree");
+      if (!tree || own(vnode,"ctx")===owner) return {instance:owner,host:vnode};
+      const match=renderedOwner(tree,el,owner);
+      if (match?.instance===owner) return match;
+    }
+    function instanceOf(el) {
+      return linkedVueOwner(el)?.instance;
+    }
+    // Some builds only attach the Vue root to its mount element. Follow rendered
+    // nodes on the path to this exact element. Never enumerate an app, a proxy,
+    // slots, state or props. A nearby component is not proof of ownership.
+    function mountOf(el) {
+      for (let node=el, i=0; node && i<64; node=node.parentElement,i++) {
+        const app=own(node,"__vue_app__");
+        if (app && own(app,"_container")===node && /^3\./.test(safe(own(app,"version"),36)||"")) return node;
+      }
+    }
+    function renderedOwner(root,target,initialOwner) {
+      const seen=new Set(), ElementType=target.ownerDocument.defaultView.Element;
+      let budget=640;
+      function descend(node, owner, depth) {
+        if (--budget<0 || depth>96 || !node || own(node,"__v_isVNode")!==true || seen.has(node)) return;
+        seen.add(node);
+        const el=own(node,"el");
+        // A fragment can begin with a text anchor. Its element children will
+        // still be checked individually. Prune unrelated element subtrees.
+        if (el instanceof ElementType && el!==target && !ElementType.prototype.contains.call(el,target)) return;
+        const instance=own(node,"component");
+        if (instance) {
+          if (!liveVue(instance) || own(instance,"vnode")!==node) return;
+          return descend(own(instance,"subTree"),instance,depth+1);
+        }
+        const branch=own(own(node,"suspense"),"activeBranch");
+        if (branch) return descend(branch,owner,depth+1);
+        if (el===target && owner && typeof own(node,"type")==="string" && own(node,"type").toLowerCase()===tag(target))
+          return {instance:owner,host:node};
+        // Only array children holding actual rendered VNodes are eligible.
+        if (!(Number.isInteger(own(node,"shapeFlag")) && (own(node,"shapeFlag")&16))) return;
+        const children=own(node,"children");
+        if (!Array.isArray(children)) return;
+        const count=own(children,"length");
+        if (!Number.isSafeInteger(count)) return;
+        for (let i=0; i<count && budget>0; i++) {
+          const match=descend(own(children,String(i)),owner,depth+1);
+          if (match) return match;
+        }
+      }
+      return descend(root,initialOwner,0);
+    }
+    // DevTools is a source of Vue 3 roots, never a selector. Resolve only
+    // registries exposed as data in this world. No calls into the hook, event
+    // buffers, instance maps or component state.
+    const toolRoots=new Map();
+    function registeredRoots(doc) {
+      if (toolRoots.has(doc)) return toolRoots.get(doc);
+      const roots=new Map();
+      toolRoots.set(doc,roots);
+      const view=doc.defaultView, hook=own(view,"__VUE_DEVTOOLS_GLOBAL_HOOK__");
+      // Nuxt DevTools exposes its own host client, independent of Vue DevTools.
+      // Its Vue app is the only link used. No payload, router, inspector state,
+      // metrics, commands, getters or panel interactions.
+      const client=own(view,"__NUXT_DEVTOOLS_HOST__");
+      const tools=own(client,"devtools"), inspector=own(client,"inspector");
+      const nuxtApp=tools && typeof tools==="object" && inspector && typeof inspector==="object" &&
+        own(own(client,"nuxt"),"vueApp");
+      const nuxtRecords=nuxtApp ? [nuxtApp] : undefined;
+      for (const list of [own(view,"__VUE_DEVTOOLS_KIT_APP_RECORDS__"),own(hook,"appRecords"),own(hook,"apps"),nuxtRecords]) {
+        const count=own(list,"length");
+        if (!Array.isArray(list) || !Number.isSafeInteger(count) || count>32) continue;
+        for (let i=0;i<count;i++) {
+          const record=own(list,String(i)), app=own(record,"app") || record;
+          if (!/^3\./.test(safe(own(app,"version"),36)||"")) continue;
+          const mount=own(app,"_container");
+          if (!(mount instanceof view.Element)) continue;
+          const tree=own(mount,"_vnode"), current=own(app,"_instance");
+          const root=own(record,"rootInstance") || current || own(tree,"component");
+          const vnode=own(root,"vnode");
+          if (!vnode || (current && current!==root) || (tree && tree!==vnode) || own(vnode,"component")!==root ||
+              own(root,"root")!==root || own(root,"isMounted")!==true ||
+              own(own(root,"appContext"),"app")!==app) continue;
+          // A stale record and a live app must not compete for one container.
+          const existing=roots.get(mount);
+          if (roots.has(mount) && existing?.vnode!==vnode) { roots.set(mount,null); continue; }
+          roots.set(mount,{vnode,vue:!!existing?.vue || list!==nuxtRecords,nuxt:app===nuxtApp});
+        }
+      }
+      return roots;
+    }
+    function devToolsOwner(el) {
+      const roots=registeredRoots(el.ownerDocument);
+      if (!roots.size) return;
+      for (let node=el,i=0; node && i<64; node=node.parentElement,i++) {
+        if (!roots.has(node)) {
+          if (own(node,"__vue_app__")) return;
+          continue;
+        }
+        const record=roots.get(node), tree=record?.vnode;
+        if (!tree) return;
+        const root=own(tree,"component"), app=own(own(root,"appContext"),"app");
+        if (own(node,"__vue_app__") && own(node,"__vue_app__")!==app) return;
+        const match=renderedOwner(tree,el);
+        if (match && own(match.instance,"root")===root && own(own(match.instance,"appContext"),"app")===app)
+          return {...match,vue:record.vue,nuxt:record.nuxt};
+        return;
+      }
+    }
+    function ownerOf(el) {
+      const direct=linkedVueOwner(el);
+      try {
+        const registered=devToolsOwner(el);
+        // A stale registry must not displace a direct owner. A verified host
+        // node can still carry a source even if the owner has no public name.
+        if (registered && (!direct || registered.instance===direct.instance))
+          return {instance:registered.instance,host:registered.host,nuxt:registered.nuxt,
+            via:registered.vue ? "vueDevTools" : direct ? "vueNode" : "vnode.el"};
+      } catch { /* Incompatible or revoked registry. Preserve DOM metadata. */ }
+      if (direct) return {...direct,via:"vueNode"};
+      const mount=mountOf(el), app=own(mount,"__vue_app__"), tree=own(mount,"_vnode");
+      const root=own(tree,"component"), current=own(app,"_instance");
+      if (root && (!current || current===root) && own(own(root,"appContext"),"app")===app) {
+        const rendered=renderedOwner(tree,el);
+        if (rendered && own(rendered.instance,"root")===root) return {...rendered,via:"vnode.el"};
+      }
+      return {};
+    }
+    function componentOf(inst,via="vueNode") {
+      const type = own(inst,"type"), definition = source(own(type,"__file"),"type.__file");
+      const explicit = safe(own(type,"name"),80) || safe(own(type,"__name"),80);
+      const name = explicit || definition?.file.split("/").pop()?.slice(0,-4);
+      if (!name || !/^[\w.-]+$/.test(name) || wrapper.test(name)) return;
+      if (!explicit) via=via==="vueDevTools" ? "vueDevTools.file-name" : "file-name";
+      return {name,definition,via};
+    }
+    // Vue's renderSlot emits a fragment keyed "_name". Require a rendered
+    // child from the caller containing the leaf as well as that fragment.
+    // Never read a slot function, user props or an arbitrary vnode key.
+    function renderedSlot(instance,leaf) {
+      const caller=own(own(instance,"vnode"),"ctx");
+      if (!caller || caller===instance) return;
+      const ElementType=leaf.ownerDocument.defaultView.Element;
+      let budget=96;
+      function descend(node,depth) {
+        if (--budget<0 || depth>12 || own(node,"__v_isVNode")!==true) return;
+        const el=own(node,"el");
+        const contains=el instanceof ElementType && ElementType.prototype.contains.call(el,leaf);
+        if (el instanceof ElementType && !contains) return;
+        const type=own(node,"type");
+        if (typeof type==="symbol" && Symbol.keyFor(type)==="v-fgt" && own(node,"ctx")===instance &&
+            [64,-2].includes(own(node,"patchFlag"))) {
+          const key=own(node,"key");
+          if (typeof key==="string" && /^_[a-zA-Z][\w-]{0,39}$/.test(key) && !key.endsWith("_fb") &&
+              stable(key.slice(1))) {
+            const content=own(node,"children");
+            if (!Array.isArray(content)) return;
+            const count=own(content,"length");
+            if (!Number.isSafeInteger(count) || count>budget) return;
+            for (let i=0;i<count && --budget>=0;i++) {
+              const child=own(content,String(i)),inner=own(child,"el");
+              if (own(child,"__v_isVNode")===true && own(child,"ctx")===caller &&
+                  inner instanceof ElementType && ElementType.prototype.contains.call(inner,leaf)) return key.slice(1);
+            }
+          }
+        }
+        if (!Number.isInteger(own(node,"shapeFlag")) || !(own(node,"shapeFlag")&16)) return;
+        const children=own(node,"children");
+        if (!Array.isArray(children)) return;
+        const count=own(children,"length");
+        if (!Number.isSafeInteger(count)) return;
+        for (let i=0;i<count && budget>0;i++) {
+          const slot=descend(own(children,String(i)),depth+1);
+          if (slot) return slot;
+        }
+      }
+      return descend(own(instance,"subTree"),0);
+    }
+    // vite-plugin-vue-tracer records [source, line, column] keyed by VNode
+    // props. Never touch the values of those props or call the site's methods.
+    function tracedPosition(el, vnode) {
+      try {
+        if (!vnode || own(vnode,"el")!==el || own(vnode,"__v_isVNode")!==true) return;
+        const tracer=own(el.ownerDocument.defaultView,"__vue_tracer__");
+        const store=own(tracer,"vnodeToPos"), key=own(vnode,"props");
+        if (!store || !key || own(tracer,"hasData")!==true) return;
+        const pos=WeakMap.prototype.get.call(store,key);
+        if (!Array.isArray(pos) || own(pos,"length")!==3) return;
+        const file=own(pos,"0"), line=own(pos,"1"), column=own(pos,"2");
+        if (typeof file!=="string" || !file.endsWith(".vue") || /[?#]/.test(file) ||
+            /(?:^|[\\/])node_modules[\\/]/i.test(file) ||
+            !Number.isInteger(line) || line<1 || line>2000000 ||
+            !Number.isInteger(column) || column<0 || column>2000000) return;
+        const position=source(file,"vue-tracer");
+        if (position) return {...position,line,column:column || undefined};
+      } catch { /* Optional metadata only. */ }
+    }
+    function nuxtEvidence(target,registered,chain,template) {
+      if (!template && !chain.length) return;
+      if (!registered) {
+        // In an isolated world the two DOM markers identify a Nuxt mount,
+        // not a component. Require a separate source on this exact target.
+        const mount=target.closest("#__nuxt"), nearest=target.closest("[data-v-app]");
+        if (!mount || (nearest && nearest!==mount) ||
+            !target.ownerDocument.querySelector('script#__NUXT_DATA__[data-nuxt-data][type="application/json"]')) return;
+      }
+      const evidence=(source,via)=>{
+        if (!source || !source.file.endsWith(".vue") || sensitiveName(source.file)) return;
+        const part=source.file.match(/(?:^|\/)(pages|layouts|components)\//)?.[1];
+        if (part) return {kind:part.slice(0,-1),source,via};
+      };
+      const definitions=chain.map(c=>evidence(c.definition,registered ? "nuxt-devtools" : "vue")).filter(Boolean);
+      // The nearest page or layout adds context to the component already
+      // selected in Vue. No style, neighbouring hit or generic wrapper counts.
+      return definitions.find(c=>c.kind!=="component") || definitions[0] || evidence(template,"template");
+    }
+    // A Transition renders the slot in its own subtree. Only use the context
+    // of that very host VNode when it is a live enclosing instance of the same
+    // app. Anonymous components and ordinary parents are never promoted.
+    function slotAuthor(candidate) {
+      const current=candidate.instance, type=own(current,"type");
+      if (!/^(?:Transition|BaseTransition)$/.test(safe(own(type,"name"),80) || safe(own(type,"__name"),80) || "")) return;
+      const ctx=own(candidate.host,"ctx"), root=own(current,"root");
+      if (!root || own(ctx,"root")!==root || own(ctx,"isMounted")!==true ||
+          !liveVue(ctx) || !componentOf(ctx)?.definition) return;
+      for (let p=own(current,"parent"),i=0; liveVue(p) && i<64; p=own(p,"parent"),i++) {
+        if (p===ctx) return ctx;
+      }
+    }
+    function vue(leaf, target, requireHost=false) {
+      // A slotted icon may have a different render owner than its enclosing button.
+      // Use the button's own vnode to locate the call site. Record the icon separately.
+      const candidate=ownerOf(target), targetInstance=candidate.instance;
+      // A reply from the page must be backed by the exact rendered host, not
+      // just a component reference attached to an arbitrary element.
+      function exact({host,instance},el) {
+        const type=own(host,"type"), root=own(instance,"root"), app=own(own(instance,"appContext"),"app");
+        return own(host,"el")===el && own(host,"__v_isVNode")===true &&
+          typeof type==="string" && type.toLowerCase()===tag(el) && own(instance,"isMounted")===true &&
+          liveVue(root) && own(root,"root")===root && own(own(root,"appContext"),"app")===app &&
+          /^3\./.test(safe(own(app,"version"),36)||"");
+      }
+      if (requireHost && !exact(candidate,target)) return {};
+      const glyph=leaf!==target ? ownerOf(leaf) : {};
+      const leafInstance=!requireHost || exact(glyph,leaf) ? glyph.instance : undefined;
+      // A component attached to a DOM ancestor may only own a wrapper or a
+      // slot outlet. Only an exact node match can establish the rendered owner.
+      // Separate enclosing annotations and scoped styles remain available.
+      const author=slotAuthor(candidate);
+      const initial=author || targetInstance;
+      let owner;
+      // In production the exact rendered VNode can be available through a
+      // registered root even when the element has no __vnode expando.
+      const node=own(target,"__vnode");
+      const host=candidate.host || (!own(target,"__vueParentComponent") && !own(node,"ctx") && !own(node,"component") && node);
+      const hostType=own(host,"type");
+      const template = (typeof hostType==="string" && hostType.toLowerCase()===tag(target) &&
+        tracedPosition(target,host))
+        || source(target.getAttribute("data-v-inspector"),"data-v-inspector");
+      const seen = new Set(), chain = [];
+      // When a design-system component renders through several library layers,
+      // keep the nearest caller with an application file. It is still an
+      // enclosing component, never evidence of a source line or a direct call.
+      let usage, control, caller, callerComponent;
+      for (let inst=initial; liveVue(inst) && seen.size<64 && !seen.has(inst); inst=own(inst,"parent")) {
+        seen.add(inst);
+        const component = componentOf(inst,inst===initial ? (author ? "vnode.ctx" : candidate.via) : undefined);
+        const vnode = own(inst,"vnode"), ctx = own(vnode,"ctx");
+        if (inst === initial) {
+          if (!component) break; // An anonymous target never promotes a named ancestor.
+          owner = ctx || own(inst,"parent");
+          // An inspector location on the rendered element alone is only a template hint.
+          const from = liveVue(ctx) && componentOf(ctx)?.definition;
+          if (!author && from && ctx!==inst && component.definition && component.definition.file!==from.file) {
+            const matches = p => p?.file===from.file && Number.isInteger(p.line) && p.line>0 && p.line<=2000000;
+            const trace=tracedPosition(target,vnode);
+            if (matches(trace)) usage=trace;
+            else {
+              const annotation=source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector");
+              if (matches(annotation)) usage=annotation;
+            }
+          }
+        }
+        if (!component) continue;
+        if (component.via !== "file-name" && inst!==initial)
+          component.via = inst===own(own(initial,"vnode"),"ctx") || inst===caller ? "vnode.ctx" : "parent";
+        component.ownerCandidate=inst===owner && inst!==initial;
+        chain.push(component);
+        if (inst===caller) callerComponent=component;
+        if (!control && !chain[0].definition && !component.definition && ctx!==inst && liveVue(ctx) &&
+            own(ctx,"root")===own(initial,"root") && componentOf(ctx)?.definition) {
+          control=component;
+          caller=ctx;
+        }
+      }
+      if (liveVue(owner) && !seen.has(owner)) {
+        const component = componentOf(owner);
+        if (component) chain.splice(1,0,{...component,ownerCandidate:true,via:"vnode.ctx"});
+      }
+      const leafComponent = leaf!==target && leafInstance && !seen.has(leafInstance) && leafInstance!==owner
+        ? componentOf(leafInstance,glyph.via) : undefined;
+      const limit = leafComponent ? 7 : 8;
+      const preferred=new Set();
+      const keep=c=>{ if (c && preferred.size<limit) preferred.add(c); };
+      keep(chain[0]);
+      keep(chain.find(c=>c.ownerCandidate));
+      keep(control);
+      keep(callerComponent);
+      chain.filter(c=>/(^|\/)(pages|layouts)\//.test(c.definition?.file||"")).slice(-2).forEach(keep);
+      chain.filter(c=>c.definition).forEach(keep);
+      chain.forEach(keep);
+      const kept=chain.filter(c=>preferred.has(c));
+      const slot=leaf!==target && targetInstance ? renderedSlot(targetInstance,leaf) : undefined;
+      const nuxt=nuxtEvidence(target,candidate.nuxt,kept,template);
+      const framework=initial || template?.via==="vue-tracer" ? "vue" : undefined;
+      return {framework,components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot,nuxt};
+    }
+
+    // React DOM 18/19 attaches a host Fiber using a per-renderer suffix.
+    // Never inspect props, hooks, user state, refs or stack traces.
+    function currentPath(el,original,roots) {
+      const matches=f=>own(f,"stateNode")===el && [5,26,27].includes(own(f,"tag")) &&
+        own(f,"type")===el.localName;
+      // React may reuse a memoized child whose return pointer still leads
+      // to the previous tree. Trace upwards, then prove every edge down from
+      // root.current using only the actual child list and mutual alternates.
+      for (const host of [original,own(original,"alternate")]) {
+        if (!matches(host)) continue;
+        const seen=new Set(), path=[];
+        let top=host;
+        while (top && own(top,"tag")!==3 && path.length<192 && !seen.has(top)) {
+          seen.add(top);
+          path.push(top);
+          top=own(top,"return");
+        }
+        if (own(top,"tag")!==3) continue;
+        const root=own(top,"stateNode"), current=own(root,"current");
+        if (!sameFiber(top,current) || own(current,"tag")!==3 || own(current,"stateNode")!==root) continue;
+        let parent=current, budget=640, i=path.length-1;
+        for (; i>=0 && budget>0; i--) {
+          let child=own(parent,"child");
+          while (child && !sameFiber(child,path[i]) && --budget>0) child=own(child,"sibling");
+          if (!child || !budget || !sameFiber(own(child,"return"),parent)) break;
+          path[i]=child;
+          parent=child;
+        }
+        if (i<0 && matches(path[0])) return {path,root,via:roots.has(root) ? "react-devtools" : "react-fiber"};
+      }
+    }
+    // A passive React DevTools registry can confirm a live Fiber root. Most
+    // newer hooks expose roots only through a function. Never invoke it or
+    // count the hook or a renderer version alone as evidence.
+    const reactRegistries=new Map();
+    function registeredReactRoots(doc) {
+      if (reactRegistries.has(doc)) return reactRegistries.get(doc);
+      const roots=new Set();
+      reactRegistries.set(doc,roots);
+      const hook=own(doc.defaultView,"__REACT_DEVTOOLS_GLOBAL_HOOK__");
+      const registry=own(hook,"_fiberRoots"), renderers=own(hook,"renderers") || own(hook,"_renderers");
+      if (!registry || !renderers) return roots;
+      try {
+        const byID=registry instanceof Map || registry instanceof doc.defaultView.Map;
+        const mapped=renderers instanceof Map || renderers instanceof doc.defaultView.Map;
+        const ids=byID ? Map.prototype.keys.call(registry) : Object.getOwnPropertyNames(registry);
+        let budget=32;
+        for (const id of ids) {
+          if (--budget<0) { roots.clear(); return roots; }
+          if (!(Number.isSafeInteger(id) || typeof id==="string" && /^[a-z0-9]{1,32}$/i.test(id))) continue;
+          const renderer=mapped ? Map.prototype.get.call(renderers,id) : own(renderers,id);
+          if (own(renderer,"rendererPackageName")!=="react-dom" ||
+              !/^1[89]\./.test(safe(own(renderer,"version"),48)||"")) continue;
+          const group=byID ? Map.prototype.get.call(registry,id) : own(registry,id);
+          if (!group) continue;
+          for (const root of Set.prototype.values.call(group)) {
+            if (--budget<0) { roots.clear(); return roots; }
+            const current=own(root,"current"), mount=own(root,"containerInfo");
+            if (own(current,"tag")!==3 || own(current,"stateNode")!==root ||
+                !(mount instanceof doc.defaultView.Node) ||
+                doc.defaultView.Node.prototype.getRootNode.call(mount,{composed:true})!==doc) continue;
+            roots.add(root);
+          }
+        }
+      } catch { roots.clear(); }
+      return roots;
+    }
+    function reactPath(el) {
+      if (!el) return;
+      const keys=Object.getOwnPropertyNames(el);
+      if (keys.length>128) return;
+      const links=keys.filter(k=>/^__reactFiber\$[a-z0-9]{1,32}$/.test(k));
+      if (links.length>1) return;
+      const roots=registeredReactRoots(el.ownerDocument);
+      const direct=links.length===1 ? currentPath(el,own(el,links[0]),roots) : undefined;
+      if (direct || !roots.size) return direct;
+      // Missing DOM expando. Walk only registered, current trees covering
+      // this element and require the exact host and the same return chain.
+      const seen=new Set(), ElementType=el.ownerDocument.defaultView.Element;
+      let budget=640;
+      function descend(f,depth) {
+        if (!f || --budget<0 || depth>192 || seen.has(f)) return;
+        seen.add(f);
+        if ([5,26,27].includes(own(f,"tag"))) {
+          const host=own(f,"stateNode");
+          if (host===el) return f;
+          if (!(host instanceof ElementType) || !ElementType.prototype.contains.call(host,el)) return;
+        }
+        for (let child=own(f,"child"); child && budget>0; child=own(child,"sibling")) {
+          if (seen.has(child)) break;
+          const match=descend(child,depth+1);
+          if (match) return match;
+        }
+      }
+      for (const root of roots) {
+        const mount=own(root,"containerInfo");
+        if (!el.ownerDocument.defaultView.Node.prototype.contains.call(mount,el)) continue;
+        const match=descend(own(root,"current"),0);
+        if (match) {
+          const result=currentPath(el,match,roots);
+          if (result?.via==="react-devtools" && result.path[0]===match && result.root===root) return result;
+        }
+      }
+    }
+    const isComponentFiber = f => [0,1,11,14,15,16].includes(own(f,"tag"));
+    const reactLabel=name=>/^[A-Z][A-Za-z0-9_]{2,79}$/.test(name) ||
+      /^(?:Styled|ForwardRef|Memo|WithTheme)\([A-Za-z][A-Za-z0-9_]{0,62}\)$/.test(name);
+    function reactName(f) {
+      if (!isComponentFiber(f)) return;
+      const type = own(f,"type"), original = own(f,"elementType");
+      for (const t of [original,type,own(type,"render"),own(type,"type")]) {
+        const explicit = safe(own(t,"displayName"),80);
+        const name = explicit || safe(own(t,"name"),80);
+        if (!name || !reactLabel(name) ||
+            (!explicit && (name.includes("(") || !/[a-z]{2}/.test(name))) ||
+            /^(Fragment|Suspense|StrictMode|Profiler|Anonymous|Memo|ForwardRef|Provider|Consumer|Context|Router|RouterProvider|AppRouter|LayoutRouter|InnerLayoutRouter|OuterLayoutRouter|ErrorBoundary|RedirectBoundary|SuspenseBoundary|RenderFromTemplateContext|NotFoundBoundary|LoadingBoundary|ScrollAndFocusHandler|InnerScrollAndFocusHandler|HotReload|ReactDevOverlay|ClientPageRoot|ClientSegmentRoot|SegmentViewNode)$/.test(name)) continue;
+        return name;
+      }
+    }
+    function reactSource(f,via) {
+      // React 18's JSX development transform carries the original source.
+      // A React 19 bundle stack generally points to generated code. Omit it.
+      const position = own(f,"_debugSource");
+      const line = own(position,"lineNumber"), column = own(position,"columnNumber");
+      if (!Number.isSafeInteger(line) || line<1 || line>2000000) return;
+      const result = source(own(position,"fileName"),via);
+      if (!result) return;
+      result.line = line;
+      if (Number.isSafeInteger(column) && column>0 && column<=2000000) result.column = column;
+      return result;
+    }
+    function sameFiber(a,b) {
+      return !!a && !!b && (a===b || (own(a,"alternate")===b && own(b,"alternate")===a));
+    }
+    function react(leaf,target,{path,via}) {
+      const host = path[0], chain = [];
+      const hostOwner=own(host,"_debugOwner");
+      let child, owner, usage, reactAncestor;
+      for (const f of path) {
+        if (!isComponentFiber(f)) continue;
+        // JSX can be passed as children through another component. Prefer
+        // the verified creator over a wrapper that only renders its children.
+        if (!child && hostOwner && !sameFiber(f,hostOwner)) continue;
+        const name = reactName(f);
+        if (!child && !name) {
+          // A minified or anonymous renderer has no recoverable name. Keep
+          // an enclosing component separately, never as the selected one.
+          for (const parent of path.slice(path.indexOf(f)+1)) {
+            const enclosing=reactName(parent);
+            if (!enclosing || enclosing.includes("(") || /^(?:Wrapper|Component)$|Provider$/.test(enclosing)) continue;
+            reactAncestor={name:enclosing,via,ownerCandidate:true};
+            break;
+          }
+          break;
+        }
+        if (!name || (child && name.includes("("))) continue;
+        if (!child) {
+          child = f;
+          owner = own(f,"_debugOwner");
+        }
+        const candidate = f!==child && sameFiber(f,owner);
+        const entry = {name,via,ownerCandidate:candidate};
+        // A memo wrapper and its wrapped implementation can have the same name.
+        const last = chain.at(-1);
+        if (last && last.name === name && own(f,"tag") === 14) continue;
+        chain.push(entry);
+        if (candidate && chain.length === 2 && sameFiber(hostOwner,child)) {
+          usage = reactSource(child,"react-owner-jsx");
+        }
+        if (chain.length===8) break;
+      }
+      let leafComponent;
+      if (leaf !== target) {
+        const inner = reactPath(leaf);
+        const cutoff = inner?.path.findIndex(f=>sameFiber(host,f));
+        if (cutoff>0) {
+          for (const f of inner.path.slice(0,cutoff)) {
+            if (!isComponentFiber(f)) continue;
+            const name = reactName(f);
+            if (name) leafComponent = {name,via:inner.via};
+            break;
+          }
+        }
+      }
+      const template = reactSource(host,"react-host-jsx");
+      const kept = chain.slice(0,leafComponent ? 7 : 8);
+      return {framework:"react",components:kept.length ? kept.reverse() : undefined,leafComponent,reactAncestor,usage,template};
+    }
+    function reactMount(el) {
+      const keys=Object.getOwnPropertyNames(el);
+      if (keys.length>128) return false;
+      for (const key of keys) {
+        if (!/^__reactContainer\$[a-z0-9]{1,32}$/.test(key)) continue;
+        const fiber=own(el,key), root=own(fiber,"stateNode"), current=own(root,"current");
+        if (own(fiber,"tag")===3 && own(current,"tag")===3 && own(current,"stateNode")===root &&
+            own(root,"containerInfo")===el && sameFiber(fiber,current)) return true;
+      }
+      return false;
+    }
+    // Require a mounted React tree in the document of the actual hit. A portal
+    // is attached to its own host container, which can sit outside the root.
+    function mountedReactPath(target,{path,root}) {
+      const doc=target.ownerDocument, NodeType=doc.defaultView.Node;
+      const mount=own(root,"containerInfo");
+      const portal=path.find(f=>own(f,"tag")===4);
+      const container=portal ? own(own(portal,"stateNode"),"containerInfo") : mount;
+      return mount instanceof NodeType && NodeType.prototype.getRootNode.call(mount,{composed:true})===doc &&
+        container instanceof NodeType && NodeType.prototype.contains.call(container,target);
+    }
+    return {safe,caption,tag,stable,own,sensitiveName,source,mountOf,instanceOf,nuxtEvidence,vue,
+      reactMount,reactPath,mountedReactPath,react,reactLabel};
   }
   // Apple Events may see DOM attributes but no JavaScript objects from Vue.
   // Match a scoped style only by the exact ID attached to the target, its
@@ -294,445 +828,6 @@
     if (evidence.length<=4) return evidence;
     const page=evidence.slice(3).find(entry=>/(^|\/)pages\//.test(entry.file));
     return [...evidence.slice(0,3),page||evidence[3]];
-  }
-  // Some builds only attach the Vue root to its mount element. Follow rendered
-  // nodes on the path to this exact element. Never enumerate an app, a proxy,
-  // slots, state or props. A nearby component is not proof of ownership.
-  function mountOf(el) {
-    for (let node=el, i=0; node && i<64; node=node.parentElement,i++) {
-      const app=own(node,"__vue_app__");
-      if (app && own(app,"_container")===node && /^3\./.test(safe(own(app,"version"),36)||"")) return node;
-    }
-  }
-  function renderedOwner(root,target,initialOwner) {
-    const seen=new Set(), ElementType=target.ownerDocument.defaultView.Element;
-    let budget=640;
-    function descend(node, owner, depth) {
-      if (--budget<0 || depth>96 || !node || own(node,"__v_isVNode")!==true || seen.has(node)) return;
-      seen.add(node);
-      const el=own(node,"el");
-      // A fragment can begin with a text anchor. Its element children will
-      // still be checked individually. Prune unrelated element subtrees.
-      if (el instanceof ElementType && el!==target && !ElementType.prototype.contains.call(el,target)) return;
-      const instance=own(node,"component");
-      if (instance) {
-        if (!liveVue(instance) || own(instance,"vnode")!==node) return;
-        return descend(own(instance,"subTree"),instance,depth+1);
-      }
-      const branch=own(own(node,"suspense"),"activeBranch");
-      if (branch) return descend(branch,owner,depth+1);
-      if (el===target && owner && typeof own(node,"type")==="string" && own(node,"type").toLowerCase()===tag(target))
-        return {instance:owner,host:node};
-      // Only array children holding actual rendered VNodes are eligible.
-      if (!(Number.isInteger(own(node,"shapeFlag")) && (own(node,"shapeFlag")&16))) return;
-      const children=own(node,"children");
-      if (!Array.isArray(children)) return;
-      const count=own(children,"length");
-      if (!Number.isSafeInteger(count)) return;
-      for (let i=0; i<count && budget>0; i++) {
-        const match=descend(own(children,String(i)),owner,depth+1);
-        if (match) return match;
-      }
-    }
-    return descend(root,initialOwner,0);
-  }
-  // DevTools is a source of Vue 3 roots, never a selector. Resolve only
-  // registries exposed as data in this world. No calls into the hook, event
-  // buffers, instance maps, component state or execution in the page world.
-  const toolRoots=new Map();
-  function registeredRoots(doc) {
-    if (toolRoots.has(doc)) return toolRoots.get(doc);
-    const roots=new Map();
-    toolRoots.set(doc,roots);
-    const view=doc.defaultView, hook=own(view,"__VUE_DEVTOOLS_GLOBAL_HOOK__");
-    // Nuxt DevTools exposes its own host client, independent of Vue DevTools.
-    // Its Vue app is the only link used. No payload, router, inspector state,
-    // metrics, commands, getters or panel interactions.
-    const client=own(view,"__NUXT_DEVTOOLS_HOST__");
-    const tools=own(client,"devtools"), inspector=own(client,"inspector");
-    const nuxtApp=tools && typeof tools==="object" && inspector && typeof inspector==="object" &&
-      own(own(client,"nuxt"),"vueApp");
-    const nuxtRecords=nuxtApp ? [nuxtApp] : undefined;
-    for (const list of [own(view,"__VUE_DEVTOOLS_KIT_APP_RECORDS__"),own(hook,"appRecords"),own(hook,"apps"),nuxtRecords]) {
-      const count=own(list,"length");
-      if (!Array.isArray(list) || !Number.isSafeInteger(count) || count>32) continue;
-      for (let i=0;i<count;i++) {
-        const record=own(list,String(i)), app=own(record,"app") || record;
-        if (!/^3\./.test(safe(own(app,"version"),36)||"")) continue;
-        const mount=own(app,"_container");
-        if (!(mount instanceof view.Element)) continue;
-        const tree=own(mount,"_vnode"), current=own(app,"_instance");
-        const root=own(record,"rootInstance") || current || own(tree,"component");
-        const vnode=own(root,"vnode");
-        if (!vnode || (current && current!==root) || (tree && tree!==vnode) || own(vnode,"component")!==root ||
-            own(root,"root")!==root || own(root,"isMounted")!==true ||
-            own(own(root,"appContext"),"app")!==app) continue;
-        // A stale record and a live app must not compete for one container.
-        const existing=roots.get(mount);
-        if (roots.has(mount) && existing?.vnode!==vnode) { roots.set(mount,null); continue; }
-        roots.set(mount,{vnode,vue:!!existing?.vue || list!==nuxtRecords,nuxt:app===nuxtApp});
-      }
-    }
-    return roots;
-  }
-  function devToolsOwner(el) {
-    const roots=registeredRoots(el.ownerDocument);
-    if (!roots.size) return;
-    for (let node=el,i=0; node && i<64; node=node.parentElement,i++) {
-      if (!roots.has(node)) {
-        if (own(node,"__vue_app__")) return;
-        continue;
-      }
-      const record=roots.get(node), tree=record?.vnode;
-      if (!tree) return;
-      const root=own(tree,"component"), app=own(own(root,"appContext"),"app");
-      if (own(node,"__vue_app__") && own(node,"__vue_app__")!==app) return;
-      const match=renderedOwner(tree,el);
-      if (match && own(match.instance,"root")===root && own(own(match.instance,"appContext"),"app")===app)
-        return {...match,vue:record.vue,nuxt:record.nuxt};
-      return;
-    }
-  }
-  function ownerOf(el) {
-    const direct=linkedVueOwner(el);
-    try {
-      const registered=devToolsOwner(el);
-      // A stale registry must not displace a direct owner. A verified host
-      // node can still carry a source even if the owner has no public name.
-      if (registered && (!direct || registered.instance===direct.instance))
-        return {instance:registered.instance,host:registered.host,nuxt:registered.nuxt,
-          via:registered.vue ? "vueDevTools" : direct ? "vueNode" : "vnode.el"};
-    } catch { /* Incompatible or revoked registry. Preserve DOM metadata. */ }
-    if (direct) return {...direct,via:"vueNode"};
-    const mount=mountOf(el), app=own(mount,"__vue_app__"), tree=own(mount,"_vnode");
-    const root=own(tree,"component"), current=own(app,"_instance");
-    if (root && (!current || current===root) && own(own(root,"appContext"),"app")===app) {
-      const rendered=renderedOwner(tree,el);
-      if (rendered && own(rendered.instance,"root")===root) return {...rendered,via:"vnode.el"};
-    }
-    return {};
-  }
-  function componentOf(inst,via="vueNode") {
-    const type = own(inst,"type"), definition = source(own(type,"__file"),"type.__file");
-    const explicit = safe(own(type,"name"),80) || safe(own(type,"__name"),80);
-    const name = explicit || definition?.file.split("/").pop()?.slice(0,-4);
-    if (!name || !/^[\w.-]+$/.test(name) || wrapper.test(name)) return;
-    if (!explicit) via=via==="vueDevTools" ? "vueDevTools.file-name" : "file-name";
-    return {name,definition,via};
-  }
-  // Vue's renderSlot emits a fragment keyed "_name". Require a rendered
-  // child from the caller containing the leaf as well as that fragment.
-  // Never read a slot function, user props or an arbitrary vnode key.
-  function renderedSlot(instance,leaf) {
-    const caller=own(own(instance,"vnode"),"ctx");
-    if (!caller || caller===instance) return;
-    const ElementType=leaf.ownerDocument.defaultView.Element;
-    let budget=96;
-    function descend(node,depth) {
-      if (--budget<0 || depth>12 || own(node,"__v_isVNode")!==true) return;
-      const el=own(node,"el");
-      const contains=el instanceof ElementType && ElementType.prototype.contains.call(el,leaf);
-      if (el instanceof ElementType && !contains) return;
-      const type=own(node,"type");
-      if (typeof type==="symbol" && Symbol.keyFor(type)==="v-fgt" && own(node,"ctx")===instance &&
-          [64,-2].includes(own(node,"patchFlag"))) {
-        const key=own(node,"key");
-        if (typeof key==="string" && /^_[a-zA-Z][\w-]{0,39}$/.test(key) && !key.endsWith("_fb") &&
-            stable(key.slice(1))) {
-          const content=own(node,"children");
-          if (!Array.isArray(content)) return;
-          const count=own(content,"length");
-          if (!Number.isSafeInteger(count) || count>budget) return;
-          for (let i=0;i<count && --budget>=0;i++) {
-            const child=own(content,String(i)),inner=own(child,"el");
-            if (own(child,"__v_isVNode")===true && own(child,"ctx")===caller &&
-                inner instanceof ElementType && ElementType.prototype.contains.call(inner,leaf)) return key.slice(1);
-          }
-        }
-      }
-      if (!Number.isInteger(own(node,"shapeFlag")) || !(own(node,"shapeFlag")&16)) return;
-      const children=own(node,"children");
-      if (!Array.isArray(children)) return;
-      const count=own(children,"length");
-      if (!Number.isSafeInteger(count)) return;
-      for (let i=0;i<count && budget>0;i++) {
-        const slot=descend(own(children,String(i)),depth+1);
-        if (slot) return slot;
-      }
-    }
-    return descend(own(instance,"subTree"),0);
-  }
-  // vite-plugin-vue-tracer records [source, line, column] keyed by VNode
-  // props. Never touch the values of those props or call the site's methods.
-  function tracedPosition(el, vnode) {
-    try {
-      if (!vnode || own(vnode,"el")!==el || own(vnode,"__v_isVNode")!==true) return;
-      const tracer=own(el.ownerDocument.defaultView,"__vue_tracer__");
-      const store=own(tracer,"vnodeToPos"), key=own(vnode,"props");
-      if (!store || !key || own(tracer,"hasData")!==true) return;
-      const pos=WeakMap.prototype.get.call(store,key);
-      if (!Array.isArray(pos) || own(pos,"length")!==3) return;
-      const file=own(pos,"0"), line=own(pos,"1"), column=own(pos,"2");
-      if (typeof file!=="string" || !file.endsWith(".vue") || /[?#]/.test(file) ||
-          /(?:^|[\\/])node_modules[\\/]/i.test(file) ||
-          !Number.isInteger(line) || line<1 || line>2000000 ||
-          !Number.isInteger(column) || column<0 || column>2000000) return;
-      const position=source(file,"vue-tracer");
-      if (position) return {...position,line,column:column || undefined};
-    } catch { /* Optional metadata only. */ }
-  }
-  function nuxtEvidence(target,registered,chain,template) {
-    if (!template && !chain.length) return;
-    if (!registered) {
-      // In an isolated world the two DOM markers identify a Nuxt mount,
-      // not a component. Require a separate source on this exact target.
-      const mount=target.closest("#__nuxt"), nearest=target.closest("[data-v-app]");
-      if (!mount || (nearest && nearest!==mount) ||
-          !target.ownerDocument.querySelector('script#__NUXT_DATA__[data-nuxt-data][type="application/json"]')) return;
-    }
-    const evidence=(source,via)=>{
-      if (!source || !source.file.endsWith(".vue") || sensitiveName(source.file)) return;
-      const part=source.file.match(/(?:^|\/)(pages|layouts|components)\//)?.[1];
-      if (part) return {kind:part.slice(0,-1),source,via};
-    };
-    const definitions=chain.map(c=>evidence(c.definition,registered ? "nuxt-devtools" : "vue")).filter(Boolean);
-    // The nearest page or layout adds context to the component already
-    // selected in Vue. No style, neighbouring hit or generic wrapper counts.
-    return definitions.find(c=>c.kind!=="component") || definitions[0] || evidence(template,"template");
-  }
-  function vue(leaf, target) {
-    // A slotted icon may have a different render owner than its enclosing button.
-    // Use the button's own vnode to locate the call site. Record the icon separately.
-    const candidate=ownerOf(target), targetInstance=candidate.instance;
-    const glyph=leaf!==target ? ownerOf(leaf) : {}, leafInstance=glyph.instance;
-    // A component attached to a DOM ancestor may only own a wrapper or a
-    // slot outlet. Only an exact node match can establish the rendered owner.
-    // Separate enclosing annotations and scoped styles remain available.
-    const initial=targetInstance;
-    let owner;
-    // In production the exact rendered VNode can be available through a
-    // registered root even when the element has no __vnode expando.
-    const node=own(target,"__vnode");
-    const host=candidate.host || (!own(target,"__vueParentComponent") && !own(node,"ctx") && !own(node,"component") && node);
-    const hostType=own(host,"type");
-    const template = (typeof hostType==="string" && hostType.toLowerCase()===tag(target) &&
-      tracedPosition(target,host))
-      || source(target.getAttribute("data-v-inspector"),"data-v-inspector");
-    const seen = new Set(), chain = [];
-    let usage;
-    for (let inst=initial; liveVue(inst) && seen.size<24 && !seen.has(inst); inst=own(inst,"parent")) {
-      seen.add(inst);
-      const component = componentOf(inst,inst===targetInstance ? candidate.via : undefined);
-      const vnode = own(inst,"vnode"), ctx = own(vnode,"ctx");
-      if (inst === initial) {
-        if (!component) break; // An anonymous target never promotes a named ancestor.
-        owner = ctx || own(inst,"parent");
-        // An inspector location on the rendered element alone is only a template hint.
-        const from = liveVue(ctx) && componentOf(ctx)?.definition;
-        if (from && ctx!==inst && component.definition && component.definition.file!==from.file) {
-          const matches = p => p?.file===from.file && Number.isInteger(p.line) && p.line>0 && p.line<=2000000;
-          const trace=tracedPosition(target,vnode);
-          if (matches(trace)) usage=trace;
-          else {
-            const annotation=source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector");
-            if (matches(annotation)) usage=annotation;
-          }
-        }
-      }
-      if (!component) continue;
-      if (component.via !== "file-name" && inst!==initial)
-        component.via = inst===own(own(initial,"vnode"),"ctx") ? "vnode.ctx" : "parent";
-      chain.push({...component,ownerCandidate:inst===owner && inst!==initial});
-    }
-    if (liveVue(owner) && !seen.has(owner)) {
-      const component = componentOf(owner);
-      if (component) chain.splice(1,0,{...component,ownerCandidate:true,via:"vnode.ctx"});
-    }
-    const leafComponent = leaf!==target && leafInstance && !seen.has(leafInstance) && leafInstance!==owner
-      ? componentOf(leafInstance,glyph.via) : undefined;
-    const limit = leafComponent ? 7 : 8;
-    const kept = chain.length<=limit ? chain : [...chain.slice(0,limit-2),
-      ...chain.slice(limit-2).filter(c=>/(^|\/)(pages|layouts)\//.test(c.definition?.file||"")).slice(-2)];
-    const slot=leaf!==target && targetInstance ? renderedSlot(targetInstance,leaf) : undefined;
-    const nuxt=nuxtEvidence(target,candidate.nuxt,kept,template);
-    const framework=initial || template?.via==="vue-tracer" ? "vue" : undefined;
-    return {framework,components:kept.length ? kept.reverse() : undefined, usage, template, leafComponent,slot,nuxt};
-  }
-
-  // React DOM 18/19 attaches a host Fiber using a per-renderer suffix.
-  // Never inspect props, hooks, user state, refs or stack traces.
-  function currentPath(el,original,roots) {
-    // The host may point at the previous render. Only accept a branch leading
-    // to the current root, including portals whose DOM parent is elsewhere.
-    for (const host of [original, own(original,"alternate")]) {
-      if (!host || own(host,"stateNode") !== el || ![5,26,27].includes(own(host,"tag")) ||
-          own(host,"type") !== el.localName) continue;
-      const seen = new Set(), path = [];
-      let budget=640;
-      for (let f=host; f && path.length<192 && !seen.has(f); f=own(f,"return")) {
-        seen.add(f);
-        // A stale return pointer alone does not establish membership. The
-        // current parent must still render that exact branch, even for
-        // sibling controls with identical names or JSX positions.
-        if (path.length) {
-          let child=own(f,"child");
-          while (child && child!==path.at(-1) && --budget>0) child=own(child,"sibling");
-          if (child!==path.at(-1)) break;
-        }
-        if (own(f,"tag") === 3) {
-          const root=own(f,"stateNode");
-          if (own(root,"current") === f) return {path,via:roots.has(root) ? "react-devtools" : "react-fiber"};
-          break;
-        }
-        path.push(f);
-      }
-    }
-  }
-  // A passive React DevTools registry can confirm a live Fiber root. Most
-  // newer hooks expose roots only through a function. Never invoke it or
-  // count the hook or a renderer version alone as evidence.
-  const reactRegistries=new Map();
-  function registeredReactRoots(doc) {
-    if (reactRegistries.has(doc)) return reactRegistries.get(doc);
-    const roots=new Set();
-    reactRegistries.set(doc,roots);
-    const hook=own(doc.defaultView,"__REACT_DEVTOOLS_GLOBAL_HOOK__");
-    const registry=own(hook,"_fiberRoots"), renderers=own(hook,"renderers") || own(hook,"_renderers");
-    if (!registry || !renderers) return roots;
-    try {
-      const byID=registry instanceof Map || registry instanceof doc.defaultView.Map;
-      const mapped=renderers instanceof Map || renderers instanceof doc.defaultView.Map;
-      const ids=byID ? Map.prototype.keys.call(registry) : Object.getOwnPropertyNames(registry);
-      let budget=32;
-      for (const id of ids) {
-        if (--budget<0) { roots.clear(); return roots; }
-        if (!(Number.isSafeInteger(id) || typeof id==="string" && /^[a-z0-9]{1,32}$/i.test(id))) continue;
-        const renderer=mapped ? Map.prototype.get.call(renderers,id) : own(renderers,id);
-        if (own(renderer,"rendererPackageName")!=="react-dom" ||
-            !/^1[89]\./.test(safe(own(renderer,"version"),48)||"")) continue;
-        const group=byID ? Map.prototype.get.call(registry,id) : own(registry,id);
-        if (!group) continue;
-        for (const root of Set.prototype.values.call(group)) {
-          if (--budget<0) { roots.clear(); return roots; }
-          const current=own(root,"current"), mount=own(root,"containerInfo");
-          if (own(current,"tag")!==3 || own(current,"stateNode")!==root ||
-              !(mount instanceof doc.defaultView.Node) ||
-              doc.defaultView.Node.prototype.getRootNode.call(mount,{composed:true})!==doc) continue;
-          roots.add(root);
-        }
-      }
-    } catch { roots.clear(); }
-    return roots;
-  }
-  function reactPath(el) {
-    if (!el) return;
-    const keys=Object.getOwnPropertyNames(el);
-    if (keys.length>128) return;
-    const links=keys.filter(k=>/^__reactFiber\$[a-z0-9]{1,32}$/.test(k));
-    if (links.length>1) return;
-    const roots=registeredReactRoots(el.ownerDocument);
-    const direct=links.length===1 ? currentPath(el,own(el,links[0]),roots) : undefined;
-    if (direct || !roots.size) return direct;
-    // Missing DOM expando. Walk only registered, current trees covering
-    // this element and require the exact host and the same return chain.
-    const seen=new Set(), ElementType=el.ownerDocument.defaultView.Element;
-    let budget=640;
-    function descend(f,depth) {
-      if (!f || --budget<0 || depth>192 || seen.has(f)) return;
-      seen.add(f);
-      if ([5,26,27].includes(own(f,"tag"))) {
-        const host=own(f,"stateNode");
-        if (host===el) return f;
-        if (!(host instanceof ElementType) || !ElementType.prototype.contains.call(host,el)) return;
-      }
-      for (let child=own(f,"child"); child && budget>0; child=own(child,"sibling")) {
-        if (seen.has(child)) break;
-        const match=descend(child,depth+1);
-        if (match) return match;
-      }
-    }
-    for (const root of roots) {
-      const mount=own(root,"containerInfo");
-      if (!el.ownerDocument.defaultView.Node.prototype.contains.call(mount,el)) continue;
-      const match=descend(own(root,"current"),0);
-      if (match) {
-        const result=currentPath(el,match,roots);
-        if (result?.via==="react-devtools" && result.path[0]===match &&
-            own(result.path.at(-1),"return")===own(root,"current")) return result;
-      }
-    }
-  }
-  const isComponentFiber = f => [0,1,11,14,15,16].includes(own(f,"tag"));
-  function reactName(f) {
-    if (!isComponentFiber(f)) return;
-    const type = own(f,"type"), original = own(f,"elementType");
-    for (const t of [original,type,own(type,"render"),own(type,"type")]) {
-      const explicit = safe(own(t,"displayName"),80);
-      const name = explicit || safe(own(t,"name"),80);
-      if (!name || !/^[A-Z][A-Za-z0-9_]{2,79}$/.test(name) ||
-          (!explicit && !/[a-z]{2}/.test(name)) ||
-          /^(Fragment|Suspense|StrictMode|Profiler|Anonymous|Memo|ForwardRef|Provider|Consumer|Context|Router|RouterProvider|AppRouter|LayoutRouter|InnerLayoutRouter|OuterLayoutRouter|ErrorBoundary|RedirectBoundary|SuspenseBoundary|RenderFromTemplateContext|NotFoundBoundary|LoadingBoundary|ScrollAndFocusHandler|InnerScrollAndFocusHandler|HotReload|ReactDevOverlay|ClientPageRoot|ClientSegmentRoot|SegmentViewNode)$/.test(name)) continue;
-      return name;
-    }
-  }
-  function reactSource(f,via) {
-    // React 18's JSX development transform carries the original source.
-    // A React 19 bundle stack generally points to generated code. Omit it.
-    const position = own(f,"_debugSource");
-    const line = own(position,"lineNumber"), column = own(position,"columnNumber");
-    if (!Number.isSafeInteger(line) || line<1 || line>2000000) return;
-    const result = source(own(position,"fileName"),via);
-    if (!result) return;
-    result.line = line;
-    if (Number.isSafeInteger(column) && column>0 && column<=2000000) result.column = column;
-    return result;
-  }
-  function sameFiber(a,b) {
-    return !!a && !!b && (a===b || (own(a,"alternate")===b && own(b,"alternate")===a));
-  }
-  function react(leaf,target,{path,via}) {
-    const host = path[0], chain = [];
-    const hostOwner=own(host,"_debugOwner");
-    let child, owner, usage;
-    for (const f of path) {
-      if (!isComponentFiber(f)) continue;
-      // JSX can be passed as children through another component. Prefer
-      // the verified creator over a wrapper that only renders its children.
-      if (!child && hostOwner && !sameFiber(f,hostOwner)) continue;
-      const name = reactName(f);
-      if (!child && !name) break;
-      if (!name) continue;
-      if (!child) {
-        child = f;
-        owner = own(f,"_debugOwner");
-      }
-      const candidate = f!==child && sameFiber(f,owner);
-      const entry = {name,via,ownerCandidate:candidate};
-      // A memo wrapper and its wrapped implementation can have the same name.
-      const last = chain.at(-1);
-      if (last && last.name === name && own(f,"tag") === 14) continue;
-      chain.push(entry);
-      if (candidate && chain.length === 2 && sameFiber(hostOwner,child)) {
-        usage = reactSource(child,"react-owner-jsx");
-      }
-      if (chain.length===8) break;
-    }
-    let leafComponent;
-    if (leaf !== target) {
-      const inner = reactPath(leaf);
-      const cutoff = inner?.path.findIndex(f=>sameFiber(host,f));
-      if (cutoff>0) {
-        for (const f of inner.path.slice(0,cutoff)) {
-          if (!isComponentFiber(f)) continue;
-          const name = reactName(f);
-          if (name) leafComponent = {name,via:inner.via};
-          break;
-        }
-      }
-    }
-    const template = reactSource(host,"react-host-jsx");
-    const kept = chain.slice(0,leafComponent ? 7 : 8);
-    return {framework:"react",components:kept.length ? kept.reverse() : undefined,leafComponent,usage,template};
   }
   // Attributes survive isolated-world execution. These are annotations of
   // the rendered DOM, not evidence of where a parent called its component.
@@ -815,17 +910,150 @@
       }
     }
   }
+  // Apple Events and the page share native nodes, not JS objects. Install a
+  // synchronous receiver on a temporary script, then detach it *before* any
+  // exchange. relatedTarget carries the actual Element across worlds. These
+  // private event types never fire on the page, its controls or its window.
+  function receiveRenderer(createReader) {
+    "use strict";
+    const port=document.currentScript;
+    if (!port) return;
+    const {vue,instanceOf,reactMount,reactPath,mountedReactPath,react}=createReader();
+    let leaf;
+    function remember(event) {
+      if (!port.isConnected) leaf=event.relatedTarget;
+    }
+    function read(event) {
+      const target=event.relatedTarget, child=leaf;
+      leaf=undefined;
+      if (event.type==="foxpin-mount") {
+        if (!port.isConnected && target?.isConnected && target.ownerDocument===document && reactMount(target))
+          event.preventDefault();
+        return;
+      }
+      if (port.isConnected || !target?.isConnected || !child?.isConnected ||
+          target.ownerDocument!==document || !target.contains(child)) return;
+      try {
+        const path=reactPath(target);
+        if (path && (instanceOf(target) || !mountedReactPath(target,path))) return;
+        const info=path ? react(child,target,path) : vue(child,target,true);
+        if (!info.framework) return;
+        const detail=JSON.stringify(info);
+        if (detail.length<=8192) port.dispatchEvent(new CustomEvent("foxpin-result",{detail}));
+      } catch { /* Missing or incompatible renderer. */ }
+    }
+    port.addEventListener("foxpin-leaf",remember);
+    port.addEventListener("foxpin-read",read);
+    port.addEventListener("foxpin-mount",read);
+    port.addEventListener("foxpin-close",()=>{
+      port.removeEventListener("foxpin-leaf",remember);
+      port.removeEventListener("foxpin-read",read);
+      port.removeEventListener("foxpin-mount",read);
+      leaf=undefined;
+    },{once:true});
+  }
+  // At most one attempt per eligible document per inspection, including the
+  // nine-point diagnostic. A CSP or Trusted Types refusal is final for it.
+  const pagePorts=new Map();
+  function pageFramework(leaf,target) {
+    if (request.pageRuntime!==true || region || !target.isConnected || !target.contains(leaf)) return;
+    const doc=target.ownerDocument, view=doc.defaultView;
+    if (!doc.head || view?.location.origin!==origin || mountOf(target)) return;
+    if (!pagePorts.has(doc)) {
+      pagePorts.set(doc,null);
+      // React has no required DOM marker or mount ID. This is only a reason
+      // to try the reader, never evidence of a framework or component.
+      if (!doc.scripts.length && !doc.querySelector("[data-v-app],#root,#app,#__next,#storybook-root")) return;
+      const script=doc.createElement("script");
+      // No interpolated request, URL, selector, coordinates, nonce or page data.
+      script.textContent="("+receiveRenderer.toString()+")("+createRendererReader.toString()+");";
+      try { doc.head.appendChild(script); }
+      finally { script.remove(); }
+      pagePorts.set(doc,script);
+    }
+    const port=pagePorts.get(doc);
+    if (!port || port.isConnected || port.ownerDocument!==doc) return;
+    let text;
+    function receive(event) { text=event.detail; }
+    port.addEventListener("foxpin-result",receive);
+    try {
+      port.dispatchEvent(new view.FocusEvent("foxpin-leaf",{relatedTarget:leaf}));
+      port.dispatchEvent(new view.FocusEvent("foxpin-read",{relatedTarget:target}));
+    } finally { port.removeEventListener("foxpin-result",receive); }
+    if (typeof text!=="string" || text.length>8192) return;
+    return checkedFramework(JSON.parse(text),leaf,target);
+  }
+  // The page can forge a reply. Rebuild only renderer metadata; never spread it
+  // onto the DOM observation, trust a path or accept a replacement target.
+  function checkedFramework(raw,leaf,target) {
+    if (!["vue","react"].includes(raw?.framework) || !target.isConnected || !target.contains(leaf)) return;
+    const isReact=raw.framework==="react";
+    function component(c,selected) {
+      const name=safe(c?.name,80);
+      if (isReact) {
+        if (!name || !reactLabel(name) ||
+            !["react-fiber","react-devtools"].includes(c.via) || (selected && c.ownerCandidate)) return;
+        return {name,via:c.via,ownerCandidate:!selected && c.ownerCandidate===true};
+      }
+      const allowed=selected ? ["vueNode","vueDevTools","vueDevTools.file-name","vnode.el","vnode.ctx","file-name"] :
+        ["vnode.ctx","parent","file-name"];
+      if (!name || !/^[\w.-]+$/.test(name) || !allowed.includes(c.via) || (selected && c.ownerCandidate)) return;
+      const definition=c.definition?.via==="type.__file" ? source(c.definition.file,"type.__file") : undefined;
+      if ((c.via==="file-name" || c.via==="vueDevTools.file-name") &&
+          name!==definition?.file.split("/").pop()?.slice(0,-4)) return;
+      return {name,definition,via:c.via,ownerCandidate:typeof c.ownerCandidate==="boolean" ? c.ownerCandidate : undefined};
+    }
+    function position(p,allowed) {
+      if (!p || !allowed.includes(p.via)) return;
+      const result=source(p.file,p.via);
+      if (!result || result.file!==p.file || !Number.isInteger(p.line) || p.line<1 || p.line>2000000) return;
+      result.line=p.line;
+      if (Number.isInteger(p.column) && p.column>=1 && p.column<=2000000) result.column=p.column;
+      return result;
+    }
+    const leafComponent=leaf!==target && raw.leafComponent ? component(raw.leafComponent,true) : undefined;
+    const list=raw.components===undefined ? [] : raw.components;
+    if (!Array.isArray(list) || list.length>(leafComponent ? 7 : 8)) return;
+    const components=list.map((c,i)=>component(c,i===list.length-1));
+    if (components.some(c=>!c) || components.filter(c=>c.ownerCandidate).length>1) return;
+    if (isReact) {
+      if (components.some(c=>c.via!==components[0].via)) return;
+      const template=position(raw.template,["react-host-jsx"]);
+      const usage=components.at(-2)?.ownerCandidate ? position(raw.usage,["react-owner-jsx"]) : undefined;
+      const reactAncestor=!components.length && raw.reactAncestor?.ownerCandidate===true ?
+        component(raw.reactAncestor,false) : undefined;
+      return {framework:"react",components:components.length ? components : undefined,leafComponent,reactAncestor,template,usage};
+    }
+    // The isolated world can check the DOM annotation itself. A tracer
+    // position on a real host also stands on its own for anonymous components.
+    const template=position(raw.template,["vue-tracer"]) ||
+      source(target.getAttribute("data-v-inspector"),"data-v-inspector");
+    if (!components.length) return template?.via==="vue-tracer" ? {framework:"vue",template} : undefined;
+    const slot=leaf!==target && stable(raw.slot) ? raw.slot : undefined;
+    const call=position(raw.usage,["vue-tracer","vnode-inspector"]);
+    const definition=components.at(-1).definition;
+    const usage=call && definition && definition.file!==call.file &&
+      components.some(c=>c.ownerCandidate && c.definition?.file===call.file) ? call : undefined;
+    const nuxt=nuxtEvidence(target,raw.nuxt?.via==="nuxt-devtools",[...components].reverse(),template);
+    return {framework:"vue",components,leafComponent,slot,template,usage,nuxt};
+  }
   function componentsFor(leaf,target) {
-    const path = reactPath(target);
+    const path=reactPath(target);
     // Never mix the component chain of a nested renderer with the parent app.
-    if (path) {
-      if (instanceOf(target)) return {};
-      const details=react(leaf,target,path);
-      const attributes=reactAttributes(leaf,target);
+    if (path && instanceOf(target)) return {};
+    let info=path ? react(leaf,target,path) : vue(leaf,target);
+    if (!path && !info.components && !info.usage) {
+      try { info=pageFramework(leaf,target) || info; }
+      catch { /* Preserve DOM, annotations and styles if the page refuses inspection. */ }
+    }
+    const attributes=info.framework==="vue" ? undefined : reactAttributes(leaf,target);
+    if (info.framework==="react") {
+      const details=info;
       // A Sentry annotation may supply an otherwise anonymous component.
       // Keep any more precise JSX location or nested Fiber already verified.
       if (!details.components && attributes?.components) {
         details.components=attributes.components;
+        delete details.reactAncestor;
         if (!details.leafComponent) details.leafComponent=attributes.leafComponent;
       }
       if (!details.template && attributes?.template &&
@@ -834,9 +1062,7 @@
       if (!details.components && !details.template) Object.assign(details,enclosingAnnotation(target,"react"));
       return details;
     }
-    const info = vue(leaf,target);
     if (!info.framework) {
-      const attributes=reactAttributes(leaf,target);
       // Contradictory markup on one element cannot establish a renderer.
       // A Vue glyph on its own cannot override the button's JSX annotation.
       if (attributes && info.template) return {};
@@ -1265,15 +1491,14 @@
     if (score.vue!==rank.styles) delete found.vueStyle;
     // A small island can be outside every sample. An ID alone proves nothing.
     if (!found.react) {
-      for (const id of ["root","__next","app"]) {
+      const port=pagePorts.get(document);
+      for (const id of ["root","__next","app","storybook-root"]) {
         const el=document.getElementById(id);
         if (!el || el.closest(protectedSelector)) continue;
-        const keys=Object.getOwnPropertyNames(el);
-        if (keys.length>128) continue;
-        for (const key of keys) {
-          if (!/^__reactContainer\$[a-z0-9]{1,32}$/.test(key)) continue;
-          const root=own(el,key);
-          if (own(root,"tag")===3 && own(own(root,"stateNode"),"containerInfo")===el) found.react="runtime";
+        if (reactMount(el) || (port && !port.isConnected &&
+            !port.dispatchEvent(new FocusEvent("foxpin-mount",{relatedTarget:el,cancelable:true})))) {
+          found.react="runtime";
+          break;
         }
       }
     }
@@ -1387,7 +1612,18 @@
         try { web.vueStyles=scopedStyles(leaf,target); } catch { /* Optional, independent of the DOM hit. */ }
       }
     } else Object.assign(dom,locate(target,false));
+    if (pagePorts.size) {
+      const current=hit(u*innerWidth,v*innerHeight);
+      if (current.sensitive) return reply({reason:"sensitive"});
+      if (current.isolated || current.target!==target || current.leaf!==leaf ||
+          location.origin!==origin || location.pathname!==path) return reply({reason:"targetChanged"});
+    }
     web.dom = dom;
     return reply({web,documentStarted:performance.timeOrigin,reason:isolated?"crossOrigin":undefined});
   } catch { return reply({reason:"invalidResponse"}); }
+  finally {
+    for (const port of pagePorts.values()) {
+      try { if (port && !port.isConnected) port.dispatchEvent(new Event("foxpin-close")); } catch {}
+    }
+  }
 })

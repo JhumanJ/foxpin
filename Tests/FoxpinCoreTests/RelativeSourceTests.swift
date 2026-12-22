@@ -3,6 +3,27 @@ import Testing
 @testable import FoxpinCore
 
 struct RelativeSourceTests {
+    @Test func vueOutsideConventionalFoldersRetainsOnlyASafeClientSuffix() {
+        let relative = "client/workbench/cards/OrderOverview.vue"
+        let absolute = "/Users/demo/checkout/" + relative + "?vue&type=style&scoped=abcdef00"
+        let file = Privacy.source(.init(file: absolute, via: "type.__file"))
+        #expect(file?.file == relative)
+        #expect(Privacy.source(file) == file)
+        #expect(Privacy.vueFile(absolute) == relative)
+        #expect(Privacy.vueFile("client/domains/orders/components/Order.vue") == "domains/orders/components/Order.vue")
+        for invalid in [
+            "/Users/client/OrderOverview.vue", "/home/client/Person/Order.vue",
+            "https://client/workbench/Order.vue", "../client/Order.vue", "client/Users/name/Order.vue",
+            "client/secret/Cards.vue", "client/SessionKey.vue", "client/abc123456789xyz/Order.vue",
+            "client/a/b/c/d/e/f/g/h/Order.vue", "node_modules/ui-kit/client/Order.vue",
+            "client/node_modules/library/Order.vue", "client/.nuxt/Order.vue", "client/dist/Order.vue",
+            "client/user@example.org/Order.vue", "client/ghp_sample123/Order.vue",
+        ] {
+            #expect(Privacy.vueFile(invalid) == nil, "\(invalid)")
+        }
+        #expect(Privacy.sourceFile("client/workbench/Panel.tsx", jsx: true) == nil)
+    }
+
     @Test func nestedFeaturePathsStayRelativeAndStable() {
         for suffix in [
             "domains/funds/components/FundsWorkspaceScreen.vue",

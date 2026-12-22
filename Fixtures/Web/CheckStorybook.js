@@ -48,6 +48,30 @@
       Object.keys(hit.storybook).length===2 && hit.dom.scope.join()==="iframe #storybook-preview-iframe" &&
       !hit.components && hit.dom.identifierMatches["data-testid"]===5),
       "Identifiant sélectionné et iframe vérifiée sans métadonnées de framework");
+    // Vue lives in the preview's page world. Two identical controls belong
+    // to different components, and the manager does not use Vue.
+    const mount=doc.getElementById("storybook-root");
+    mount.setAttribute("data-v-app","");
+    const setup=doc.createElement("script");
+    setup.textContent=`(()=>{
+      const appContext={app:{version:"3.5.0"}},root={appContext,isMounted:true};
+      root.root=root;
+      const buttons=document.querySelectorAll("table button");
+      for (const [i,name] of ["DocumentActions","DocumentOptions"].entries()) {
+        const el=buttons[i], type={name,__file:"/Users/demo/checkout/client/workbench/"+name+".vue"};
+        const ctx=el.__vueParentComponent={type,root,appContext,isMounted:true};
+        el.__vnode={__v_isVNode:true,el,type:"button",ctx};
+      }
+    })()`;
+    doc.head.appendChild(setup);setup.remove();
+    const inFrame=el=>point(el,{pageRuntime:true}).web;
+    const action=inFrame(first);
+    pass(!first.__vueParentComponent && action?.storybook?.context==="iframe" &&
+      action.components?.at(-1)?.definition?.file==="client/workbench/DocumentActions.vue" &&
+      inFrame(buttons[1]).components?.at(-1)?.name==="DocumentOptions" &&
+      !inFrame(buttons[2]).components && !inFrame(toolbar).components,
+      "Le lecteur Vue suit la cible exacte dans le cadre, sans attribution au gestionnaire ni aux voisins");
+    mount.removeAttribute("data-v-app");
     pass(hits.map(h=>h.dom.tableCell.row).join()==="1,2,3,1,2" &&
       hits.map(h=>h.dom.context.find(c=>c.kind==="table").text).join()==="Documents,Documents,Documents,Supports,Supports" &&
       hits.every(h=>h.dom.label==="Modifier "+h.dom.tableCell.header),

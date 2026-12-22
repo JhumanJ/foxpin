@@ -1,4 +1,5 @@
 """Verify the bundled CLI via a symlink with ten synthetic configurations."""
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ session = "22222222-2222-4222-8222-222222222222"
 profile = dict(
     engine="gpt-transcribe", dictationLanguage="ja", metadataLanguage="pt-BR",
     glossary="", requireControl=False, undoKey="Z", navigation=False, imageMode="crop",
-    keepAudio=True, audioRetention=1, retention=7, chrome=False, localSites=True,
+    keepAudio=True, retention=1, chrome=False, localSites=True,
     strict=False, origins=[], excludedDomains="", excludedApps="", hasSeenGuide=True,
 )
 
@@ -24,6 +25,11 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
     link.symlink_to(binary)
     shutil.copytree(fixtures / "sessions" / session, home / "sessions" / session)
     original = (home / "sessions" / session / "prompt.md").read_bytes()
+    manifest = home / "sessions" / session / "session.json"
+    archived = json.loads(manifest.read_bytes())
+    now = datetime.now(timezone.utc)
+    archived["createdAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    manifest.write_text(json.dumps(archived))
     env = dict(os.environ, FOXPIN_HOME=str(home))
     env.pop("FOXPIN_LANGUAGE", None)
     outputs = set()
@@ -57,4 +63,14 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
             assert json.loads(payload)
             assert payload == stable.setdefault(args, payload)
     assert len(outputs) == len(footer_titles) == 10
+    # The CLI must stop exposing text, images and context before the app next runs.
+    archived["createdAt"] = (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    manifest.write_text(json.dumps(archived))
+    for args in [("show", session), ("show", session, "--json"), ("timeline", session),
+                 ("inspect", session, "2"), ("screenshot", session, "2")]:
+        result = subprocess.run([link, *args], env=env, capture_output=True, timeout=10)
+        assert result.returncode == 3 and not result.stdout, (args, result)
+    assert manifest.exists()
+    (home / "preferences.json").write_text(json.dumps(dict(profile, retention=3)))
+    assert run("show", session) == original
     print("10 langues du CLI · aide, temps et pied d’export localisés · JSON et recopie identiques")

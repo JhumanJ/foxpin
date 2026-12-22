@@ -292,6 +292,16 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert "funds-workspace-page" not in human
     assert "Panneau Nuxt" in human and run("show", sid) == exported
 
+    # An anonymous React renderer can have an identifiable ancestor. Keep it
+    # separate from the selected component and never change an existing copy.
+    enclosing = dict(name="TreeRowContent", via="react-fiber", ownerCandidate=True)
+    use_markers(dict(one, web=dict(one["web"], framework="react", components=None, usage=None, reactAncestor=enclosing)))
+    anonymous = run("inspect", sid, "1", "--components", "--json")
+    assert anonymous["reactAncestor"] == enclosing and "components" not in anonymous and "usage" not in anonymous
+    assert "TreeRowContent · parent possible" in run("inspect", sid, "1", "--components").decode()
+    assert "reactAncestor" not in run("inspect", sid, "1", "--dom", "--json")
+    assert run("show", sid) == exported
+
     use_markers(one, four)
     assert [row["number"] for row in run("inspect", sid, "--all", "--json")] == [1, 4]
     for flags in [(), ("--json",)]:

@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.14"
+    package static let version = "1.0.15"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -308,6 +308,8 @@ package struct WebObservation: Codable, Equatable, Sendable {
     package var layout: Layout?
     package var framework: WebFramework?
     package var components: [Component]?
+    // A named ancestor of an anonymous React renderer is never the selected component.
+    package var reactAncestor: Component?
     package var leafComponent: Component?
     package var usage: SourceLocation?
     package var template: SourceLocation?
@@ -450,7 +452,10 @@ package struct Session: Codable, Equatable, Identifiable, Sendable {
     package var transcript = ""
     package var promptSHA256: String?
     package var audio: String?
+    // Only older archives can have an earlier, independent audio deadline.
     package var audioExpiresAt: Date?
+    // Restoring an old crash journal must leave time for a manual retry.
+    package var recoveredAt: Date?
     package var metadataLanguage: AppLanguage?
     package var dictationLanguage: DictationLanguage?
     package var warnings: [Reason] = []
@@ -458,6 +463,13 @@ package struct Session: Codable, Equatable, Identifiable, Sendable {
         sessionID = id.key
         self.engine = engine
         createdAt = now
+    }
+    package func expiresAt(after days: Int) -> Date {
+        (recoveredAt ?? createdAt).addingTimeInterval(Double(max(1, days)) * 86_400)
+    }
+    package func nextCleanup(after days: Int) -> Date {
+        let expiry = expiresAt(after: days)
+        return min(audioExpiresAt ?? expiry, expiry)
     }
     // Automatic navigation is local context only. A copy requires intentional content.
     package var hasContent: Bool { !transcript.isEmpty || !markers.isEmpty }

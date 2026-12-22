@@ -80,11 +80,30 @@ package enum Privacy {
         let roots = [
             "components", "layouts", "pages", "views", "app", "src", "features", "ui", "modules", "widgets", "packages",
         ]
-        guard
-            var start = parts.lastIndex(where: {
+        let known =
+            parts.lastIndex(where: {
                 ["components", "pages", "layouts", "views", "features", "widgets", "modules"].contains(String($0))
             }) ?? parts.lastIndex(where: { roots.contains(String($0)) })
-        else { return nil }
+        var start: Int
+        if let known {
+            start = known
+        } else {
+            // Some Storybook SFCs have no conventional components/ directory.
+            // Accept a short Vue path below client/ without exposing the checkout.
+            guard !jsx, let client = parts.lastIndex(of: "client"), parts.count - client <= 9,
+                !parts.contains(where: {
+                    ["node_modules", ".next", ".nuxt", ".output", "dist", "build"].contains($0.lowercased())
+                }),
+                parts[(client + 1)...].allSatisfy({ part in
+                    let name = String(part)
+                    return !privateRoots.contains(name.lowercased()) && !sensitiveName(name)
+                        && Sanitizer.localLabel(name) == name
+                        && name.range(of: #"^[a-zA-Z_][a-zA-Z0-9._-]{0,59}\z"#, options: .regularExpression) != nil
+                        && name.range(of: #"(?i)[a-f0-9]{9}"#, options: .regularExpression) == nil
+                })
+            else { return nil }
+            start = client
+        }
         // A single named feature disambiguates otherwise identical component paths.
         // Never widen the suffix to an arbitrary project or workstation directory.
         if start >= 2, parts[start] == "components",
