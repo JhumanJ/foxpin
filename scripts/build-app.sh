@@ -49,7 +49,9 @@ iconutil -c icns "$work/AppIcon.iconset" -o "$c/Resources/AppIcon.icns"
 cp Resources/Brand/icone.png build/Foxpin.png
 plutil -lint "$c/Info.plist" Resources/Foxpin.entitlements
 identity="${FOXPIN_SIGN_IDENTITY:--}"
-if [[ -z "${FOXPIN_SIGN_IDENTITY:-}" && "$mode" == release ]]; then
+# Keep the configured local identity across development rebuilds too. An
+# ad-hoc signature changes with the binary and can invalidate macOS grants.
+if [[ -z "${FOXPIN_SIGN_IDENTITY:-}" ]]; then
   if [[ -f .foxpin-signing ]]; then
     # A local, public certificate fingerprint. Never silently change to another
     # identity when the selected certificate is missing or expired.

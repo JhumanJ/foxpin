@@ -55,17 +55,17 @@ Après avoir activé ou passé le pointage, le guide propose deux étapes indép
 
 <img src="screens/setup-capture.png" width="820" alt="Choisir d’autoriser les captures ou de poursuivre sans image">
 
-Le second propose de tester l’onglet actif de Chrome. **Autoriser tous les sites** est présélectionné. Pour identifier un composant lors du diagnostic ou d’un repère ponctuel, Foxpin peut ajouter un script à la page et le retirer aussitôt. Désactivez l’accès global pour choisir les sites à autoriser. Le choix prend effet quand vous lancez le test. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement. **Non testé** reste affiché tant que Foxpin n’a pas pu lancer le test.
+Le second propose de tester l’onglet actif de Chrome. **Autoriser tous les sites** est présélectionné. Désactivez l’accès global pour choisir les sites à autoriser. Le choix prend effet quand vous lancez le test. Si l’onglet nécessite un accès, vous pouvez autoriser uniquement ce site pour une prise ou durablement.
 
 <img src="screens/setup-chrome.png" width="820" alt="Étape facultative Chrome avec accès à tous les sites présélectionné">
 
-L’accueil permet de reprendre les étapes passées avec **Plus tard**. Le raccourci **Capture d’écran** disparaît quand les captures sont activées et autorisées. **Google Chrome** disparaît après un diagnostic réussi, même si les informations Vue sont partielles.
+L’accueil permet de reprendre les étapes passées avec **Plus tard**. Le raccourci **Capture d’écran** disparaît quand les captures sont activées et autorisées. **Google Chrome** disparaît après un diagnostic réussi, même si les informations Vue sont partielles. Le raccourci réapparaît si DevTools se déconnecte.
 
 <img src="screens/setup-revisit.png" width="820" alt="Deux étapes facultatives restent à configurer">
 
-Une fois les deux options configurées, l’accueil se concentre sur la prise. Les réglages restent accessibles dans **Confidentialité** pour les captures et **Chrome** pour le navigateur.
+Après réouverture de Foxpin, **Connecter DevTools** permet de redémarrer la connexion depuis l’accueil. Les réglages restent accessibles dans **Confidentialité** pour les captures et **Chrome** pour le navigateur.
 
-<img src="screens/setup-configured.png" width="820" alt="Accueil sans raccourcis de configuration après réouverture de Foxpin">
+<img src="screens/setup-configured.png" width="820" alt="Accueil avec raccourci de connexion à DevTools après réouverture de Foxpin">
 
 ## Avec ou sans micro
 
@@ -117,11 +117,13 @@ Dans **Réglages › Pointage**, la navigation locale peut être activée ou dé
 
 ## Vérifier une page Chrome
 
-Dans le guide et dans **Réglages › Chrome**, la ligne **JavaScript via Apple Events** indique le résultat du dernier diagnostic. L’heure accompagne les résultats confirmés. Un échec de communication laisse le statut indéterminé. L’accès à un site inclut le protocole et le port.
+Dans le guide ou **Réglages › Chrome**, connectez DevTools et autorisez l’automatisation de Chrome si macOS le demande. Activez le débogage à distance dans Chrome, puis confirmez la connexion. Chrome accorde un accès à tout le navigateur. Foxpin vérifie les exclusions et les autorisations de sites avant chaque inspection.
 
-Quand Chrome signale que JavaScript est désactivé, le schéma s’affiche automatiquement. **Afficher le guide JavaScript** permet aussi de le consulter à la demande. Le sélecteur au-dessus du dessin adapte la langue des menus. Une fois l’option cochée dans Chrome, cliquez sur **Vérifier à nouveau** dans Foxpin.
+Si Chrome est ouvert et déconnecté au début d’une prise, vous pouvez cliquer sur **Connecter** au-dessus de la pastille. La croix ferme la demande et la prise continue.
 
-<img src="screens/chrome-guide-fr.png" width="710" alt="Dans Chrome, ouvrir Présentation, puis Options pour les développeurs et cocher Autoriser JavaScript dans les événements AppleScript">
+Le bouton **Déconnecter** ferme la connexion. Une reconnexion nécessite un nouvel accord dans Chrome. **Vérifier à nouveau** teste l’onglet actif en réutilisant la connexion ouverte.
+
+<img src="screens/chrome-devtools.png" width="820" alt="Chrome DevTools connecté et composant Vue identifié au centre">
 
 <img src="screens/chrome-origin.png" width="820" alt="Autoriser le site affiché pour la prise ou de façon permanente">
 
@@ -129,7 +131,7 @@ Dans **Autorisations de sites**, Foxpin affiche automatiquement l’icône du si
 
 <img src="screens/site-icons.png" width="650" alt="Autorisations de sites avec vignette locale, initiale et bouton Retirer">
 
-**Contexte Vue DevTools** indique qu’un composant a pu être relié à un élément testé via le registre Vue DevTools. Chrome peut isoler ce registre, même si l’extension est installée.
+**Contexte Vue DevTools** indique qu’un composant a pu être relié à un élément testé via le registre Vue DevTools.
 
 **Composant confirmé** identifie un composant au point testé. **Partiel** indique les informations disponibles quand la cible n’expose pas son composant. Dans cet exemple, le template Vue et la position visible dans l’inspecteur Nuxt concordent. La ligne d’appel du composant reste inconnue.
 
@@ -139,9 +141,9 @@ Une annotation HTML peut indiquer la position d’une balise sans révéler le c
 
 <img src="screens/chrome-annotation.png" width="820" alt="Diagnostic partiel avec une annotation de source au centre et aucun composant confirmé">
 
-Dans cet exemple, **JavaScript via Apple Events** est activé. **Vue · composant non confirmé** précise que Foxpin a uniquement relié les styles à des fichiers Vue. Le style provient ici d’un parent. Il ne prouve ni le composant de la cible ni sa ligne d’appel. Vous pouvez continuer et placer un repère sur l’élément voulu.
+**Vue · composant non confirmé** précise que Foxpin a uniquement relié les styles à des fichiers Vue. Le style provient ici d’un parent. Il ne prouve ni le composant de la cible ni sa ligne d’appel. Vous pouvez continuer et placer un repère sur l’élément voulu.
 
-<img src="screens/setup-chrome-styles.png" width="820" alt="JavaScript activé dans le guide et style Vue d’un parent au centre">
+<img src="screens/setup-chrome-styles.png" width="820" alt="DevTools connecté dans le guide et style Vue d’un parent au centre">
 
 <img src="screens/chrome-vue.png" width="820" alt="Élément du centre identifié, fichiers Vue retrouvés à partir des styles">
 

@@ -185,7 +185,8 @@
                 let marker = result.marker
                 let name = label ?? "Zone"
                 print(name, "·", marker.ax?.role ?? "—", "·", marker.warnings.map(\.rawValue))
-                guard marker.app?.pid == getpid(), marker.app?.windowID == UInt32(window.windowNumber),
+                guard marker.app?.pid == getpid(), Composer.card(marker).contains(" · Foxpin · "),
+                    marker.app?.windowID == UInt32(window.windowNumber),
                     marker.screenPointPt == area.center, marker.regionPt == region, !marker.protected
                 else { throw Reason.targetChanged }
                 if let label {
@@ -282,7 +283,7 @@
                 guard let host = screen.contentView else { throw Reason.noWindow }
                 for (page, label) in [
                     (Screen.setup, localizedText("Continuer sans installer")),
-                    (.chrome, localizedText("Lancer le diagnostic")),
+                    (.chrome, localizedText("Connecter DevTools")),
                     (.history, localizedText("Réglages")),
                     (.setup, localizedText("Continuer sans le pointage")),
                 ] {

@@ -3,6 +3,7 @@
     import FoxpinAudio
     import FoxpinCore
     import FoxpinMac
+    import SwiftUI
 
     private struct TestSpeech: TranscriptionEngine {
         let precision = Precision.text
@@ -13,6 +14,145 @@
     }
 
     extension ViewCheck {
+        /// No real browser, permission request, audio device or global shortcut.
+        static func checkChromePrompt(folder: URL) async throws {
+            let studio = Studio(settings: Preferences(), root: Product.home.appendingPathComponent("prompt"))
+            studio.useCurrentCopy = true
+            studio.pointer.fixturePID = getpid()
+            let hud = studio.hud
+            hud.state = .live
+            hud.pointing = true
+            studio.phase = .recording
+            hud.caption = studio.readyHint
+            var requests = 0
+            var closures = 0
+            studio.chrome.running = { true }
+            studio.chrome.disconnect = { closures += 1 }
+            studio.chrome.diagnose = { policy, consent, expected in
+                requests += 1
+                guard policy.chrome, consent, expected == nil else { return ChromeReport(reason: .excluded) }
+                var report = ChromeReport(reason: .devToolsDisconnected)
+                report.pid = 42
+                return report
+            }
+            studio.chrome.connect = { _, _, _ in throw Reason.devToolsDisconnected }
+            studio.offerChromeForTake()
+            guard hud.chromePrompt == nil else { throw ArchiveError.invalid }
+            studio.preferences.chrome = true
+            studio.activePolicy = studio.preferences.policy(once: [])
+            studio.activePolicy.excludedApps = ["google chrome"]
+            studio.offerChromeForTake()
+            guard hud.chromePrompt == nil else { throw ArchiveError.invalid }
+            studio.activePolicy.excludedApps = []
+            studio.chrome.running = { false }
+            studio.offerChromeForTake()
+            guard hud.chromePrompt == nil else { throw ArchiveError.invalid }
+            studio.chrome.running = { true }
+            studio.pointingSuspended(trusted: false)
+            studio.offerChromeForTake()
+            guard hud.chromePrompt == .offer, requests == 0, hud.action == .pointingAccess,
+                studio.canAsk(.accessibility), !studio.canAsk(.capture), !studio.canAsk(.microphone)
+            else { throw ArchiveError.invalid }
+            let pill = Pill(
+                hud: hud, stop: {}, undo: {}, action: { _ in },
+                connectChrome: studio.connectChromeForTake, dismissChrome: studio.dismissChromePrompt)
+            _ = try await renderSettings(pill, to: folder.appendingPathComponent("pill-chrome-suspended.png")) { view in
+                if Permissions.accessibility {
+                    let controls = buttons(view)
+                    guard controls["Ouvrir Accessibilité"] != nil, controls["Connecter"] != nil else {
+                        throw ArchiveError.invalid
+                    }
+                }
+            }
+            studio.dismissChromePrompt()
+            studio.connectChromeForTake()
+            guard hud.chromePrompt == nil, requests == 0, closures == 0, studio.phase.live,
+                hud.action == .pointingAccess
+            else {
+                throw ArchiveError.invalid
+            }
+            if Permissions.accessibility {
+                // Simulate returning from System Settings with the grant restored.
+                studio.refreshPermissions()
+                guard studio.pointer.enabled, hud.pointing, hud.action == .none, hud.chromePrompt == nil else {
+                    throw ArchiveError.invalid
+                }
+                studio.pointer.stop()
+            }
+            studio.pointingSuspended(trusted: true)
+            guard hud.action == .retryPointing else { throw ArchiveError.invalid }
+            if Permissions.accessibility {
+                studio.hudAction(.retryPointing)
+                guard studio.pointer.enabled, hud.pointing, hud.action == .none, !studio.canAsk(.accessibility)
+                else { throw ArchiveError.invalid }
+                studio.pointer.stop()
+            } else {
+                hud.pointing = true
+                hud.action = .none
+                hud.caption = studio.readyHint
+            }
+            studio.offerChromeForTake()
+            _ = try await renderSettings(pill, to: folder.appendingPathComponent("pill-chrome.png")) { view in
+                if Permissions.accessibility {
+                    guard buttons(view)["Connecter"]?.accessibilityPerformPress?() == true else {
+                        print("Boutons de la pastille Chrome", buttons(view).keys)
+                        throw ArchiveError.invalid
+                    }
+                } else {
+                    studio.connectChromeForTake()
+                }
+            }
+            func wait(_ condition: () -> Bool) async throws {
+                for _ in 0..<100 {
+                    if condition() { return }
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                throw Reason.timeout
+            }
+            try await wait {
+                if case .failed = hud.chromePrompt { return true }
+                return false
+            }
+            guard studio.phase.live, !studio.diagnosing, requests == 1 else { throw ArchiveError.invalid }
+
+            var stale: (@MainActor @Sendable (DevToolsState) -> Void)?
+            studio.chrome.connect = { _, progress, _ in
+                stale = progress
+                progress(.settings)
+                try await Task.sleep(for: .seconds(5))
+            }
+            studio.connectChromeForTake()
+            studio.connectChromeForTake()
+            try await wait { hud.chromePrompt == .waiting(.settings) }
+            studio.shutdownInput()
+            stale?(.connected)
+            guard requests == 2, closures == 1, hud.chromePrompt == nil, studio.devTools == .offline,
+                !studio.diagnosing
+            else { throw ArchiveError.invalid }
+
+            var closed: (@MainActor @Sendable () -> Void)?
+            studio.chrome.connect = { pid, progress, onClose in
+                guard pid == 42 else { throw ArchiveError.invalid }
+                closed = onClose
+                progress(.approval)
+                guard hud.chromePrompt == .waiting(.approval) else { throw ArchiveError.invalid }
+                progress(.connected)
+            }
+            studio.offerChromeForTake()
+            studio.connectChromeForTake()
+            try await wait { studio.devTools == .connected && !studio.diagnosing }
+            studio.shutdownInput()
+            studio.offerChromeForTake()
+            guard requests == 3, closures == 1, hud.chromePrompt == nil, studio.phase.live else {
+                throw ArchiveError.invalid
+            }
+            closed?()
+            studio.offerChromeForTake()
+            guard hud.chromePrompt == .offer else { throw ArchiveError.invalid }
+            studio.dismissChromePrompt()
+            print("Prise · Chrome et Accessibilité pendant la suspension, refus, annulation et reconnexion")
+        }
+
         /// Drive the real stop path, including the microphone buffer and final pasteboard
         /// write, without acquiring the microphone or registering a system shortcut.
         static func checkEscape() async throws {

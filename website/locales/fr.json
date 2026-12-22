@@ -65,7 +65,7 @@
   "faqTitle": "Questions fréquentes",
   "questions": [
     ["Quels Mac sont compatibles avec Foxpin ?", "Foxpin nécessite un Mac avec puce Apple sous macOS 14 Sonoma ou une version ultérieure."],
-    ["Faut-il installer une extension de navigateur ?", "Non. Pour obtenir plus de détails dans Google Chrome, autorisez l’automatisation de Chrome et activez l’exécution de JavaScript via les événements Apple. Choisissez ensuite les sites à autoriser dans Foxpin."],
+    ["Faut-il installer une extension de navigateur ?", "Non. Dans Foxpin, choisissez les sites à autoriser et cliquez sur « Connecter DevTools ». Autorisez l’automatisation de Chrome dans macOS, activez le débogage à distance et acceptez la connexion dans Chrome."],
     ["De quelles autorisations Foxpin a-t-il besoin ?", "L’autorisation « Accessibilité » permet de pointer des éléments. L’accès au micro sert uniquement à la dictée. L’enregistrement de l’écran est facultatif et sert aux captures d’écran. Le guide de configuration vous accompagne à chaque étape."],
     ["Dois-je connecter mon compte OpenAI ou celui d’un autre service d’IA ?", "Vous pouvez annoter sans micro ou télécharger Parakeet pour dicter en local. Seule la transcription par OpenAI nécessite une clé API. Vous collez ensuite le résultat dans l’outil de votre choix."],
     ["Mon agent peut-il examiner un repère en détail ?", "Oui. Si vous installez l’outil en ligne de commande foxpin, un agent sur le même Mac peut examiner un repère ou ouvrir la capture d’écran associée. La compétence foxpin-feedback aide Codex et Claude Code à utiliser ces commandes."]

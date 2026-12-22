@@ -45,6 +45,11 @@ enum Command {
                 text += "\n  --dom           " + localizedText("Contexte local, sélecteur, ligne, colonne et géométrie")
                 text += "\n  --css           " + localizedText("Styles calculés, disposition et indices de troncature")
                 text += "\n  --ax            " + localizedText("Accessibilité macOS")
+                text +=
+                    "\n  --locate        "
+                    + localizedText(
+                        "Un seul repère, sans filtre. Cherche les lignes possibles dans le projet courant avec Python 3."
+                    )
                 text += "\n\n  foxpin inspect \(exampleID) 2 4 --components --dom --json\n"
                 text += "  foxpin inspect \(exampleID) --all --css --ax\n"
                 text += localizedText(
@@ -206,10 +211,13 @@ enum Command {
     private static func inspect(_ id: String, args: ArraySlice<String>, structured: Bool) throws -> String {
         let flags = args.filter { $0.hasPrefix("--") }
         let all = flags.contains("--all")
+        let locate = flags.contains("--locate")
         let sections = Set(flags.compactMap { Section(rawValue: String($0.dropFirst(2))) })
-        guard flags.count == sections.count + (all ? 1 : 0) else { throw ArchiveError.usage }
+        guard locate ? flags.count == 1 : flags.count == sections.count + (all ? 1 : 0) else {
+            throw ArchiveError.usage
+        }
         let selectors = args.filter { !$0.hasPrefix("--") }
-        guard !all || selectors.isEmpty else { throw ArchiveError.usage }
+        guard (!all || selectors.isEmpty) && (!locate || selectors.count == 1) else { throw ArchiveError.usage }
         let numbers = selectors.compactMap(markerNumber)
         guard all || (!numbers.isEmpty && numbers.count == selectors.count) else {
             guard let reader = try? consult(id) else { throw ArchiveError.usage }
@@ -227,6 +235,7 @@ enum Command {
             guard let index = markers.firstIndex(where: { $0.number == number }) else {
                 throw MarkerSelectionError(.marker, reader)
             }
+            if locate { return try SourceLookup.run(markers[index], structured: structured) }
             indices = [index]
         } else {
             let lookup = Dictionary(uniqueKeysWithValues: markers.indices.lazy.map { (markers[$0].number, $0) })

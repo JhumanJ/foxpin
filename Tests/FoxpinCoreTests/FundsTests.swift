@@ -81,7 +81,7 @@ struct FundsTests {
         let text = saved.prompt
         #expect(text.hasPrefix("Dans ce tableau [#1]"))
         #expect(text.contains("même cible que #2"))
-        #expect(text.contains("Parcours utilisateur, clics et navigation pendant la prise"))
+        #expect(text.contains("`foxpin timeline \(input.session.id)`"))
         for hidden in [
             "Navigation observée", "Google Chrome", "AXDialog", "Détail du support", "Fiche de test", "demo/overview",
         ] {
@@ -151,8 +151,7 @@ struct FundsTests {
             text == """
                 Garde cet ordre.
 
-                **Foxpin CLI · Contexte supplémentaire facultatif**
-                `foxpin timeline \(s.id)` · Parcours utilisateur, clics et navigation pendant la prise
+                **Foxpin CLI · Contexte supplémentaire facultatif** · `foxpin timeline \(s.id)`
                 """)
         #expect(Composer.render(s, localHelp: false) == "Garde cet ordre.")
         #expect(Composer.emergency(s) == "Garde cet ordre.")

@@ -65,7 +65,7 @@
   "faqTitle": "Questions, answered.",
   "questions": [
     ["Which Macs can run Foxpin?", "Foxpin requires a Mac with Apple silicon and macOS 14 Sonoma or later."],
-    ["Do I need a browser extension?", "No. For extra context in Google Chrome, enable Automation and JavaScript from Apple Events, then allow the sites you want in Foxpin."],
+    ["Do I need a browser extension?", "No. Choose which sites to allow in Foxpin and click Connect DevTools. Grant Chrome Automation access in macOS, enable remote debugging and approve the connection in Chrome."],
     ["What permissions does Foxpin need?", "Accessibility enables pointing. Microphone access is only needed for dictation, and Screen Recording is optional for screenshots. The setup guide walks you through each permission."],
     ["Do I need to connect an AI account?", "You can annotate without a microphone or download Parakeet for local dictation. Only OpenAI transcription needs an API key. You paste the result into the tool of your choice."],
     ["Can my agent inspect a pin in more detail?", "Yes. With the optional foxpin command line tool, an agent on the same Mac can inspect one pin or open its saved screenshot. The foxpin-feedback skill helps Codex and Claude Code use those commands."]

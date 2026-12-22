@@ -2179,67 +2179,132 @@
         }
       }
     },
-    "Activez JavaScript dans Chrome": {
+    "Activez le débogage à distance dans Chrome.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez JavaScript dans Chrome"
+            "value": "Activez le débogage à distance dans Chrome."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enable JavaScript in Chrome"
+            "value": "Enable remote debugging in Chrome."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa JavaScript en Chrome"
+            "value": "Activa la depuración remota en Chrome."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "JavaScript in Chrome aktivieren"
+            "value": "Aktiviere das Remote-Debugging in Chrome."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Chrome 中启用 JavaScript"
+            "value": "请在 Chrome 中启用远程调试。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome で JavaScript を有効にする"
+            "value": "Chrome でリモートデバッグを有効にしてください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ative o JavaScript no Chrome"
+            "value": "Ative a depuração remota no Chrome."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva JavaScript in Chrome"
+            "value": "Attiva il debug remoto in Chrome."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome에서 JavaScript 켜기"
+            "value": "Chrome에서 원격 디버깅을 사용 설정하세요."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включите JavaScript в Chrome"
+            "value": "Включите удалённую отладку в Chrome."
+          }
+        }
+      }
+    },
+    "Activez le débogage à distance, puis acceptez la connexion dans Chrome.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez le débogage à distance, puis acceptez la connexion dans Chrome."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable remote debugging, then approve the connection in Chrome."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la depuración remota y acepta la conexión en Chrome."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiviere das Remote-Debugging und bestätige die Verbindung in Chrome."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用远程调试，然后在 Chrome 中允许连接。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート デバッグを有効にして、Chrome で接続を許可してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative a depuração remota e aceite a conexão no Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva il debug remoto e accetta la connessione in Chrome."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 디버깅을 사용 설정한 후 Chrome에서 연결을 허용하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите удалённую отладку и подтвердите подключение в Chrome."
           }
         }
       }
@@ -2305,71 +2370,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Включите режим указания"
-          }
-        }
-      }
-    },
-    "Activé": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activé"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enabled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activado"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiviert"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已启用"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "有効"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ativado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attivato"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용 설정됨"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включён"
           }
         }
       }
@@ -2630,71 +2630,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать файл"
-          }
-        }
-      }
-    },
-    "Afficher le guide JavaScript": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher le guide JavaScript"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show JavaScript guide"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar la guía de JavaScript"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript-Anleitung anzeigen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示 JavaScript 指南"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript の設定ガイドを表示"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar guia de JavaScript"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostra la guida JavaScript"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자바스크립트 가이드 보기"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показать инструкцию по JavaScript"
           }
         }
       }
@@ -6274,71 +6209,6 @@
         }
       }
     },
-    "Autoriser JavaScript dans les événements AppleScript": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser JavaScript dans les événements AppleScript"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow JavaScript from Apple Events"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permtir JavaScript desde Eventos de Apple"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript von Apple Events erlauben"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "允许 Apple 事件中的 JavaScript"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Events からの JavaScript を許可"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir o JavaScript do Eventos da Apple"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consenti JavaScript da Apple Events"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Events의 자바스크립트 허용"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разрешить JavaScript из событий Apple"
-          }
-        }
-      }
-    },
     "Autoriser cette copie": {
       "extractionState": "manual",
       "localizations": {
@@ -7899,71 +7769,6 @@
         }
       }
     },
-    "Caster…": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caster…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cast…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enviar…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Streamen…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "投放…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キャスト…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transmitir…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasmetti…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "전송…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Трансляция…"
-          }
-        }
-      }
-    },
     "Ce dossier ne contient pas de prise lisible.": {
       "extractionState": "manual",
       "localizations": {
@@ -8155,71 +7960,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эта копия Foxpin неполна или её подпись недействительна."
-          }
-        }
-      }
-    },
-    "Cette option permet aux apps autorisées à piloter Chrome d’exécuter du JavaScript. Décochez-la au même endroit pour la désactiver.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette option permet aux apps autorisées à piloter Chrome d’exécuter du JavaScript. Décochez-la au même endroit pour la désactiver."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps allowed to control Chrome can then run JavaScript. Uncheck the same option to turn it off."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las apps autorizadas a controlar Chrome podrán ejecutar JavaScript. Desmarca la opción para desactivarla."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps mit Zugriff auf Chrome können dann JavaScript ausführen. Zum Deaktivieren entferne das Häkchen."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "获准控制 Chrome 的应用将能运行 JavaScript。取消勾选该选项即可停用。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome の操作を許可したアプリが JavaScript を実行できるようになります。解除するには同じ項目のチェックを外してください。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps autorizados a controlar o Chrome poderão executar JavaScript. Desmarque a mesma opção para desativá-la."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le app autorizzate a controllare Chrome potranno eseguire JavaScript. Deseleziona la stessa opzione per disattivarla."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome 제어 권한을 가진 앱이 JavaScript를 실행할 수 있습니다. 같은 항목의 체크를 해제하면 꺼집니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Приложения с правом управления Chrome смогут запускать JavaScript. Чтобы отключить эту возможность, снимите флажок."
           }
         }
       }
@@ -9130,6 +8870,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chrome"
+          }
+        }
+      }
+    },
+    "Chrome donne accès au navigateur entier. Foxpin vérifie vos autorisations avant chaque inspection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome donne accès au navigateur entier. Foxpin vérifie vos autorisations avant chaque inspection."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome grants access to the entire browser. Foxpin checks your site permissions before each inspection."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome da acceso a todo el navegador. Foxpin comprueba tus permisos antes de cada inspección."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome gewährt Zugriff auf den gesamten Browser. Foxpin prüft vor jeder Untersuchung deine Website-Freigaben."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 会授予对整个浏览器的访问权限。每次检查前，Foxpin 都会核对网站权限。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome はブラウザ全体へのアクセスを許可します。Foxpin は検査のたびにサイトの権限を確認します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Chrome concede acesso a todo o navegador. O Foxpin verifica as permissões dos sites antes de cada inspeção."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome consente l’accesso all’intero browser. Foxpin verifica le autorizzazioni dei siti prima di ogni ispezione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome은 브라우저 전체에 대한 접근 권한을 부여합니다. Foxpin은 검사할 때마다 사이트 권한을 확인합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome даёт доступ ко всему браузеру. Перед каждой проверкой Foxpin сверяет разрешения для сайтов."
           }
         }
       }
@@ -10495,71 +10300,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ключ удалён из Связки ключей."
-          }
-        }
-      }
-    },
-    "Code source": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code source"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View Source"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver código fuente"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quelltext anzeigen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示源代码"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースを表示"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exibir o código fonte"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visualizza sorgente"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스 보기"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Просмотр исходного кода"
           }
         }
       }
@@ -11994,6 +11734,396 @@
         }
       }
     },
+    "Confirmez la connexion dans Chrome.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez la connexion dans Chrome."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the connection in Chrome."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma la conexión en Chrome."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige die Verbindung in Chrome."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Chrome 中确认连接。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome で接続を承認してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme a conexão no Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma la connessione in Chrome."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 연결을 승인하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите подключение в Chrome."
+          }
+        }
+      }
+    },
+    "Confirmez la demande dans Chrome. Une seule connexion suffit pour tous les sites autorisés.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez la demande dans Chrome. Une seule connexion suffit pour tous les sites autorisés."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve the request in Chrome. One connection covers all allowed sites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma la solicitud en Chrome. Una conexión basta para todos los sitios permitidos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige die Anfrage in Chrome. Eine Verbindung reicht für alle erlaubten Websites."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Chrome 中确认请求。所有允许的网站共用一个连接。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome でリクエストを承認してください。許可したすべてのサイトで同じ接続を使えます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme a solicitação no Chrome. Uma conexão basta para todos os sites permitidos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma la richiesta in Chrome. Basta una connessione per tutti i siti autorizzati."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 요청을 승인하세요. 한 번 연결하면 허용된 모든 사이트에서 사용할 수 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите запрос в Chrome. Одного подключения достаточно для всех разрешённых сайтов."
+          }
+        }
+      }
+    },
+    "Connecter": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить"
+          }
+        }
+      }
+    },
+    "Connecter Chrome pour identifier les composants ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter Chrome pour identifier les composants ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Chrome to identify components?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Conectar Chrome para identificar componentes?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome verbinden, um Komponenten zu erkennen?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 Chrome 以识别组件？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome に接続してコンポーネントを識別しますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar o Chrome para identificar componentes?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegare Chrome per identificare i componenti?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에 연결해 컴포넌트를 식별할까요?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить Chrome для поиска компонентов?"
+          }
+        }
+      }
+    },
+    "Connecter DevTools": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter DevTools"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect DevTools"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar DevTools"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools verbinden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 DevTools"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools に接続"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar DevTools"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connetti DevTools"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools 연결"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить DevTools"
+          }
+        }
+      }
+    },
+    "Connecté": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connesso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено"
+          }
+        }
+      }
+    },
     "Connexion au serveur…": {
       "extractionState": "manual",
       "localizations": {
@@ -12189,6 +12319,71 @@
         }
       }
     },
+    "Connexion à Chrome…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion à Chrome…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to Chrome…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando a Chrome…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung mit Chrome wird hergestellt…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接 Chrome…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome に接続中…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando ao Chrome…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connessione a Chrome…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에 연결 중…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение к Chrome…"
+          }
+        }
+      }
+    },
     "Conserver les prises pendant": {
       "extractionState": "manual",
       "localizations": {
@@ -12315,71 +12510,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохранять аудио после расшифровки"
-          }
-        }
-      }
-    },
-    "Console JavaScript": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Console JavaScript"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript Console"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consola JavaScript"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript-Konsole"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript 控制台"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript コンソール"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Console JavaScript"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Console JavaScript"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자바스크립트 콘솔"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Консоль JavaScript"
           }
         }
       }
@@ -14139,136 +14269,6 @@
         }
       }
     },
-    "Dans Chrome, utilisez la barre des menus du Mac et cochez l’option en bleu.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans Chrome, utilisez la barre des menus du Mac et cochez l’option en bleu."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Chrome, use the Mac menu bar to check the option highlighted in blue."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En Chrome, usa la barra de menús del Mac y marca la opción resaltada en azul."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne in Chrome die Mac-Menüleiste und aktiviere die blau markierte Option."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Chrome 中，使用 Mac 菜单栏勾选蓝色高亮的选项。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome で Mac のメニューバーを開き、青く表示された項目にチェックを入れます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No Chrome, use a barra de menus do Mac e marque a opção destacada em azul."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Chrome, usa la barra dei menu del Mac e spunta l’opzione evidenziata in blu."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome에서 Mac 메뉴 막대를 열고 파란색으로 표시된 옵션을 선택하세요."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В Chrome откройте меню в строке меню Mac и отметьте выделенный синим пункт."
-          }
-        }
-      }
-    },
-    "Dans la barre des menus en haut du Mac, ouvrez %@, puis %@ et cochez %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans la barre des menus en haut du Mac, ouvrez %@, puis %@ et cochez %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In the menu bar at the top of your Mac screen, open %@, then %@, and check %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En la barra de menús de la parte superior de la pantalla del Mac, abre %@, luego %@ y marca %@."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne in der Menüleiste oben auf dem Mac zuerst „%@“, dann „%@“ und aktiviere „%@“."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 屏幕顶部的菜单栏中，依次打开“%@”和“%@”，然后勾选“%@”。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac の画面上部のメニューバーで「%@」→「%@」の順に開き、「%@」にチェックを入れます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na barra de menus na parte superior da tela do Mac, abra %@, depois %@ e marque %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nella barra dei menu in alto sul Mac, apri %@, poi %@ e seleziona %@."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 화면 상단의 메뉴 막대에서 ‘%@’, ‘%@’ 순서로 열고 ‘%@’ 항목을 선택하세요."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В строке меню вверху экрана Mac откройте «%@», затем «%@» и установите флажок «%@»."
-          }
-        }
-      }
-    },
     "Dans une pause": {
       "extractionState": "manual",
       "localizations": {
@@ -14399,6 +14399,71 @@
         }
       }
     },
+    "DevTools déconnecté": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools déconnecté"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools disconnected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools desconectado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools getrennt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools 已断开"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools の接続が切れました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools desconectado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools disconnesso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools 연결 끊김"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevTools отключён"
+          }
+        }
+      }
+    },
     "Diagnostic": {
       "extractionState": "manual",
       "localizations": {
@@ -14460,71 +14525,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Диагностика"
-          }
-        }
-      }
-    },
-    "Diagnostic de l’onglet actif": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostic de l’onglet actif"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Active tab diagnostics"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnóstico de la pestaña activa"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiven Tab prüfen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "当前标签页诊断"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アクティブなタブの診断"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnóstico da aba ativa"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostica della scheda attiva"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "활성 탭 진단"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диагностика активной вкладки"
           }
         }
       }
@@ -15179,6 +15179,71 @@
         }
       }
     },
+    "Déconnecter": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "断开连接"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切断"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnetti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 해제"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключить"
+          }
+        }
+      }
+    },
     "Défilement": {
       "extractionState": "manual",
       "localizations": {
@@ -15695,71 +15760,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Развёрнуто"
-          }
-        }
-      }
-    },
-    "Désactivé": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactivé"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disabled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactivado"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deaktiviert"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已停用"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無効"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desativado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disattivato"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용 중지됨"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отключён"
           }
         }
       }
@@ -16735,71 +16735,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ошибка сервиса транскрибации"
-          }
-        }
-      }
-    },
-    "Examiner les éléments": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Examiner les éléments"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inspect Elements"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inspeccionar elementos"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elemente untersuchen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "检查元素"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要素の検証"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inspecionar elementos"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ispeziona elementi"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "요소 검사"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверить элементы"
           }
         }
       }
@@ -18039,71 +17974,6 @@
         }
       }
     },
-    "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combinable filters · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibility"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtros combinables · `--components` archivos fuente · `--dom` estructura · `--css` estilos · `--ax` accesibilidad"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kombinierbare Filter · `--components` Quelldateien · `--dom` Struktur · `--css` Stile · `--ax` Barrierefreiheit"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可组合筛选项 · `--components` 源文件 · `--dom` 结构 · `--css` 样式 · `--ax` 辅助功能"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "併用できるフィルター · `--components` ソース · `--dom` 構造 · `--css` スタイル · `--ax` アクセシビリティ"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtros combináveis · `--components` arquivos-fonte · `--dom` estrutura · `--css` estilos · `--ax` acessibilidade"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtri combinabili · `--components` sorgenti · `--dom` struttura · `--css` stili · `--ax` accessibilità"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "함께 사용할 수 있는 필터 · `--components` 소스 · `--dom` 구조 · `--css` 스타일 · `--ax` 손쉬운 사용"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Совместимые фильтры · `--components` исходники · `--dom` структура · `--css` стили · `--ax` универсальный доступ"
-          }
-        }
-      }
-    },
     "Format de réponse non reconnu": {
       "extractionState": "manual",
       "localizations": {
@@ -18425,6 +18295,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foxpin нашёл компоненты в центре. Во время записи каждая метка проверяет свой элемент."
+          }
+        }
+      }
+    },
+    "Foxpin inspecte uniquement les sites autorisés lors d’un repère ou d’un diagnostic. Les exclusions restent prioritaires.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin inspecte uniquement les sites autorisés lors d’un repère ou d’un diagnostic. Les exclusions restent prioritaires."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin inspects allowed sites only when you place a marker or run a check. Exclusions always take priority."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin solo inspecciona sitios permitidos al colocar un marcador o ejecutar un diagnóstico. Las exclusiones tienen prioridad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin prüft freigegebene Websites nur bei einer Markierung oder Diagnose. Ausschlüsse haben Vorrang."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 仅在添加标记或运行诊断时检查允许的网站。排除规则始终优先。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin はマーカーの追加時と診断時にのみ、許可されたサイトを検査します。除外設定が優先されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Foxpin só inspeciona sites permitidos ao adicionar um marcador ou executar um diagnóstico. As exclusões têm prioridade."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin esamina i siti autorizzati solo quando aggiungi un indicatore o esegui una diagnosi. Le esclusioni hanno la precedenza."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin은 마커를 추가하거나 진단을 실행할 때만 허용된 사이트를 검사합니다. 제외 설정이 우선합니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin проверяет разрешённые сайты только при установке метки или запуске диагностики. Исключения имеют приоритет."
           }
         }
       }
@@ -21419,136 +21354,6 @@
         }
       }
     },
-    "JavaScript indisponible dans Chrome": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript indisponible dans Chrome"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript unavailable in Chrome"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript no disponible en Chrome"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript ist in Chrome nicht verfügbar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome 中的 JavaScript 不可用"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome で JavaScript を利用できません"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript indisponível no Chrome"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript non disponibile in Chrome"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome에서 JavaScript를 사용할 수 없음"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript недоступен в Chrome"
-          }
-        }
-      }
-    },
-    "JavaScript via Apple Events": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript via Apple Events"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript from Apple Events"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript desde eventos de Apple"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript über Apple Events"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 Apple 事件执行 JavaScript"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Events からの JavaScript"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript via Apple Events"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript da eventi Apple"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple 이벤트를 통한 JavaScript"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JavaScript через Apple Events"
-          }
-        }
-      }
-    },
     "Joindre une image locale de la cible ou de la zone.": {
       "extractionState": "manual",
       "localizations": {
@@ -22134,71 +21939,6 @@
         }
       }
     },
-    "Lancer le diagnostic": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancer le diagnostic"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Run diagnostics"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ejecutar diagnóstico"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnose starten"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "运行诊断"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "診断を実行"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Executar diagnóstico"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avvia diagnostica"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "진단 실행"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать проверку"
-          }
-        }
-      }
-    },
     "Lancez le diagnostic pour demander à macOS l’accès à Chrome.": {
       "extractionState": "manual",
       "localizations": {
@@ -22260,71 +22000,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запустите диагностику, чтобы запросить у macOS доступ к Chrome."
-          }
-        }
-      }
-    },
-    "Langue des menus de Chrome": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langue des menus de Chrome"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome menu language"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idioma de los menús de Chrome"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menüsprache von Chrome"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome 菜单语言"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome のメニュー言語"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idioma dos menus do Chrome"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lingua dei menu di Chrome"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome 메뉴 언어"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Язык меню Chrome"
           }
         }
       }
@@ -22589,67 +22264,67 @@
         }
       }
     },
-    "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur.": {
+    "Le diagnostic vérifie l’onglet actif de la première fenêtre Chrome.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur."
+            "value": "Le diagnostic vérifie l’onglet actif de la première fenêtre Chrome."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diagnostics checks the active tab in the first Chrome window, even on another desktop. It leaves tabs and settings unchanged."
+            "value": "The check uses the active tab in the front Chrome window."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se comprueba la pestaña activa de la primera ventana de Chrome, incluso en otro escritorio. No se cambian pestañas ni ajustes."
+            "value": "El diagnóstico comprueba la pestaña activa de la ventana de Chrome en primer plano."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geprüft wird der aktive Tab im ersten Chrome-Fenster, auch auf einem anderen Schreibtisch. Tabs und Einstellungen bleiben unverändert."
+            "value": "Die Diagnose prüft den aktiven Tab im vordersten Chrome-Fenster."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "诊断会检查第一个 Chrome 窗口的当前标签页，即使它位于其他桌面。标签页和设置不会改变。"
+            "value": "诊断会检查最前方 Chrome 窗口中的当前标签页。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "別のデスクトップにある場合も Chrome の先頭ウインドウのアクティブなタブを診断します。タブや設定は変更しません。"
+            "value": "診断では最前面の Chrome ウィンドウのアクティブなタブを確認します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O diagnóstico verifica a aba ativa da primeira janela do Chrome, mesmo em outra mesa. Abas e ajustes permanecem intactos."
+            "value": "O diagnóstico verifica a guia ativa na janela do Chrome em primeiro plano."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La diagnostica verifica la scheda attiva della prima finestra di Chrome anche su un’altra scrivania. Schede e impostazioni restano invariate."
+            "value": "La diagnosi controlla la scheda attiva della finestra di Chrome in primo piano."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다른 데스크탑에 있더라도 첫 번째 Chrome 창의 활성 탭을 진단합니다. 탭이나 설정은 바뀌지 않습니다."
+            "value": "진단은 맨 앞 Chrome 창의 활성 탭을 확인합니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверяется активная вкладка первого окна Chrome, даже на другом рабочем столе. Вкладки и настройки не меняются."
+            "value": "Диагностика проверяет активную вкладку переднего окна Chrome."
           }
         }
       }
@@ -23300,71 +22975,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Введённый ключ используется для проверки и не сохраняется."
-          }
-        }
-      }
-    },
-    "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The test uses the active tab of the front Chrome window, even on another desktop."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La prueba usa la pestaña activa de la primera ventana de Chrome, incluso en otro escritorio."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Test nutzt den aktiven Tab im vordersten Chrome-Fenster, auch auf einem anderen Schreibtisch."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "测试会使用最前方 Chrome 窗口的当前标签页，即使它位于另一个桌面。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "別のデスクトップにある場合も、最前面の Chrome ウインドウのアクティブなタブをテストします。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O teste usa a aba ativa da primeira janela do Chrome, mesmo em outra mesa."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il test usa la scheda attiva della prima finestra di Chrome, anche su un’altra scrivania."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 데스크탑에 있더라도 맨 앞 Chrome 창의 활성 탭을 테스트합니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверяется активная вкладка первого окна Chrome, даже на другом рабочем столе."
           }
         }
       }
@@ -26294,71 +25904,6 @@
         }
       }
     },
-    "Non vérifié": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non vérifié"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unconfirmed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin confirmar"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht bestätigt"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未确认"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未確認"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não confirmado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non confermato"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인되지 않음"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось проверить"
-          }
-        }
-      }
-    },
     "Note sur un élément": {
       "extractionState": "manual",
       "localizations": {
@@ -26810,136 +26355,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Option"
-          }
-        }
-      }
-    },
-    "Options pour les développeurs": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Options pour les développeurs"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Developer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opciones para desarrolladores"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entwickler"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开发者"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開発 / 管理"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desenvolvedor"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opzioni per sviluppatori"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "개발자 정보"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разработчикам"
-          }
-        }
-      }
-    },
-    "Outils pour les développeurs": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outils pour les développeurs"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Developer Tools"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DevTools"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entwicklertools"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开发者工具"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "デベロッパー ツール"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferramentas para desenvolvedores"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strumenti per sviluppatori"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "개발자 도구"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Инструменты разработчика"
           }
         }
       }
@@ -28309,71 +27724,6 @@
         }
       }
     },
-    "Parcours utilisateur, clics et navigation pendant la prise": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parcours utilisateur, clics et navigation pendant la prise"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "User journey, clicks and navigation during the session"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recorrido, clics y navegación durante la sesión"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutzerweg, Klicks und Navigation während der Aufnahme"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "录制期间的用户操作、点击和导航"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録中の操作手順、クリック、画面遷移"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Percurso do usuário, cliques e navegação durante a sessão"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Percorso utente, clic e navigazione durante la sessione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "녹음 중 사용자 흐름, 클릭 및 탐색"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Действия пользователя, нажатия и переходы во время записи"
-          }
-        }
-      }
-    },
     "Parent": {
       "extractionState": "manual",
       "localizations": {
@@ -28825,6 +28175,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Всегда"
+          }
+        }
+      }
+    },
+    "Pistes locales à vérifier": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistes locales à vérifier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local candidates to verify"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candidatos locales por verificar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokale Treffer zur Prüfung"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待核实的本地候选项"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認が必要なローカル候補"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candidatos locais a verificar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risultati locali da verificare"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인이 필요한 로컬 후보"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальные совпадения для проверки"
           }
         }
       }
@@ -29869,71 +29284,6 @@
         }
       }
     },
-    "Pour un repère ou un diagnostic, Foxpin peut ajouter un script temporaire à la page. Les exclusions restent prioritaires.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour un repère ou un diagnostic, Foxpin peut ajouter un script temporaire à la page. Les exclusions restent prioritaires."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For a marker or a diagnostic, Foxpin may add a temporary script to the page. Exclusions still apply."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al marcar un elemento o ejecutar un diagnóstico, Foxpin puede añadir un script temporal a la página. Se respetan las exclusiones."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei Markierungen oder Diagnosen kann Foxpin der Seite kurz ein Skript hinzufügen. Ausschlüsse gelten weiterhin."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加标记或运行诊断时，Foxpin 可能会在页面中临时添加脚本。排除设置仍然有效。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マーカーの追加時や診断時に、Foxpin がページに一時的なスクリプトを追加することがあります。除外設定は引き続き適用されます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ao marcar um elemento ou executar um diagnóstico, o Foxpin pode adicionar um script temporário à página. As exclusões continuam válidas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per un indicatore o una diagnosi, Foxpin può aggiungere temporaneamente uno script alla pagina. Le esclusioni restano valide."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마커를 추가하거나 진단할 때 Foxpin이 페이지에 스크립트를 일시적으로 추가할 수 있습니다. 제외 설정은 계속 적용됩니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "При добавлении метки или диагностике Foxpin может временно добавить на страницу скрипт. Исключения по-прежнему действуют."
-          }
-        }
-      }
-    },
     "Pour une prise": {
       "extractionState": "manual",
       "localizations": {
@@ -30905,71 +30255,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подготовка текста"
-          }
-        }
-      }
-    },
-    "Présentation": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Présentation"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visualización"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Darstellung"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "表示"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visualização"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보기"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вид"
           }
         }
       }
@@ -32335,71 +31620,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Снова скопировать последнюю запись"
-          }
-        }
-      }
-    },
-    "Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Replace {numeroRepere} with the marker number (e.g. 2 for #2)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sustituye {numeroRepere} por el número del marcador (p. ej., 2 para #2)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ersetze {numeroRepere} durch die Nummer der Markierung (z. B. 2 für #2)."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "把 {numeroRepere} 替换为标记编号（如 #2 填 2）。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{numeroRepere} をマーカー番号に置き換えます（例：#2 なら 2）。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Substitua {numeroRepere} pelo número do marcador (ex. 2 para #2)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sostituisci {numeroRepere} con il numero dell’indicatore (es. 2 per #2)."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{numeroRepere}를 마커 번호로 바꾸세요(예시 #2는 2)."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Замените {numeroRepere} номером метки (например, 2 для #2)."
           }
         }
       }
@@ -37279,71 +36499,6 @@
         }
       }
     },
-    "Suivez les indications ci-dessous, puis vérifiez à nouveau.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suivez les indications ci-dessous, puis vérifiez à nouveau."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Follow the instructions below and check again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigue las instrucciones y vuelve a comprobarlo."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folgen Sie den Anweisungen unten und prüfen Sie erneut."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请按下方说明操作后重新检查。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "以下の手順に従い、もう一度確認してください。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siga as instruções abaixo e verifique novamente."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segui le istruzioni qui sotto e verifica di nuovo."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아래 안내를 따라 다시 확인하세요."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Следуйте инструкциям ниже и повторите проверку."
-          }
-        }
-      }
-    },
     "Suppression impossible. Vérifiez le dossier de données.": {
       "extractionState": "manual",
       "localizations": {
@@ -40334,6 +39489,71 @@
         }
       }
     },
+    "Un seul repère, sans filtre. Cherche les lignes possibles dans le projet courant avec Python 3.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul repère, sans filtre. Cherche les lignes possibles dans le projet courant avec Python 3."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One marker, no filters. Find candidate lines in the current project with Python 3."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un marcador, sin filtros. Busca posibles líneas en el proyecto actual con Python 3."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Markierung ohne Filter. Sucht mit Python 3 nach möglichen Zeilen im aktuellen Projekt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅限单个标记，不使用筛选条件。用 Python 3 在当前项目中查找可能匹配的代码行。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィルターなしでマーカーを1つ指定します。Python 3 で現在のプロジェクト内の候補行を検索します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um marcador, sem filtros. Busca possíveis linhas no projeto atual com Python 3."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo contrassegno, senza filtri. Cerca le possibili righe nel progetto corrente con Python 3."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필터 없이 마커 하나만 지정하세요. Python 3으로 현재 프로젝트에서 일치할 수 있는 줄을 찾습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна метка без фильтров. Поиск подходящих строк в текущем проекте с помощью Python 3."
+          }
+        }
+      }
+    },
     "Une autre version de Foxpin est déjà installée.": {
       "extractionState": "manual",
       "localizations": {
@@ -41569,71 +40789,6 @@
         }
       }
     },
-    "Vérification en cours…": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification en cours…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobando…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird geprüft…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在检查…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "確認中…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificando…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica in corso…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인 중…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверка…"
-          }
-        }
-      }
-    },
     "Vérification quotidienne des mises à jour": {
       "extractionState": "manual",
       "localizations": {
@@ -41760,71 +40915,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверить в Chrome"
-          }
-        }
-      }
-    },
-    "Vérifier la configuration": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier la configuration"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check setup"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificar la configuración"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einrichtung prüfen"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "检查设置"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定を確認"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificar configuração"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica configurazione"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정 확인"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверить настройки"
           }
         }
       }
@@ -42089,67 +41179,67 @@
         }
       }
     },
-    "Vérifiez les droits, JavaScript et le site dans le diagnostic.": {
+    "Vérifiez les droits, DevTools et le site dans le diagnostic.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifiez les droits, JavaScript et le site dans le diagnostic."
+            "value": "Vérifiez les droits, DevTools et le site dans le diagnostic."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use diagnostics to check permissions, JavaScript and the site."
+            "value": "Check permissions, DevTools and site access in diagnostics."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprueba los permisos, JavaScript y el sitio en el diagnóstico."
+            "value": "Comprueba los permisos, DevTools y el acceso al sitio en el diagnóstico."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prüfe Berechtigungen, JavaScript und die Website in der Diagnose."
+            "value": "Prüfe die Berechtigungen, DevTools und den Websitezugriff in der Diagnose."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在诊断中检查权限、JavaScript 和网站。"
+            "value": "在诊断中检查权限、DevTools 和网站访问权限。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "診断で権限、JavaScript、サイトを確認します。"
+            "value": "診断で権限、DevTools、サイトへのアクセスを確認してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifique as permissões, o JavaScript e o site no diagnóstico."
+            "value": "Verifique as permissões, o DevTools e o acesso ao site no diagnóstico."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlla i permessi, JavaScript e il sito nella diagnosi."
+            "value": "Verifica le autorizzazioni, DevTools e l’accesso al sito nella diagnosi."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "진단에서 권한, JavaScript 및 사이트를 확인하세요."
+            "value": "진단에서 권한, DevTools 및 사이트 액세스를 확인하세요."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверьте разрешения, JavaScript и сайт в диагностике."
+            "value": "Проверьте разрешения, DevTools и доступ к сайту в диагностике."
           }
         }
       }
@@ -42735,136 +41825,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Защищённая область"
-          }
-        }
-      }
-    },
-    "Zoom arrière": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom arrière"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom Out"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alejar"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verkleinern"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "缩小"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "縮小"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afastar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riduci"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "축소"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уменьшить"
-          }
-        }
-      }
-    },
-    "Zoom avant": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom avant"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom In"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ampliar"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vergrößern"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "放大"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拡大"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aproximar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingrandisci"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확대"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Увеличить"
           }
         }
       }
@@ -46440,6 +45400,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "возможный родитель"
+          }
+        }
+      }
+    },
+    "près de": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "près de"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "near"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cerca de"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nahe bei"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靠近"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "付近のラベル"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perto de"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vicino a"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근처 레이블"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "рядом с"
           }
         }
       }

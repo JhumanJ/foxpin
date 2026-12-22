@@ -31,7 +31,7 @@ private func fixtureScale(_ name: String = "dev") -> Double {
 }
 
 struct WebTests {
-    @Test func frameworkPageReaderFollowsSiteAccessAndNeverRunsForRegions() throws {
+    @Test func pageReaderFollowsSiteAccessAndKeepsQueriesLocal() throws {
         var access = policy
         access.allSites = true
         access.origins = ["https://dev.example.org:3443", "https://other.example.org"]
@@ -45,17 +45,17 @@ struct WebTests {
             "https://public.example.org", "https://studio.example:8454", "https://dev.example.org:3444",
         ] {
             let point = try probe(site + "/iframe.html?id=gallery--form&viewMode=story&args=private")
-            #expect(point.pageRuntime)
+            #expect(point.origin == site)
             let script = try point.program(source: "fixture")
-            #expect(script.contains(#""pageRuntime":true"#))
+            #expect(!script.contains("pageRuntime"))
             #expect(
                 !script.contains("gallery--form") && !script.contains("private") && !script.contains("other.example"))
-            #expect(try probe(site, diagnostic: true).pageRuntime)
-            #expect(try !probe(site, region: Box(-1200, -600, 20, 40)).pageRuntime)
+            #expect(try probe(site, diagnostic: true).diagnostic)
+            #expect(try probe(site, region: Box(-1200, -600, 20, 40)).region != nil)
         }
         access.allSites = false
-        #expect(try probe("https://dev.example.org:3443").pageRuntime)
-        #expect(try probe("http://localhost:6100", diagnostic: true).pageRuntime)
+        #expect(try probe("https://dev.example.org:3443").origin == "https://dev.example.org:3443")
+        #expect(try probe("http://localhost:6100", diagnostic: true).diagnostic)
         for site in ["https://public.example.org", "https://localhost.example.org", "https://dev.example.org:3444"] {
             #expect(throws: Reason.originDenied) { try probe(site) }
             #expect(throws: Reason.originDenied) { try probe(site, diagnostic: true) }
@@ -395,12 +395,12 @@ struct TransportTests {
             reply(#""web":{}"#), valid + Data(repeating: 32, count: 513 - valid.count),
         ] {
             #expect(throws: Reason.invalidResponse) { try report.receiveDiagnostic(invalid, request: diagnostic) }
-            #expect(report.javaScript == nil)
+            #expect(report.dom == nil)
         }
         #expect(throws: Reason.sensitive) {
             try report.receiveDiagnostic(reply(#""reason":"sensitive""#), request: diagnostic)
         }
-        #expect(report.javaScript == true && report.dom == nil)
+        #expect(report.dom == nil)
         report = ChromeReport()
         report.automation = .authorized
         #expect(throws: Reason.invalidResponse) { try report.receiveDiagnostic(valid, request: request()) }
@@ -410,15 +410,16 @@ struct TransportTests {
                 displayScale: fixtureScale())
         }
         #expect(report.dom == nil && report.vue == nil)
+        try report.receiveDiagnostic(reply(#""diagnostic":{"dom":true,"vue":"runtime"}"#), request: diagnostic)
+        #expect(report.evidenceLabel(for: .vue) == "Partiel · Noms de composants indisponibles")
         try report.receiveDiagnostic(valid, request: diagnostic)
         #expect(report.dom == true && report.vue == .styles)
-        #expect(report.javaScript == true && report.javaScriptLabel == "Activé")
         #expect(report.guidance.title == "Vue · composant non confirmé" && report.guidance.detail.contains(".vue"))
         #expect(report.evidenceLabel(for: .vue) == "Partiel · Styles au centre")
         try report.receiveDiagnostic(
             reply(#""diagnostic":{"dom":true,"vue":"styles","vueStyle":"ancestor"}"#), request: diagnostic)
         #expect(report.evidenceLabel(for: .vue) == "Partiel · Au centre, style Vue d’un parent")
-        #expect(report.vue?.confirmsComponent == false && report.javaScript == true)
+        #expect(report.vue?.confirmsComponent == false)
         try report.receiveDiagnostic(
             reply(#""diagnostic":{"dom":true,"vue":"nearbyStyles","vueStyle":"element"}"#), request: diagnostic)
         #expect(report.evidenceLabel(for: .vue) == "Partiel · Ailleurs dans la fenêtre, style Vue de la cible")
@@ -444,7 +445,7 @@ struct TransportTests {
             pid: 3, bounds: window, axURL: url, viewport: surface, point: target, region: nil, ax: nil,
             scale: fixtureScale(), date: Date())
         func run(_ f: FakeBrowser, _ p: Policy = policy) -> BrowserOutcome {
-            ChromeProvider.resolve(input, policy: p, events: f, source: "(function(x){return x})")
+            ChromeProvider.resolve(input, policy: p, events: f, source: "(function(x){return x})", read: f.execute)
         }
         let f = FakeBrowser()
         #expect(run(f).result?.web.dom?.label == "Publier")
@@ -468,8 +469,8 @@ struct TransportTests {
         let excluded = FakeBrowser()
         #expect(run(excluded, denied).suppressContent && excluded.calls == 0)
         let disabled = FakeBrowser()
-        disabled.blocked = .jsDisabled
-        #expect(run(disabled).reason == .jsDisabled)
+        disabled.blocked = .devToolsDisconnected
+        #expect(run(disabled).reason == .devToolsDisconnected)
     }
     @Test func neverMergeTwoMaskedDocuments() throws {
         let p = policy
@@ -505,7 +506,7 @@ struct TransportTests {
             pid: 3, bounds: window, axURL: nil, viewport: nil, point: target, region: nil,
             ax: AXTarget("AXButton", label: "Précédent"), scale: 2, date: Date(), nativeChromeUI: true)
         let f = FakeBrowser()
-        let outcome = ChromeProvider.resolve(first, policy: policy, events: f, source: "")
+        let outcome = ChromeProvider.resolve(first, policy: policy, events: f, source: "", read: f.execute)
         #expect(outcome.result == nil && outcome.identity == nil)
         #expect(f.matches == 0 && f.calls == 0)
     }
@@ -555,19 +556,13 @@ struct TransportTests {
         report.automation = .authorized
         #expect(report.hasResult)
         #expect(report.guidance.title.contains("fenêtre"))
-        #expect(report.allowed == nil && report.javaScript == nil && report.dom == nil && report.vue == nil)
+        #expect(report.allowed == nil && report.dom == nil && report.vue == nil)
         report.reason = .originDenied
         report.allowed = false
         #expect(report.guidance.title.contains("site"))
-        #expect(report.javaScriptLabel == "Non testé")
         report.allowed = true
-        report.reason = .timeout
-        #expect(report.javaScriptLabel == "Non vérifié")
-        report.javaScript = false
-        report.reason = .jsDisabled
-        #expect(report.javaScriptLabel == "Désactivé")
-        #expect(report.guidance.title.contains("JavaScript"))
-        report.javaScript = true
+        report.reason = .devToolsDisconnected
+        #expect(report.guidance.title.contains("DevTools"))
         report.reason = nil
         report.dom = true
         report.vue = .unseen
@@ -607,7 +602,7 @@ extension TransportTests {
         let point = try WebRequest(
             url: otherPort, policy: settings.policy(once: []), surface: surface, point: target, region: nil,
             since: Date())
-        #expect(point.pageRuntime)
+        #expect(point.origin == otherPort)
         settings.localSites = false
         settings.origins = ["https://studio.example:8452"]
         settings.excludedDomains = "private.example"

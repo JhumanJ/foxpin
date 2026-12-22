@@ -44,7 +44,7 @@ package enum Sanitizer {
             context(&d)
             d.ancestors = list(d.ancestors, 3)
             d.scope = list(d.scope, 5)
-            if !hasDescriptiveSelector(d) {
+            if !hasDescriptiveSelector(d) && !hasStructuralSelector(d) {
                 d.selector = Privacy.clean(d.selector, limit: 240)
                 if let selector = d.selector,
                     selector.range(of: #"(?i)\[\s*(value|href|src|style|on\w+)|[;\{\}$]"#, options: .regularExpression)

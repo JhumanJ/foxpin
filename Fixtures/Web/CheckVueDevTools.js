@@ -79,7 +79,7 @@
     screen.__vueParentComponent={type:{__name:"CentralControl"}};
     const island=document.createElement("button");
     island.style.cssText="position:fixed;left:22%;top:22%;width:6%;height:6%;z-index:11";
-    const fiber={tag:3,stateNode:{}};
+    const fiber={tag:3,stateNode:{containerInfo:document.body}};
     fiber.stateNode.current=fiber;
     island.__reactFiber$demo={tag:5,stateNode:island,type:"button",
       return:{tag:0,type:{displayName:"IslandButton"},return:fiber}};
@@ -117,6 +117,22 @@
     const positions=new WeakMap([[host.props,["components/PublishActions.vue",14,4]]]);
     window.__vue_tracer__={hasData:true,vnodeToPos:positions};
     const originalTree=actions.subTree;
+    const originalCall=actions.vnode;
+    try {
+      actions.type={__name:"PublishActions",__file:"components/PublishActions.vue"};
+      instance.type={__name:"FormEditor",__file:"components/FormEditor.vue"};
+      const call=actions.vnode={...originalCall,ctx:instance,props:{}};
+      const index=instance.subTree.children.indexOf(originalCall);
+      instance.subTree.children[index]=call;
+      try {
+        positions.set(call.props,["components/FormEditor.vue",32,7]);
+        const nested=point().web;
+        pass(nested.usage?.via==="vue-tracer" && nested.usage.line===32 && nested.template?.line===14,
+          "Appel du composant vérifié depuis un bouton intérieur, distinct de sa ligne de template");
+        call.el=target.cloneNode(true);
+        pass(!point().web.usage,"Appel écarté si la racine du composant n’est plus la bonne");
+      } finally { instance.subTree.children[index]=originalCall; }
+    } finally { actions.vnode=originalCall; actions.type=originalType; instance.type=rootType; }
     try {
       // Vue fragments can start with an anchor rather than the target. An
       // identical sibling entry in that fragment must not lend its position.
@@ -226,7 +242,7 @@
     }
     delete window.__VUE_DEVTOOLS_GLOBAL_HOOK__;
     pass(fallback(),"Sans DevTools, style de la cible");
-    // Leave the passive registries in the page for the isolated-world checks.
+    // Leave the passive registries in the page for the no-mutation checks.
     window.__VUE_DEVTOOLS_GLOBAL_HOOK__={apps:[{app}]};
     window.__vue_tracer__={hasData:true,vnodeToPos:positions};
     window.__NUXT_DEVTOOLS_HOST__=nuxt;
@@ -234,7 +250,7 @@
     const live=point().web;
     pass(live?.components?.at(-1)?.via==="vueDevTools" && live.template?.via==="vue-tracer" &&
       live.template.line===14 && diagnostic().diagnostic.vue==="devtools",
-      "Registre et position Vue Tracer visibles dans la page avant la vérification isolée");
+      "Registre et position Vue Tracer visibles dans la page avant la vérification sous CSP");
     return JSON.stringify({tests});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

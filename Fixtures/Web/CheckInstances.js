@@ -107,6 +107,44 @@
     document.body.innerHTML=action+'<div hidden>'+'<b data-testid="open-item"></b>'.repeat(8192)+'</div>'+action;
     const many=dom($("button"));
     pass(!many.unique && !many.identifierMatches,"Aucun décompte tronqué au-delà du budget");
+    const heading="<header><h1><span>Question</span></h1></header>";
+    document.body.innerHTML="<main>"+heading+"</main><span>Autre</span>";
+    const title=$("main span");
+    pass(dom(title).selector==="h1 > span" && dom(title).unique,"Chemin unique le plus court sous le titre");
+    document.body.insertAdjacentHTML("beforeend",heading);
+    pass(dom(title).selector==="main > header > h1 > span" && dom(title).unique,
+      "Chemin structurel vérifié en présence de plusieurs titres");
+    $("main").insertAdjacentHTML("beforeend",heading);
+    pass(!dom(title).unique && dom(title).selector==="span","Deux chemins identiques restent ambigus");
+
+    document.body.innerHTML='<section aria-label="Résumé"><div style="width:560px;height:55px;display:flex;'+
+      'flex-direction:column;align-items:flex-start;font:14px/21px monospace">'+
+      '<span>Solde dû</span><strong style="color:red">1 200,00 €</strong></div></section>';
+    const group=$("div"), rect=group.getBoundingClientRect();
+    const sample=(offset=20)=>point(group,{u:($("strong").getBoundingClientRect().right+offset)/innerWidth,
+      v:(rect.top+32)/innerHeight}).web;
+    const close=sample();
+    pass(close.dom.tag==="div" && !close.dom.label && close.dom.context[0].kind==="nearby" &&
+      close.dom.context[0].text==="Solde dû" && close.dom.context[1].kind==="section" &&
+      !JSON.stringify(close).includes("200,00"),"Libellé à proximité, sans remplacer le conteneur ni copier la valeur");
+    const omitted=web=>!web.dom.context?.some(c=>c.kind==="nearby");
+    pass(omitted(sample(220)),"Clic éloigné, aucun rapprochement");
+    const label=$("span");
+    for (const attr of ["hidden","data-foxpin-private","contenteditable","aria-hidden"]) {
+      label.setAttribute(attr,"true");
+      pass(omitted(sample()),"Libellé exclu · "+attr);
+      label.removeAttribute(attr);
+    }
+    for (const text of ["IBAN","123,45 €","Password","Courriel","FR1234567890","Compte personnel"]) {
+      label.textContent=text;
+      pass(omitted(sample()),"Aucun libellé sensible · "+text);
+    }
+    label.textContent="Solde dû";
+    group.insertAdjacentHTML("beforeend","<b>Autre</b>");
+    pass(omitted(sample()),"Plusieurs libellés possibles écartés");
+    group.lastElementChild.remove();
+    group.parentElement.setAttribute("role","form");
+    pass(omitted(sample()),"Aucun rapprochement dans un formulaire");
     return JSON.stringify({tests});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

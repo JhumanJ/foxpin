@@ -15,22 +15,18 @@ struct ChromeEventsTests {
         return response
     }
 
-    @Test func onlyChromeJavaScriptRejectionConfirmsDisabledSetting() {
-        #expect(throws: Reason.jsDisabled) { try ChromeEvents.decodeReply(reply(12), javascript: true) }
-        #expect(throws: Reason.unavailable) { try ChromeEvents.decodeReply(reply(12), javascript: false) }
-        // Chromium reports a DevTools policy restriction separately.
-        #expect(throws: Reason.unavailable) { try ChromeEvents.decodeReply(reply(13), javascript: true) }
-        #expect(throws: Reason.unavailable) { try ChromeEvents.decodeReply(reply(-1708), javascript: true) }
-        #expect(throws: Reason.permissionDenied) { try ChromeEvents.decodeReply(reply(-1743), javascript: true) }
-        #expect(throws: Reason.timeout) { try ChromeEvents.decodeReply(reply(-1712), javascript: true) }
-        #expect(throws: Reason.targetChanged) { try ChromeEvents.decodeReply(reply(-1728), javascript: true) }
+    @Test func mapsChromeAutomationErrors() {
+        #expect(throws: Reason.unavailable) { try ChromeEvents.decodeReply(reply(13)) }
+        #expect(throws: Reason.unavailable) { try ChromeEvents.decodeReply(reply(-1708)) }
+        #expect(throws: Reason.permissionDenied) { try ChromeEvents.decodeReply(reply(-1743)) }
+        #expect(throws: Reason.timeout) { try ChromeEvents.decodeReply(reply(-1712)) }
+        #expect(throws: Reason.targetChanged) { try ChromeEvents.decodeReply(reply(-1728)) }
     }
 
-    @Test func missingOrValidReplyDoesNotImplyJavaScriptRejection() throws {
-        #expect(throws: Reason.invalidResponse) { try ChromeEvents.decodeReply(reply(), javascript: true) }
-        #expect(throws: Reason.targetChanged) { try ChromeEvents.decodeReply(reply(), javascript: false) }
+    @Test func missingOrValidPropertyReply() throws {
+        #expect(throws: Reason.targetChanged) { try ChromeEvents.decodeReply(reply()) }
         let valid = reply(0)
         valid.setParam(NSAppleEventDescriptor(string: "ok"), forKeyword: ChromeEvents.code("----"))
-        #expect(try ChromeEvents.decodeReply(valid, javascript: true).stringValue == "ok")
+        #expect(try ChromeEvents.decodeReply(valid).stringValue == "ok")
     }
 }

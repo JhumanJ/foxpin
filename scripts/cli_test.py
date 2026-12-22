@@ -51,23 +51,20 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
 
     def check_export(prompt, identifier, photos, *, windows=()):
         title = "**Foxpin CLI · Contexte supplémentaire facultatif**"
-        body, footer = prompt.split("\n\n" + title + "\n")
+        body, footer = prompt.split("\n\n" + title + " · ")
         assert identifier not in body and not re.search(r"\d+:\d\d[.]\d{3}|\[#\d+ à ", prompt)
         sequence = run("timeline", identifier, "--json")
-        lines = [
-            f"`foxpin inspect {identifier} {placeholder}`",
-            "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité",
-            f"Remplace {placeholder} par le numéro souhaité (ex. 2 pour #2). {batch_help}",
-        ]
+        inspect = f"`foxpin inspect {identifier} {placeholder}` · `--all` · `--components` `--dom` `--css` `--ax`"
+        extras = []
         if photos:
             numbers = ", ".join(f"[#{n}]" for n in photos)
             shot = f"`foxpin screenshot {identifier} {placeholder}` · 📷 {numbers}"
             if windows:
                 shot += " · `--full` pour " + ", ".join(f"[#{n}]" for n in windows)
-            lines.append(shot)
+            extras.append(shot)
         if any(row["type"] == "action" for row in sequence):
-            lines.append(f"`foxpin timeline {identifier}` · Parcours utilisateur, clics et navigation pendant la prise")
-        assert footer == "\n".join(lines), footer
+            extras.append(f"`foxpin timeline {identifier}`")
+        assert footer == inspect + ("\n" + " · ".join(extras) if extras else ""), footer
         assert "📷" not in body
         assert [int(n) for n in re.findall(r"(?m)^- \[#(\d+)\]", body)] == [
             row["number"] for row in sequence if row["type"] == "marker"
@@ -97,7 +94,8 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
         assert [int(re.match(r"^\[#(\d+)\]", b)[1]) for b in blocks] == list(numbers)
         assert blocks == [run("inspect", sid, str(n), *filters).decode().rstrip("\n") for n in numbers]
     for args in (("2", "--all"), ("--all", "2"), ("--all", "--all"), ("--all", "--full"),
-                 ("2", "--dom", "--dom"), ("--all", "--json", "--json")):
+                 ("2", "--dom", "--dom"), ("--all", "--json", "--json"), ("--all", "--locate"),
+                 ("1", "3", "--locate"), ("1", "--locate", "--dom"), ("1", "--locate", "--locate")):
         run("inspect", sid, *args, expected=2)
     for args in (("2", "4"), ("--all",), ("4", "--all", "--json")):
         run("screenshot", sid, *args, expected=2)
@@ -250,6 +248,21 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     details = run("inspect", sid, "1", "--components").decode()
     assert all(s in details for s in ("tableaux--actions", "data-insp-path", "Action.tsx:7:3", "parent DOM +2"))
     assert "Storybook" in run("inspect", "--help").decode() and run("show", sid) == exported
+    assert "--locate" in inspect_help
+    run("inspect", sid, "99", "--locate", expected=4)
+    run("inspect", sid, "2", "--locate", expected=5)
+    # Only the bundled helper can be used, even without an installed skill.
+    (base / "src").mkdir()
+    (base / "src/Action.tsx").write_text("\n" * 6 + "  <button />\n")
+    (base / "json.py").write_text("raise RuntimeError('must never import the workspace')")
+    (base / "sources.py").write_text("raise RuntimeError('never run a local helper')")
+    assert not skills.exists()
+    locations = run("inspect", sid, "1", "--locate", "--json")
+    assert locations["tagCandidates"][0] == dict(file="src/Action.tsx", line=7, column=3,
+                                                 tag="button", via=["targetAnnotation"])
+    assert "src/Action.tsx:7:3" in run("inspect", sid, "1", "--locate").decode()
+    assert run("inspect", sid, "1", "--components", "--dom", "--json") == observation
+    assert not skills.exists() and run("show", sid) == exported
     manifest.write_bytes(original_manifest)
     for previous in (
         text.replace("- [#2] ·", "- [#2] 📷 ·").replace("- [#4] ·", "- [#4] 📷 ·"),

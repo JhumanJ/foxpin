@@ -64,9 +64,9 @@
       }
     })()`;
     doc.head.appendChild(setup);setup.remove();
-    const inFrame=el=>point(el,{pageRuntime:true}).web;
+    const inFrame=el=>point(el).web;
     const action=inFrame(first);
-    pass(!first.__vueParentComponent && action?.storybook?.context==="iframe" &&
+    pass(first.__vueParentComponent && action?.storybook?.context==="iframe" &&
       action.components?.at(-1)?.definition?.file==="client/workbench/DocumentActions.vue" &&
       inFrame(buttons[1]).components?.at(-1)?.name==="DocumentOptions" &&
       !inFrame(buttons[2]).components && !inFrame(toolbar).components,

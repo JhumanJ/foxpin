@@ -13,9 +13,6 @@ Move this button [#1] down to the empty space. [#2] Match the style of this one.
   x=490 y=700 · 124×40 px · radius 10px · weight 600
 - [#4] · Finder · AXButton « Share »
 
-**Foxpin CLI · Optional additional context**
-`foxpin inspect 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}`
-Combinable filters · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibility
-Replace {numeroRepere} with the marker number (e.g. 2 for #2). inspect accepts multiple numbers (e.g. 2 5) or --all for all markers.
+**Foxpin CLI · Optional additional context** · `foxpin inspect 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · `--all` · `--components` `--dom` `--css` `--ax`
 `foxpin screenshot 70c45c31-3ecd-49e1-9af0-b44e139783f8 {numeroRepere}` · 📷 [#2], [#4]
 ````

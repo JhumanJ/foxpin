@@ -152,7 +152,18 @@ struct MarkerCards {
         }
         let relative = sameRow(marker, d, page)
         if relative != nil { fields = Array(fields.prefix(1)) }
-        if d.tableCell == nil || d.label != nil { fields.append(labeled(role(d.role ?? d.tag), d.label)) }
+        var hints = anchors(d)
+        if d.tableCell == nil || d.label != nil {
+            var name = role(d.role ?? d.tag)
+            // A plain tag (or verified path ending in it) already names the
+            // target. Preserve distinct accessible roles and selector status.
+            if name == d.tag, let selector = d.selector, !hints.isEmpty,
+                selector == d.tag || selector.hasSuffix(" > " + d.tag)
+            {
+                name = hints.removeFirst()
+            }
+            fields.append(labeled(name, d.label))
+        }
         if d.disabled == true { fields.append(localizedText("désactivé")) }
         if d.selected == true { fields.append(localizedText("sélectionné")) }
         if let leaf = d.leaf, leaf != d.tag, ["svg", "path", "use", "img", "i"].contains(leaf) {
@@ -174,7 +185,7 @@ struct MarkerCards {
         } else if let row = d.rowPosition {
             fields.append(row)
         }
-        fields += anchors(d)
+        fields += hints
         if let scope = d.scopeLabel, web.storybook?.context != .iframe { fields.append(scope) }
         if let context = d.context, !context.isEmpty {
             let labels = context.filter { $0.text != d.label }.prefix(compact ? 2 : 4).map {

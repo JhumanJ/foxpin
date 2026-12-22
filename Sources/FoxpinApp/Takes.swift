@@ -7,7 +7,7 @@ extension Studio {
     var now: UInt64 { DispatchTime.now().uptimeNanoseconds }
     var voice: Bool { mode != .silent }
     var readyHint: String {
-        if !hud.pointing { return localizedText("Pointage suspendu · vos clics restent actifs") }
+        if !hud.pointing { return localizedText("Pointage suspendu · clics transmis") }
         if pointer.isArmed { return localizedText("Glissez pour délimiter une zone") }
         if pendingOrigin != nil { return "Chrome · " + localizedText("Accès au site") }
         if mode == .target && hud.count == 0 {
@@ -153,6 +153,30 @@ extension Studio {
         statusChanged?()
         dismissLater(7)
     }
+    func pointingSuspended(trusted: Bool = Permissions.accessibility) {
+        access = trusted
+        hud.pointing = false
+        hud.action = trusted ? .retryPointing : .pointingAccess
+        hud.caption = readyHint
+    }
+
+    private func startPointing() {
+        guard pointer.start(pointing: preferences.pointingModifiers, navigation: activePolicy.navigation) else {
+            pointingSuspended()
+            return
+        }
+        hud.pointing = true
+        hud.action = .none
+        hud.caption = readyHint
+    }
+
+    func retryPointing() {
+        guard phase.live, !hud.pointing else { return }
+        startPointing()
+        announce?(hud.caption)
+        statusChanged?()
+    }
+
     private func begin(id: UUID) {
         guard sequence == id else { return }
         started = now
@@ -161,7 +185,7 @@ extension Studio {
         phase = .recording
         hud.state = .live
         pointer.recordModifiers = preferences.shortcut(.record).modifiers
-        hud.pointing = pointer.start(pointing: preferences.pointingModifiers, navigation: activePolicy.navigation)
+        startPointing()
         hud.title = voice ? localizedText("Enregistrement") : localizedText("Sans micro")
         if !voice && !hud.pointing {
             timeline = nil
@@ -179,8 +203,9 @@ extension Studio {
             return
         }
         if let timeline { protectRecording(timeline) }
-        hud.caption = readyHint
-        announce?(hud.pointing ? hud.title + ". " + hud.caption : hud.caption)
+        offerChromeForTake()
+        let instructions = hud.pointing ? hud.title + ". " + hud.caption : hud.caption
+        announce?(instructions + (hud.chromePrompt.map { ". " + $0.message } ?? ""))
         if waitingForRegion {
             waitingForRegion = false
             armRegion()
@@ -326,6 +351,7 @@ extension Studio {
         }
     }
     func shutdownInput() {
+        dismissChromePrompt()
         stopAfterStart = false
         waitingForRegion = false
         current = nil

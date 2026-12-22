@@ -12,13 +12,10 @@
         private nonisolated static let bounds = Box(-1040, -80, 980, 710)
         private nonisolated static let address =
             "http://localhost:3000/editeur?state=" + String(repeating: "a", count: 9000) + "&dossier=42"
-        private nonisolated static let program = #"JSON.stringify({nom:"Éditeur · Foxpin"})"#
-        private nonisolated static let answer = #"{"nom":"Éditeur · Foxpin"}"#
-
         package static func run() async throws {
             let manager = NSAppleEventManager.shared()
             let receiver = AppleEventCheck()
-            let pairs = [("core", "getd"), ("CrSu", "ExJa")]
+            let pairs = [("core", "getd")]
             for (group, id) in pairs {
                 manager.setEventHandler(
                     receiver, andSelector: #selector(receive(_:reply:)),
@@ -35,19 +32,18 @@
                     let events = ChromeEvents(loopbackDeadline: deadline)
                     let selected = try events.match(bounds)
                     guard selected.window == "104", selected.tab == "227",
-                        selected.url == address,
-                        try events.execute(program, tab: selected) == Data(answer.utf8)
+                        selected.url == address
                     else { return Reason.invalidResponse }
                     try selected.verify(against: events.current(selected.window))
                     return nil
                 } catch { return error as? Reason ?? .unavailable }
             }
-            guard failure == nil, receiver.errors == 0, receiver.count == 13 else {
+            guard failure == nil, receiver.errors == 0, receiver.count == 12 else {
                 print("Apple Events internes · \(receiver.count) reçus, \(receiver.errors) non conformes")
                 throw failure ?? Reason.invalidResponse
             }
             print(
-                "Apple Events internes · 2 fenêtres synthétiques, onglet 227, 13 échanges typés · Chrome non sollicité")
+                "Apple Events internes · 2 fenêtres synthétiques, onglet 227, 12 échanges typés · Chrome non sollicité")
         }
 
         @objc private func receive(_ event: Descriptor, reply: Descriptor) {
@@ -78,12 +74,6 @@
                 isObject(obj, "cwin", "ID  ") && field(obj, "seld")?.stringValue == "104"
             }
             guard let from = field(object, "from"), let selector = field(object, "seld") else { return nil }
-            if event.eventID == code("ExJa") {
-                guard isObject(object, "CrTb", "ID  "), selector.stringValue == "227", correctWindow(from),
-                    event.paramDescriptor(forKeyword: code("JvSc"))?.stringValue == Self.program
-                else { return nil }
-                return Descriptor(string: Self.answer)
-            }
             guard isObject(object, "prop", "prop"), let expected = rectangle([-80, -1040, 630, -60]) else { return nil }
             let property = selector.typeCodeValue
             if isObject(from, "cwin", "indx"), let index = field(from, "seld") {

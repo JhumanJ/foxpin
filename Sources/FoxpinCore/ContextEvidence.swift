@@ -1,7 +1,7 @@
 import Foundation
 
 extension DOMContext {
-    static let kinds = ["section", "heading", "card", "dialog", "form", "label", "table", "neighbour"]
+    static let kinds = ["section", "heading", "card", "dialog", "form", "label", "table", "neighbour", "nearby"]
     package var title: String {
         switch kind {
         case "section": localizedText("section")
@@ -12,6 +12,7 @@ extension DOMContext {
         case "label": localizedText("libellé")
         case "table": localizedText("tableau")
         case "neighbour": localizedText("voisin")
+        case "nearby": localizedText("près de")
         default: localizedText("contexte")
         }
     }
@@ -109,6 +110,19 @@ extension Sanitizer {
         return d.selector == "[data-testid=\"\(id)\"]"
     }
 
+    // General text sanitization escapes ">" as "›". Only preserve the CSS
+    // combinator in short tag paths matching the recorded ancestor chain.
+    static func hasStructuralSelector(_ d: DOMTarget) -> Bool {
+        guard d.unique, let selector = d.selector, selector.contains(" > "), let parents = d.ancestors,
+            selector.utf8.count <= 140, !Privacy.sensitiveName(selector),
+            selector.range(
+                of: #"\A[a-z][a-z0-9-]{0,30}(?: > [a-z][a-z0-9-]{0,30}){1,3}\z"#, options: .regularExpression) != nil
+        else { return false }
+        let path = selector.components(separatedBy: " > ")
+        let names = parents.prefix(path.count - 1).map { $0.prefix { $0 != "#" } }
+        return names.reversed().map(String.init) + [d.tag] == path
+    }
+
     private static func attribute(_ name: String, _ raw: String) -> String? {
         if name == "data-testid", descriptiveTestID(raw) { return raw }
         if name == "aria-label" { return localLabel(raw, limit: 65) }
@@ -127,8 +141,17 @@ extension Sanitizer {
     }
 
     static func context(_ d: inout DOMTarget) {
+        var hasNearby = false
         let items = d.context?.prefix(5).compactMap { item -> DOMContext? in
             guard DOMContext.kinds.contains(item.kind), let text = localLabel(item.text) else { return nil }
+            if item.kind == "nearby" {
+                guard !hasNearby, d.label == nil, ["div", "dl"].contains(d.tag), (d.role ?? d.tag) == d.tag,
+                    d.tableCell == nil, d.rectCssPx.height <= 112, !Privacy.sensitiveName(text),
+                    !sensitiveCaption(text),
+                    text.range(of: #"^[\p{L}\p{M}][\p{L}\p{M} '’\-]{1,39}$"#, options: .regularExpression) != nil
+                else { return nil }
+                hasNearby = true
+            }
             return DOMContext(kind: item.kind, text: text)
         }
         d.context = items?.isEmpty == false ? items : nil
@@ -196,7 +219,11 @@ extension Sanitizer {
         guard let header = d.tableCell?.header,
             !["button", "link", "menuitem", "tab", "switch", "checkbox"].contains(d.role ?? d.tag)
         else { return false }
-        return header.range(
+        return sensitiveCaption(header)
+    }
+
+    private static func sensitiveCaption(_ header: String) -> Bool {
+        header.range(
             of:
                 #"(?i)\b(?:identifiant|iban|bic|swift|isin|numéro|compte|téléphone|e-?mail|courriel|mot de passe|token|password|account|adresse)\b"#,
             options: .regularExpression) != nil

@@ -12,7 +12,7 @@ struct ChromeSiteOptions: View {
         Row(
             "network", all,
             localizedText(
-                "Pour un repère ou un diagnostic, Foxpin peut ajouter un script temporaire à la page. Les exclusions restent prioritaires."
+                "Foxpin inspecte uniquement les sites autorisés lors d’un repère ou d’un diagnostic. Les exclusions restent prioritaires."
             )
         ) {
             Toggle(all, isOn: $allSites).toggleStyle(.switch).labelsHidden().accessibilityLabel(all)
@@ -57,8 +57,6 @@ struct ChromeView: View {
                         .onChange(of: studio.preferences.chrome) { _, enabled in
                             if !enabled {
                                 if studio.waitingFor == .automation { studio.finishAccessStep() }
-                                studio.report = ChromeReport()
-                                studio.pendingOrigin = nil
                             }
                         }
                 }
@@ -70,31 +68,12 @@ struct ChromeView: View {
             }.disabled(studio.phase.busy || studio.diagnosing)
         }
         if studio.preferences.chrome {
-            HStack(spacing: 12) {
-                LabelTitle(localizedText("Diagnostic de l’onglet actif"))
-                Spacer()
-                if studio.diagnosing { ProgressView().controlSize(.small) }
-                Button(report.hasResult ? localizedText("Vérifier à nouveau") : localizedText("Lancer le diagnostic")) {
-                    studio.diagnose(consent: true)
-                }
-                .buttonStyle(
-                    ActionStyle(
-                        primary: !guided
-                            || (report.dom != true && report.allowed != false && report.automation != .denied))
-                )
-                .disabled(studio.diagnosing || studio.phase.busy)
+            DevToolsPanel(studio: studio)
+            if !studio.diagnosing && (report.hasResult || studio.pendingOrigin != nil)
+                && report.reason != .devToolsDisconnected
+            {
+                Card { result }
             }
-
-            Card {
-                ChromeJavaScriptStatus(report: report, checking: studio.diagnosing)
-                if !studio.diagnosing {
-                    Rule()
-                    result
-                }
-            }
-        }
-        if !studio.diagnosing && (!studio.preferences.chrome || report.javaScript != false) {
-            ChromeGuideDisclosure()
         }
         if !guided {
             if studio.preferences.chrome && (!studio.preferences.origins.isEmpty || !studio.once.isEmpty) {
@@ -106,11 +85,6 @@ struct ChromeView: View {
                 }
                 SitePermissions(studio: studio, icons: studio.siteIcons)
             }
-            Hint(
-                localizedText(
-                    "Le diagnostic vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau. Il ne change ni l’onglet ni les réglages du navigateur."
-                )
-            )
         }
     }
 
@@ -126,9 +100,6 @@ struct ChromeView: View {
         }
         if studio.waitingFor == .automation && report.automation == .denied {
             AccessHelp(studio: studio, item: .automation)
-        }
-        if !guided && report.javaScript == false {
-            ChromeMenuGuide().padding(.horizontal, 16).padding(.bottom, 14)
         }
         if let origin = studio.pendingOrigin ?? (!studio.phase.busy && report.allowed == false ? report.origin : nil),
             studio.canOfferSite(origin)

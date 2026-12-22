@@ -101,7 +101,7 @@ enum Acceptance {
     let sessionLines = actual.components(separatedBy: "\n").filter { $0.contains(source.id) }
     #expect(
         sessionLines == [
-            "`foxpin inspect \(source.id) {numeroRepere}`",
+            "**Foxpin CLI · Contexte supplémentaire facultatif** · `foxpin inspect \(source.id) {numeroRepere}` · `--all` · `--components` `--dom` `--css` `--ax`",
             "`foxpin screenshot \(source.id) {numeroRepere}` · 📷 [#2], [#4]",
         ])
     var silent = source
@@ -137,7 +137,7 @@ enum Acceptance {
     let cards = lines.filter { $0.hasPrefix("- [#") }
     #expect(cards == (1...31).map { "- [#\($0)] · Chrome · AXButton « Google Chrome »" })
     #expect(saved.prompt.filter { $0 == "📷" }.count == 1)
-    #expect(lines.last?.hasSuffix("📷 [#1], [#2], …, [#31] · `--full` pour [#4], [#8], …, [#29]") == true)
+    #expect(lines.last?.hasSuffix("📷 [#1–#31] · `--full` pour [#4], [#8], …, [#29]") == true)
     let reader = try store.reader(session.id)
     #expect(try reader.marker(19).app == chrome)
     #expect(try reader.screenshot(19).number == 19)
@@ -145,6 +145,23 @@ enum Acceptance {
     var sparse = saved.session
     sparse.markers.removeAll { ![4, 11, 18, 19, 23].contains($0.number) }
     #expect(Composer.render(sparse).hasSuffix("📷 [#4], [#11], …, [#23] · `--full` pour [#4], [#19]"))
+}
+
+@Test func identicalImageCoverageUsesOneRange() {
+    var session = Acceptance.sample()
+    #expect(!Composer.render(session).contains("--locate"))
+    session.markers[0].web?.usage = nil
+    for i in session.markers.indices {
+        let n = session.markers[i].number
+        session.markers[i].assets.crop = Assets.path(n, full: false)
+        session.markers[i].assets.window = Assets.path(n, full: true)
+    }
+    let export = Composer.render(session)
+    #expect(export.contains("`--locate`") && !Composer.render(session, localHelp: false).contains("--locate"))
+    #expect(export.hasSuffix("📷 [#1–#4] · `--full`"))
+    #expect(export.components(separatedBy: "Foxpin CLI").last?.split(separator: "\n").count == 2)
+    session.markers.remove(at: 1)
+    #expect(Composer.render(session).hasSuffix("📷 [#1], [#3], [#4] · `--full`"))
 }
 
 @Test func generatedMarkerReferencesAreClosedAtThePasteCursor() throws {
@@ -195,14 +212,10 @@ func localHelpUsesRecordedAssetsAndActions(captures: Bool, navigation: Bool) thr
     #expect(body.hasPrefix("Ce bouton-là [#1]"))
     #expect(!body.contains(id) && !body.contains("Foxpin CLI") && !body.contains("{numeroRepere}"))
     #expect(!body.contains("📷"))
-    var footer = """
-        **Foxpin CLI · Contexte supplémentaire facultatif**
-        `foxpin inspect \(id) {numeroRepere}`
-        Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité
-        Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2). inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous.
-        """
+    var footer =
+        "**Foxpin CLI · Contexte supplémentaire facultatif** · `foxpin inspect \(id) {numeroRepere}` · `--all` · `--components` `--dom` `--css` `--ax`"
     if captures { footer += "\n`foxpin screenshot \(id) {numeroRepere}` · 📷 [#2], [#4] · `--full` pour [#4]" }
-    if navigation { footer += "\n`foxpin timeline \(id)` · Parcours utilisateur, clics et navigation pendant la prise" }
+    if navigation { footer += (captures ? " · " : "\n") + "`foxpin timeline \(id)`" }
     #expect(saved.prompt == body + "\n\n" + footer)
     #expect(try store.reader(id).prompt().utf8.elementsEqual(saved.prompt.utf8))
 }

@@ -40,7 +40,7 @@ private struct ContextShortcuts: View {
     @ObservedObject var studio: Studio
     var body: some View {
         let capture = !studio.screenAccess || studio.preferences.imageMode == .off
-        let chrome = !studio.preferences.chromeSetupComplete
+        let chrome = !studio.preferences.chromeSetupComplete || studio.devTools != .connected
         if capture || chrome {
             HStack(spacing: 12) {
                 if capture {
@@ -61,7 +61,12 @@ private struct ContextShortcuts: View {
         _ step: Preferences.ContextStep, title: String, symbol: String, label: String
     ) -> some View {
         Button {
-            studio.revisitContext(step)
+            if step == .chrome && studio.preferences.chromeSetupComplete && studio.devTools == .offline {
+                studio.screen = .chrome
+                studio.diagnose(consent: true)
+            } else {
+                studio.revisitContext(step)
+            }
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(Color.rust)
@@ -70,7 +75,7 @@ private struct ContextShortcuts: View {
                     Text(title).font(.system(size: 13, weight: .semibold))
                     Text(
                         step == .chrome && studio.preferences.chrome
-                            ? localizedText("Vérifier la configuration") : localizedText("Configurer")
+                            ? localizedText("Connecter DevTools") : localizedText("Configurer")
                     ).font(.system(size: 12)).foregroundStyle(Color.rust)
                 }
                 Spacer(minLength: 0)
@@ -328,12 +333,13 @@ private struct ChromeSetup: View {
         VStack(spacing: 10) {
             SetupHeader(
                 studio: studio, step: .chrome,
-                title: studio.report.javaScript == false && !studio.diagnosing
-                    ? localizedText("Activez JavaScript dans Chrome") : localizedText("Enrichir les repères Chrome"),
+                title: localizedText("Enrichir les repères Chrome"),
                 detail: localizedText("Identifiez les éléments, styles et composants des sites autorisés.")
             )
             if !studio.access { PointingReminder() }
-            if studio.preferences.chrome, studio.report.hasResult, studio.report.javaScript != false {
+            if studio.preferences.chrome
+                && (studio.report.hasResult || studio.diagnosing || studio.devTools == .connected)
+            {
                 ChromeView(studio: studio, guided: true)
                 if studio.report.dom == true && !studio.diagnosing {
                     Button(localizedText("Continuer")) { studio.advanceContext(.chrome) }
@@ -343,49 +349,33 @@ private struct ChromeSetup: View {
                 }
             } else {
                 Card {
-                    ChromeJavaScriptStatus(report: studio.report, checking: studio.diagnosing)
-                    if !studio.preferences.chrome || !studio.report.hasResult {
-                        Rule()
-                        ChromeSiteOptions(allSites: $includeAll, localSites: $includeLocal)
-                            .disabled(studio.phase.busy || studio.diagnosing)
-                    }
+                    ChromeSiteOptions(allSites: $includeAll, localSites: $includeLocal)
+                        .disabled(studio.phase.busy || studio.diagnosing)
                 }
-                if studio.report.javaScript == false && !studio.diagnosing { ChromeMenuGuide() }
-                Hint(
-                    localizedText(
-                        "Le test vise l’onglet actif de la première fenêtre Chrome, même sur un autre bureau."))
+                DevToolsHint(state: .offline)
                 HStack(spacing: 20) {
                     Button {
-                        if !studio.preferences.chrome || !studio.report.hasResult {
-                            studio.preferences.allSites = includeAll
-                            studio.preferences.localSites = includeLocal
-                            studio.preferences.chrome = true
-                        }
+                        studio.preferences.allSites = includeAll
+                        studio.preferences.localSites = includeLocal
+                        studio.preferences.chrome = true
                         studio.diagnose(consent: true)
                     } label: {
-                        if studio.diagnosing {
-                            HStack {
-                                ProgressView().controlSize(.small)
-                                Text(localizedText("Lancer le diagnostic"))
-                            }
-                        } else {
-                            Text(
-                                !studio.preferences.chrome
-                                    ? localizedText("Activer et tester Chrome")
-                                    : studio.report.hasResult
-                                        ? localizedText("Vérifier à nouveau") : localizedText("Lancer le diagnostic"))
-                        }
+                        Text(
+                            studio.preferences.chrome
+                                ? localizedText("Connecter DevTools") : localizedText("Activer et tester Chrome"))
                     }.buttonStyle(ActionStyle(large: true)).disabled(studio.phase.busy || studio.diagnosing)
                     later
                 }
-                if studio.report.javaScript != false && !studio.diagnosing { ChromeGuideDisclosure() }
             }
         }.frame(maxWidth: .infinity)
     }
 
     private var later: some View {
-        Button(localizedText("Plus tard")) { studio.advanceContext(.chrome) }
-            .buttonStyle(.plain).foregroundStyle(Color.rust)
+        Button(localizedText("Plus tard")) {
+            if studio.diagnosing { studio.disconnectChrome() }
+            studio.advanceContext(.chrome)
+        }
+        .buttonStyle(.plain).foregroundStyle(Color.rust)
     }
 }
 

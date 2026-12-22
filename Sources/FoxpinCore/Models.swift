@@ -1,7 +1,7 @@
 import Foundation
 
 package enum Product {
-    package static let version = "1.0.15"
+    package static let version = "1.1.0"
     package static let schema = 1
     #if DEBUG
         package static let bundleID = "net.nahum.foxpin.development"
@@ -35,7 +35,10 @@ package enum Engine: String, Codable, CaseIterable, Sendable {
 }
 
 package enum Reason: String, Codable, Error, Sendable, CaseIterable {
-    case permissionDenied, jsDisabled, noMetadata, targetChanged, ambiguousWindow, timeout, sensitive, excluded
+    // Keep the original raw code readable in older archives and CLI JSON.
+    case legacyScriptDisabled = "jsDisabled"
+    case devToolsDisconnected
+    case permissionDenied, noMetadata, targetChanged, ambiguousWindow, timeout, sensitive, excluded
     case assetMissing, noWindow, noElement, noWebArea, unknownPrivacy, originDenied, uncertainGeometry
     case invalidResponse, unavailable, busy, cancelled, crossOrigin, noImagePermission, privateWindow
     case emptyResponse, transcriptionRefused, localLanguage
@@ -45,7 +48,8 @@ package enum Reason: String, Codable, Error, Sendable, CaseIterable {
     package var message: String {
         switch self {
         case .permissionDenied: localizedText("Autorisation refusée")
-        case .jsDisabled: localizedText("JavaScript indisponible dans Chrome")
+        case .legacyScriptDisabled: localizedText("Chrome indisponible")
+        case .devToolsDisconnected: localizedText("DevTools déconnecté")
         case .noMetadata: localizedText("Composant non identifié sur cette cible")
         case .targetChanged: localizedText("La cible a changé")
         case .ambiguousWindow: localizedText("Fenêtre ambiguë")

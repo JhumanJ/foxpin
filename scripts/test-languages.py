@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
     env.pop("FOXPIN_LANGUAGE", None)
     outputs = set()
     footer_titles = set()
-    filters = "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
+    proximity = set()
     stable = {}
 
     def run(*args):
@@ -44,8 +44,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
         (home / "preferences.json").write_text(json.dumps(dict(profile, interfaceLanguage=language)))
         strings = plistlib.loads((resources / (language + ".lproj") / "Localizable.strings").read_bytes())
         footer_titles.add(strings["Contexte supplémentaire facultatif"])
-        for flag in ("--components", "--dom", "--css", "--ax"):
-            assert strings[filters].count(f"`{flag}`") == 1, (language, flag)
+        proximity.add(strings["près de"])
         help_text = run("--help").decode()
         outputs.add(help_text)
         batch = strings["inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."]
@@ -62,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin langues ") as tmp:
             payload = run(*args, "--json")
             assert json.loads(payload)
             assert payload == stable.setdefault(args, payload)
-    assert len(outputs) == len(footer_titles) == 10
+    assert len(outputs) == len(footer_titles) == len(proximity) == 10
     # The CLI must stop exposing text, images and context before the app next runs.
     archived["createdAt"] = (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
     manifest.write_text(json.dumps(archived))

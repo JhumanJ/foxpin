@@ -2,13 +2,6 @@ import FoxpinCore
 
 extension ChromeReport {
     package var hasResult: Bool { automation != .untested || reason != nil }
-    package var javaScriptLabel: String {
-        switch javaScript {
-        case true: localizedText("Activé")
-        case false: localizedText("Désactivé")
-        case nil: allowed == true ? localizedText("Non vérifié") : localizedText("Non testé")
-        }
-    }
     package var annotationLabel: String? {
         switch sourceAnnotation {
         case .template: localizedText("Partiel · %@", localizedText("Source au centre"))
@@ -106,10 +99,10 @@ extension ChromeReport {
                         "Chrome est connecté. Dans Foxpin, autorisez l’adresse affichée, port compris, pour une prise ou en permanence."
                     )
                 )
-            case .jsDisabled:
+            case .devToolsDisconnected:
                 return (
-                    localizedText("Activez JavaScript dans Chrome"),
-                    localizedText("Suivez les indications ci-dessous, puis vérifiez à nouveau.")
+                    localizedText("DevTools déconnecté"),
+                    localizedText("Activez le débogage à distance, puis acceptez la connexion dans Chrome.")
                 )
             case .busy, .timeout:
                 return (

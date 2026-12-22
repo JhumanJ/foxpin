@@ -21,6 +21,7 @@ import FoxpinMac
                 configureKeys()
                 statusChanged?()
             }
+            if oldValue.chrome && !preferences.chrome { disconnectChrome() }
             if preferences.allSites != oldValue.allSites {
                 report = ChromeReport()
                 pendingOrigin = nil
@@ -109,6 +110,10 @@ import FoxpinMac
     @Published var micAccess = Permissions.microphone
     @Published var report = ChromeReport()
     @Published var diagnosing = false
+    @Published var devTools = DevToolsState.offline
+    var chrome = ChromeConnection()
+    private var chromeTask: Task<Void, Never>?
+    private var chromeSession = UUID()
     @Published var pendingOrigin: String? {
         didSet {
             guard oldValue != pendingOrigin else { return }
@@ -259,6 +264,7 @@ import FoxpinMac
         conflictingKeys = keys.configure(recording: phase.live || phase == .preparing, preferences: preferences)
     }
     func close() {
+        disconnectChrome()
         clearConnectionTest()
         cancelModelDownload()
         siteIcons.stop()
@@ -292,7 +298,10 @@ import FoxpinMac
         let microphone = Permissions.microphone
         if access != trusted {
             access = trusted
-            if trusted { voiceOnlySetup = false }
+            if trusted {
+                voiceOnlySetup = false
+                if hud.action == .pointingAccess { retryPointing() }
+            }
         }
         if screenAccess != captured { screenAccess = captured }
         if micAccess != microphone { micAccess = microphone }
@@ -439,19 +448,116 @@ import FoxpinMac
         modelActivity = .idle
     }
 
+    func offerChromeForTake() {
+        guard phase.live, !stopAfterStart, !needsInstallation, !diagnosing,
+            preferences.chrome, activePolicy.chrome, devTools == .offline,
+            !activePolicy.excludedApps.contains("com.google.chrome"),
+            !activePolicy.excludedApps.contains("google chrome"), chrome.running()
+        else { return }
+        hud.chromePrompt = .offer
+    }
+
+    func connectChromeForTake() {
+        guard phase.live, activePolicy.chrome, hud.chromePrompt?.pending == false, devTools == .offline else { return }
+        checkChrome(consent: true, expectedOrigin: nil, duringTake: true)
+    }
+
+    func dismissChromePrompt() {
+        if hud.chromePrompt?.pending == true {
+            cancelChromeConnection()
+        }
+        hud.chromePrompt = nil
+    }
+
     func diagnose(consent: Bool, expectedOrigin: String? = nil) {
-        guard !diagnosing, preferences.chrome, !phase.busy else { return }
+        guard !phase.busy else { return }
+        checkChrome(consent: consent, expectedOrigin: expectedOrigin, duringTake: false)
+    }
+
+    private func checkChrome(consent: Bool, expectedOrigin: String?, duringTake: Bool) {
+        guard !diagnosing, preferences.chrome else { return }
         if consent && needsInstallation {
             locationChoice = .automation
             return
         }
         diagnosing = true
-        let policy = preferences.policy(once: once)
-        Task {
-            let outcome = await ChromeProvider.shared.diagnose(
-                policy: policy, consent: consent, expectedOrigin: expectedOrigin)
+        if duringTake { hud.chromePrompt = .waiting(.offline) }
+        let policy = duringTake ? activePolicy : preferences.policy(once: once)
+        chromeTask = Task { [self] in
+            guard !Task.isCancelled else { return }
+            var outcome = await chrome.diagnose(policy, consent, expectedOrigin)
+            guard !Task.isCancelled else { return }
+            if consent, outcome.reason == .devToolsDisconnected, let pid = outcome.pid {
+                let key = UUID()
+                chromeSession = key
+                do {
+                    try await chrome.connect(
+                        pid,
+                        { [weak self] state in
+                            guard let self, self.chromeSession == key else { return }
+                            self.devTools = state
+                            if duringTake, state != .connected {
+                                self.hud.chromePrompt = .waiting(state)
+                                if let message = self.hud.chromePrompt?.message { self.announce?(message) }
+                            }
+                        },
+                        { [weak self] in
+                            guard let self, self.chromeSession == key else { return }
+                            self.devTools = .offline
+                            self.report = ChromeReport(reason: .devToolsDisconnected)
+                            self.pendingOrigin = nil
+                        })
+                    guard !Task.isCancelled else { return }
+                    if duringTake {
+                        // Keep the user in Chrome. Only subsequent markers should
+                        // inspect the page, without a second, centre-page probe.
+                        diagnosing = false
+                        hud.chromePrompt = nil
+                        report = ChromeReport()
+                        announce?(localizedText("Chrome est prêt"))
+                        return
+                    }
+                    guard !phase.busy else {
+                        diagnosing = false
+                        return
+                    }
+                    outcome = await chrome.diagnose(preferences.policy(once: once), false, expectedOrigin)
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    devTools = .offline
+                    outcome.reason = error as? Reason ?? .devToolsDisconnected
+                }
+                if !duringTake, !Task.isCancelled, !phase.busy,
+                    NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+                {
+                    NSApp.activate()
+                }
+            }
+            guard !Task.isCancelled else { return }
+            if duringTake {
+                diagnosing = false
+                hud.chromePrompt = .failed(outcome.guidance.title)
+                announce?(outcome.guidance.title)
+                return
+            }
             applyChromeReport(outcome)
         }
+    }
+
+    private func cancelChromeConnection() {
+        chromeSession = UUID()
+        chromeTask?.cancel()
+        chromeTask = nil
+        chrome.disconnect()
+        diagnosing = false
+        devTools = .offline
+    }
+
+    func disconnectChrome() {
+        cancelChromeConnection()
+        hud.chromePrompt = nil
+        report = ChromeReport()
+        pendingOrigin = nil
     }
 
     func applyChromeReport(_ outcome: ChromeReport) {
@@ -459,7 +565,7 @@ import FoxpinMac
         guard preferences.chrome, !phase.busy else { return }
         report = outcome
         // A closed window or a different site's consent prompt doesn't undo setup.
-        if outcome.automation == .denied || outcome.javaScript == false || outcome.reason == .permissionDenied {
+        if outcome.automation == .denied || outcome.reason == .permissionDenied {
             preferences.chromeSetupComplete = false
         } else if outcome.dom == true {
             preferences.chromeSetupComplete = true

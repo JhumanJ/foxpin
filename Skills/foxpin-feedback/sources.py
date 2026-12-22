@@ -10,6 +10,7 @@ import stat
 import sys
 from bisect import bisect_right
 from collections import defaultdict
+from html.parser import HTMLParser
 
 
 SENSITIVE = re.compile(
@@ -288,6 +289,114 @@ def records(data):
     return [entry for entry in data[:16] if isinstance(entry, dict)] if isinstance(data, list) else []
 
 
+def vue_file(item):
+    definition = item.get("definition") or {}
+    path = definition.get("file")
+    if definition.get("via") == "type.__file" and source(path) and path.endswith(".vue"):
+        return path
+
+
+# The developer may open the frontend itself rather than the whole monorepo.
+ROOT_NAME = os.path.basename(os.getcwd())
+
+
+def matches_file(file, hint):
+    return bool(hint) and (file == hint or file.endswith("/" + hint) or ROOT_NAME + "/" + file == hint)
+
+
+class TemplateTags(HTMLParser):
+    """Look for a literal host path in a Vue template, without evaluating directives."""
+    void = set("area base br col embed hr img input link meta param source track wbr".split())
+
+    def __init__(self, path, dom):
+        super().__init__(convert_charrefs=False)
+        self.tag = path[-1]
+        self.path_parents = path[-2::-1]
+        self.stack = []
+        self.matches = {}
+        self.parents = []
+        parents = dom.get("ancestors")
+        for parent in parents[:3] if isinstance(parents, list) else ():
+            if not isinstance(parent, str) or not re.fullmatch(r"[a-z][a-z0-9]{0,30}(?:#[\w.-]+)?", parent):
+                break
+            self.parents.append(parent.split("#")[0])
+        classes = dom.get("textClasses")
+        self.classes = set()
+        if isinstance(classes, list) and len(classes) <= 4 and all(safe(c, PART) for c in classes):
+            self.classes.update(classes)
+        label = dom.get("label")
+        self.label = label if dom.get("labelSource") == "text" and isinstance(label, str) else None
+
+    def handle_startendtag(self, tag, attrs):
+        if tag != self.tag:
+            return
+        parents = [name for name, _ in reversed(self.stack[-3:])]
+        if parents[:len(self.path_parents)] != self.path_parents:
+            return
+        hints = set()
+        # A component can start inside the DOM ancestry. Compare only the
+        # parents actually present in this template, nearest first.
+        n = min(len(parents), len(self.parents))
+        if n and parents[:n] == self.parents[:n]:
+            hints.add("domAncestors")
+        if self.classes and any(k == "class" and v and self.classes.issubset(v.split()) for k, v in attrs):
+            hints.add("textClasses")
+        self.matches[self.getpos()] = hints
+
+    def handle_data(self, data):
+        if not self.label or not self.stack:
+            return
+        hints = self.matches.get(self.stack[-1][1])
+        if hints is None:
+            return
+        if " ".join(data.split()) == self.label:
+            hints.add("literalText")
+        elif "domAncestors" in hints and re.fullmatch(r"\s*\{\{\s*[\w$.]+\s*\}\}\s*", data):
+            # A binding can distinguish a text span from an icon. Its value
+            # is unknown. Never evaluate it or report it as a literal match.
+            hints.add("textBinding")
+
+    def handle_starttag(self, tag, attrs):
+        if len(self.stack) >= 128:
+            raise ValueError()
+        self.handle_startendtag(tag, attrs)
+        if tag not in self.void:
+            self.stack.append((tag, self.getpos()))
+
+    def handle_endtag(self, tag):
+        if not self.stack or self.stack.pop()[0] != tag:
+            raise ValueError()
+
+
+def host_locations(text, dom):
+    tag = dom.get("tag")
+    if not safe(tag, re.compile(r"[a-z][a-z0-9]{0,30}")):
+        return {}
+    selector = dom.get("selector") or ""
+    path = [tag]
+    if (dom.get("unique") is True and re.fullmatch(r"[a-z][a-z0-9]{0,30}(?: > [a-z][a-z0-9]{0,30}){1,3}", selector)
+            and selector.endswith(" > " + tag)):
+        path = selector.split(" > ")
+    start = re.search(r"<template\s*>", text)
+    if not start or text.rfind("</template>") < start.end():
+        return {}
+    parser = TemplateTags(path, dom)
+    try:
+        parser.feed(re.sub(r"[^\n]", " ", text[:start.end()]) + text[start.end():text.rfind("</template>")])
+        parser.close()
+    except (ValueError, AssertionError):
+        return {}
+    if parser.stack:
+        return {}
+    # Prefer a strict superset of the same evidence. Keep ties and
+    # conflicting clues, never break them by file order or sibling index.
+    groups = {frozenset(hints) for hints in parser.matches.values()}
+    if len(path) == 1 and len(parser.matches) > 1 and not any(groups):
+        return {}
+    return {(line, column + 1): hints for (line, column), hints in parser.matches.items()
+            if not any(hints < other for other in groups)}
+
+
 def resolve(repo, detail):
     result = dict(number=detail["number"], storyCandidates=[], definitionCandidates=[], tagCandidates=[], limited=False)
     storybook = detail.get("storybook")
@@ -310,6 +419,12 @@ def resolve(repo, detail):
     ancestors = {("data-testid", v) for v in (dom.get("ancestorTestIDs") or [])[:4] if safe(v, ID)}
     components = records(detail.get("components"))
     names = {item["name"] for item in components if safe(item.get("name"), COMPONENT)}
+    target = owner = None
+    if detail.get("framework") == "vue" and components:
+        target = vue_file(components[-1])
+        owners = [item for item in components[:-1] if item.get("ownerCandidate") is True]
+        if target and len(owners) == 1:
+            owner = vue_file(owners[0])
     positions = [(key, detail.get(key)) for key in ("template", "usage")]
     for item in records(detail.get("sourceAnnotations")):
         position = item.get("source")
@@ -323,7 +438,9 @@ def resolve(repo, detail):
 
     catalog = nuxt_catalog(repo)
     sites = story_index(repo, story) if story else {}
-    files = sorted(repo.sources(), key=lambda path: (path not in sites, not bool(story and CSF.search(path)), path))
+    files = sorted(repo.sources(), key=lambda path: (
+        not matches_file(path, target), not matches_file(path, owner),
+        path not in sites, not bool(story and CSF.search(path)), path))
     definitions = defaultdict(set)
     resolved = {}
 
@@ -385,7 +502,7 @@ def resolve(repo, detail):
         if not text:
             continue
         for name, hint in file_hints:
-            if file == hint or file.endswith("/" + hint):
+            if matches_file(file, hint):
                 add_def(name, file, "fileSuffix")
         stem = os.path.basename(file).rsplit(".", 1)[0]
         if stem in names:
@@ -399,6 +516,8 @@ def resolve(repo, detail):
         text = clean_source(text)
         starts = [0] + [e.end() for e in re.finditer("\n", text)]
         bindings = imports(text)
+        hosts = host_locations(text, dom) if matches_file(file, target) and not detail.get("template") else {}
+        caller = matches_file(file, owner) and not detail.get("usage")
         for tag, alias in tags(file, text):
             if file in story_files and not any(a <= tag.start() < b for a, b in story_files[file]):
                 continue
@@ -413,10 +532,19 @@ def resolve(repo, detail):
                 signal.add("name")
             if file in story_files and safe(alias, COMPONENT):
                 signal.add("csfExport")
-            if not signal and not lines:
+            # A renamed import can connect the parent and child even when
+            # neither the tag nor its binding has the observed component name.
+            if caller and safe(alias, COMPONENT) and alias in bindings:
+                paths = bind(alias, file, bindings)
+                if any(matches_file(path, target) for path in paths):
+                    signal.add("ownerImport")
+            if not signal and not lines and not hosts:
                 continue
             line = bisect_right(starts, tag.start())
             column = tag.start() - starts[line - 1] + 1
+            if (line, column) in hosts and tag[1] == dom.get("tag"):
+                signal.add("componentTag")
+                signal.update(hosts[line, column])
             signal.update(kind for kind, col in lines.get(line, ()) if col is None or col == column)
             if not signal:
                 continue
@@ -439,6 +567,7 @@ def resolve(repo, detail):
     def priority(item):
         via = item["via"]
         return ("targetAnnotation" not in via, "usage" not in via, "template" not in via,
+                "ownerImport" not in via, "componentTag" not in via,
                 "attribute" not in via, "csfExport" not in via, "aria" not in via, "ancestor" not in via)
 
     result["tagCandidates"] = sorted(targets, key=priority)[:MAX_RESULTS]

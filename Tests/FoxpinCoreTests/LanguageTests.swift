@@ -65,7 +65,7 @@ struct LanguageTests {
     @Test func tenOutputLanguagesKeepObservedDataAndCommands() throws {
         var exports = Set<String>()
         var titles = Set<Substring>()
-        var filters = Set<Substring>()
+        var proximity = Set<String>()
         for language in AppLanguage.allCases {
             _ = try #require(language.resources)
             var s = try Funds.sample().session
@@ -75,15 +75,14 @@ struct LanguageTests {
             let export = AppLanguage.$output.withValue(.it) { Composer.render(s) }
             exports.insert(export)
             let lines = export.split(separator: "\n")
-            titles.insert(try #require(lines.first { $0.hasPrefix("**Foxpin CLI · ") && $0.hasSuffix("**") }))
-            let filter = try #require(lines.first { $0.contains("`--components`") })
-            filters.insert(filter)
-            for flag in ["--dom", "--css", "--ax"] { #expect(filter.contains("`\(flag)`")) }
-            #expect(export.contains("\n`foxpin inspect \(s.id) {numeroRepere}`\n"))
-            #expect(
-                export.contains(language.localized("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).")))
-            #expect(
-                export.contains(language.localized("inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous.")))
+            let footer = try #require(lines.first { $0.hasPrefix("**Foxpin CLI · ") })
+            let title = language.localized("Contexte supplémentaire facultatif")
+            #expect(footer.hasPrefix("**Foxpin CLI · " + title + "** · `foxpin inspect \(s.id) {numeroRepere}`"))
+            titles.insert(title[...])
+            proximity.insert(
+                AppLanguage.$output.withValue(language) { DOMContext(kind: "nearby", text: "Solde dû").title })
+            for flag in ["--all", "--components", "--dom", "--css", "--ax"] { #expect(footer.contains("`\(flag)`")) }
+            #expect(lines.suffix(2).first == footer)
             #expect(export.contains("## " + language.localized("Repères")))
             #expect(export.contains(language.localized("Prise interrompue. La fin de la dictée peut manquer.")))
             let detail = AppLanguage.$output.withValue(language) { localizedText("même cible que #%lld", 2) }
@@ -100,7 +99,7 @@ struct LanguageTests {
         }
         #expect(exports.count == 10)
         #expect(titles.count == 10)
-        #expect(filters.count == 10)
+        #expect(proximity.count == 10)
     }
 
     @Test func localizedPluralForms() {

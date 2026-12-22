@@ -20,6 +20,8 @@
                 if let id = studio.selected { studio.preview = try studio.archive.reader(id).prompt() }
                 let export = studio.preview
                 try await checkEscape()
+                try await prepareAccessibility()
+                try await checkChromePrompt(folder: folder)
                 try await checkUpdates(studio)
                 try await checkHistoryRetention(folder: folder)
                 try await checkMicrophones(folder: folder)
@@ -54,6 +56,7 @@
                 try await render(host, to: folder.appendingPathComponent("chrome-window.png"))
                 studio.preferences.allSites = false
                 studio.report.automation = .authorized
+                studio.devTools = .connected
                 studio.report.reason = .originDenied
                 studio.report.origin = "https://example.org"
                 studio.report.allowed = false
@@ -62,8 +65,7 @@
                 studio.report.automation = .authorized
                 studio.report.origin = "https://example.org"
                 studio.report.allowed = true
-                studio.report.javaScript = true
-                studio.report.javaScriptCheckedAt = Date(timeIntervalSince1970: 1_798_041_900)
+                studio.devTools = .connected
                 studio.report.dom = true
                 studio.report.vue = .unseen
                 try await render(host, to: folder.appendingPathComponent("chrome-ready.png"))
@@ -92,10 +94,16 @@
                 studio.report.vue = .runtime
                 try await render(host, to: folder.appendingPathComponent("chrome-runtime.png"))
                 studio.report = ChromeReport()
-                studio.report.reason = .jsDisabled
+                studio.devTools = .settings
+                studio.diagnosing = true
+                try await render(host, to: folder.appendingPathComponent("chrome-debugging.png"))
+                studio.devTools = .approval
+                try await render(host, to: folder.appendingPathComponent("chrome-approval.png"))
+                studio.diagnosing = false
+                studio.devTools = .offline
+                studio.report = ChromeReport(reason: .devToolsDisconnected)
                 studio.report.automation = .authorized
-                studio.report.javaScript = false
-                try await render(host, to: folder.appendingPathComponent("chrome-js-guide.png"))
+                try await render(host, to: folder.appendingPathComponent("chrome-disconnected.png"))
                 studio.report = ChromeReport()
                 studio.screen = .voice
                 studio.preferences.engine = .openAI
@@ -815,9 +823,10 @@
                 _ = try await renderSettings(
                     voice, to: folder.appendingPathComponent("openai-\(language.rawValue).png"))
                 _ = try await renderSettings(
-                    ChromeMenuGuide().frame(width: 610),
+                    DevToolsHint(state: .settings).frame(width: 610),
                     to: folder.appendingPathComponent("chrome-guide-\(language.rawValue).png"))
                 reopened.preferences.chrome = true
+                reopened.devTools = .connected
                 reopened.report = styleDiagnostic
                 _ = try await renderSettings(
                     VStack(spacing: 10) { ChromeView(studio: reopened, guided: true) }.frame(width: 610),
@@ -839,13 +848,8 @@
             }
             return found
         }
-        static func exercise(_ studio: Studio, host: NSView) async throws {
-            studio.preferences.beginGuide()
-            if !Permissions.accessibility {
-                print("Navigation AX non disponible. Rendus sans demandes de droits.")
-                studio.useCurrentCopy = true
-                return
-            }
+        static func prepareAccessibility() async throws {
+            guard Permissions.accessibility else { return }
             let status = await Task.detached {
                 let app = AXUIElementCreateApplication(getpid())
                 AXUIElementSetMessagingTimeout(app, 1)
@@ -853,6 +857,14 @@
                 return AXUIElementCopyAttributeValue(app, kAXWindowsAttribute as CFString, &windows).rawValue
             }.value
             guard status == 0 else { throw ArchiveError.unavailable }
+        }
+        static func exercise(_ studio: Studio, host: NSView) async throws {
+            studio.preferences.beginGuide()
+            if !Permissions.accessibility {
+                print("Navigation AX non disponible. Rendus sans demandes de droits.")
+                studio.useCurrentCopy = true
+                return
+            }
             func press(_ label: String) async throws {
                 try await Task.sleep(for: .milliseconds(130))
                 let controls = buttons(host)
@@ -965,8 +977,6 @@
             var report = ChromeReport()
             report.automation = .authorized
             report.allowed = true
-            report.javaScript = true
-            report.javaScriptCheckedAt = Date(timeIntervalSince1970: 1_798_041_900)
             report.dom = true
             report.vue = .styles
             report.vueStyle = .ancestor
@@ -1055,16 +1065,17 @@
             else { throw ArchiveError.invalid }
             studio.preferences.chrome = true
             studio.preferences.allSites = false
+            studio.devTools = .connected
             studio.report = ChromeReport(reason: .originDenied)
             studio.report.automation = .authorized
             studio.report.origin = "https://example.org"
             studio.report.allowed = false
             try await render(host, to: folder.appendingPathComponent("setup-chrome-site.png"))
-            var disabled = ChromeReport(reason: .jsDisabled)
+            studio.devTools = .offline
+            var disabled = ChromeReport(reason: .devToolsDisconnected)
             disabled.automation = .authorized
-            disabled.javaScript = false
             studio.applyChromeReport(disabled)
-            try await render(host, to: folder.appendingPathComponent("setup-chrome-js.png"))
+            try await render(host, to: folder.appendingPathComponent("setup-chrome-disconnected.png"))
             try await action("Plus tard")
             guard studio.preferences.contextStep == nil, !studio.diagnosing, studio.preferences.chrome else {
                 throw ArchiveError.invalid
@@ -1073,6 +1084,7 @@
             guard !completed.chromeSetupComplete else { throw ArchiveError.invalid }
             try await checkCards(host, "setup-chrome-only", capture: false, chrome: true)
             studio.preferences.contextStep = .chrome
+            studio.devTools = .connected
             studio.applyChromeReport(styleDiagnostic)
             guard studio.preferences.chromeSetupComplete else { throw ArchiveError.invalid }
             try await render(host, to: folder.appendingPathComponent("setup-chrome-styles.png"))
@@ -1107,12 +1119,13 @@
             let window = WorkspaceWindow.make(studio: reopened, origin: NSPoint(x: -30000, y: -30000))
             window.appearance = NSAppearance(named: .aqua)
             guard let home = window.contentView else { throw ArchiveError.invalid }
-            try await checkCards(home, "setup-configured", capture: false, chrome: false)
+            try await checkCards(home, "setup-configured", capture: false, chrome: true)
             window.close()
             studio.screenAccess = false
             try await checkCards(host, "setup-capture-only", capture: true, chrome: false)
 
             // A skipped Chrome test and missing screen access leave both shortcuts available.
+            studio.devTools = .offline
             studio.preferences = completed
             studio.report = ChromeReport()
             studio.openGuide()
@@ -1164,12 +1177,13 @@
                 throw ArchiveError.invalid
             }
             studio.advanceContext(.capture)
+            studio.devTools = .offline
             studio.preferences = completed
             studio.voiceOnlySetup = false
             studio.access = true
             studio.preferences.chrome = false
             studio.screenAccess = false
-            print("Guide · étapes facultatives, reprise macOS, site et JavaScript sans demande d’accès")
+            print("Guide · étapes facultatives, reprise macOS, site et DevTools sans demande d’accès")
         }
 
         static func render(_ host: NSView, to file: URL) async throws {

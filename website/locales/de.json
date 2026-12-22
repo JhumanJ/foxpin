@@ -65,7 +65,7 @@
   "faqTitle": "Häufige Fragen",
   "questions": [
     ["Auf welchen Macs läuft Foxpin?", "Du brauchst einen Mac mit Apple Chip und macOS 14 Sonoma oder neuer."],
-    ["Brauche ich eine Browsererweiterung?", "Nein. Für mehr Kontext in Google Chrome erlaubst du die Automation von Chrome und aktivierst JavaScript über Apple Events. Gib dann in Foxpin die gewünschten Websites frei."],
+    ["Brauche ich eine Browsererweiterung?", "Nein. Wähle in Foxpin die erlaubten Websites und klicke auf „DevTools verbinden“. Erlaube in macOS die Automation von Chrome. Aktiviere das Remote-Debugging und bestätige die Verbindung in Chrome."],
     ["Welche Berechtigungen braucht Foxpin?", "Der Zugriff auf die Bedienungshilfen ermöglicht das Markieren. Das Mikrofon brauchst du nur zum Diktieren. Den Zugriff auf die Bildschirmaufnahme brauchst du nur, wenn du Screenshots machen möchtest. Beim Einrichten führt dich Foxpin durch die einzelnen Berechtigungen."],
     ["Muss ich ein Konto bei einem KI-Dienst verknüpfen?", "Du kannst ohne Mikrofon markieren oder Parakeet zum lokalen Diktieren laden. Nur für die Transkription mit OpenAI brauchst du einen API-Schlüssel. Das Ergebnis fügst du in das Tool deiner Wahl ein."],
     ["Kann mein Agent eine Markierung genauer untersuchen?", "Ja. Mit dem optionalen Kommandozeilentool foxpin kann ein Agent auf demselben Mac eine einzelne Markierung untersuchen oder den zugehörigen Screenshot öffnen. Der Skill foxpin-feedback hilft Codex und Claude Code, diese Befehle zu nutzen."]

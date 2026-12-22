@@ -38,10 +38,6 @@ struct NavigationSampleTests {
             probes += 1
             return last
         }
-        func execute(_ program: String, tab: TabIdentity) throws -> Data {
-            Issue.record("An ordinary click must never trigger JavaScript")
-            throw Reason.invalidResponse
-        }
     }
     private static func identity(_ value: Int32) -> NavigationSample.Identity {
         NavigationSample.Identity(AXUIElementCreateApplication(500_000 + value))

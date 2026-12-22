@@ -50,33 +50,31 @@ struct ChromeEvents {
     private func property(_ name: String, _ container: Descriptor) throws -> Descriptor {
         try Self.object("prop", "prop", Descriptor(typeCode: Self.code(name)), in: container)
     }
-    private func send(_ object: Descriptor, javascript: String? = nil) throws -> Descriptor {
-        let code = Self.code
+    private func command(_ id: String) -> Descriptor {
+        Descriptor(
+            eventClass: Self.code("core"), eventID: Self.code(id), targetDescriptor: target,
+            returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+    }
+    private func send(_ object: Descriptor) throws -> Descriptor {
+        let event = command("getd")
+        event.setParam(object, forKeyword: Self.code("----"))
+        return try Self.decodeReply(exchange(event))
+    }
+    private func exchange(_ event: Descriptor) throws -> Descriptor {
         let now = DispatchTime.now().uptimeNanoseconds
         guard deadline > now + 15_000_000 else { throw Reason.timeout }
-        let event = Descriptor(
-            eventClass: code(javascript == nil ? "core" : "CrSu"),
-            eventID: code(javascript == nil ? "getd" : "ExJa"), targetDescriptor: target,
-            returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
-        event.setParam(object, forKeyword: code("----"))
-        if let javascript { event.setParam(Descriptor(string: javascript), forKeyword: code("JvSc")) }
-        let seconds = min(javascript == nil ? 0.13 : 0.24, Double(deadline - now) / 1e9)
-        let reply: Descriptor
+        let seconds = min(0.13, Double(deadline - now) / 1e9)
         do {
-            reply = try event.sendEvent(options: [.waitForReply, .neverInteract, .dontRecord], timeout: seconds)
+            return try event.sendEvent(options: [.waitForReply, .neverInteract, .dontRecord], timeout: seconds)
         } catch { throw Self.failure(Int32(clamping: (error as NSError).code)) }
-        return try Self.decodeReply(reply, javascript: javascript != nil)
     }
 
-    static func decodeReply(_ reply: Descriptor, javascript: Bool) throws -> Descriptor {
+    static func decodeReply(_ reply: Descriptor) throws -> Descriptor {
         if let status = reply.paramDescriptor(forKeyword: code("errn"))?.int32Value, status != 0 {
-            // Chromium's error_applescript.h assigns 12 to kJavaScriptUnsupported.
-            // Only a reply to ExJa can confirm this setting, never a transport error.
-            if javascript && status == 12 { throw Reason.jsDisabled }
             throw failure(status)
         }
         guard let result = reply.paramDescriptor(forKeyword: code("----")) else {
-            throw javascript ? Reason.invalidResponse : .targetChanged
+            throw Reason.targetChanged
         }
         return result
     }
@@ -170,11 +168,34 @@ struct ChromeEvents {
         guard try text("ID  ", active) == tabID else { throw Reason.targetChanged }
         return TabIdentity(window: windowID, tab: tabID, bounds: frame, url: address, mode: mode)
     }
-    func execute(_ program: String, tab: TabIdentity) throws -> Data {
-        let object = try Self.object("CrTb", "ID  ", Descriptor(string: tab.tab), in: window(tab.window))
-        let response = try send(object, javascript: program)
-        guard response.data.count <= 131_072, let string = response.stringValue, string.utf8.count <= 32768
-        else { throw Reason.invalidResponse }
-        return Data(string.utf8)
+    static let settings = "chrome://inspect/#remote-debugging"
+
+    // A user-initiated setup may open this one fixed Chrome settings page.
+    // Only close a tab we created, by ID, if it is still showing that page.
+    func openSettings() throws -> (window: String, tab: String)? {
+        let current = try current(windowID(at: 0))
+        guard current.url != Self.settings else { return nil }
+        let code = Self.code
+        let location = Descriptor.record()
+        location.setDescriptor(try window(current.window), forKeyword: code("kobj"))
+        location.setDescriptor(Descriptor(enumCode: code("end ")), forKeyword: code("kpos"))
+        guard let insertion = location.coerce(toDescriptorType: code("insl")) else { throw Reason.unavailable }
+        let properties = Descriptor.record()
+        properties.setDescriptor(Descriptor(string: Self.settings), forKeyword: code("URL "))
+        let event = command("crel")
+        event.setParam(Descriptor(typeCode: code("CrTb")), forKeyword: code("kocl"))
+        event.setParam(insertion, forKeyword: code("insh"))
+        event.setParam(properties, forKeyword: code("prdt"))
+        let created = try Self.decodeReply(exchange(event))
+        return (current.window, try text("ID  ", created))
+    }
+
+    func closeSettings(window id: String, tab: String) throws {
+        let active = try current(id)
+        guard active.tab == tab, active.url == Self.settings else { return }
+        let target = try Self.object("CrTb", "ID  ", Descriptor(string: tab), in: window(id))
+        let event = command("clos")
+        event.setParam(target, forKeyword: Self.code("----"))
+        _ = try exchange(event)
     }
 }

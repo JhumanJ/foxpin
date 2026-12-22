@@ -1,7 +1,11 @@
-Open the new disk image and drag Foxpin to Applications. If you reopen the disk image, Foxpin recognizes an identical installed copy.
+Connect Chrome DevTools from the recording bar or Settings → Chrome. Enable remote debugging in Chrome and approve the connection. You can turn off JavaScript from Apple Events. No extension is needed.
 
-One setting now controls how long Foxpin keeps each recording, including saved audio, feedback and screenshots. New installations start at one day. Upgrades keep your history setting and respect earlier audio deadlines.
+One connection works across recordings until you disconnect or quit either app. Chrome grants browser-wide access. Foxpin checks your site permissions before each inspection.
 
-To identify Vue, Nuxt and React components, Foxpin can briefly run a script on any permitted site, including with Allow All Sites. This applies only to point markers and explicit diagnostics. When only a React parent is known, Foxpin labels it separately.
+Markers include Vue, Nuxt and React components and source paths when the page exposes them. For likely source lines, run foxpin inspect with --locate from your project folder.
+
+If pointing pauses, the recording bar helps you restore Accessibility access while dictation continues.
+
+Chrome markers now include the full URL query string. Check copied feedback for tokens and personal data before sharing it.
 
 Requires macOS 14 or later on Apple silicon.

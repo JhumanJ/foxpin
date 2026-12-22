@@ -64,7 +64,7 @@ package struct Preferences: Codable, Equatable, Sendable {
     }
 
     package mutating func advanceGuide() {
-        // Chrome may be enabled even when Apple Events or JavaScript still need setup.
+        // Chrome may be enabled even when Automation or DevTools still need setup.
         contextStep = contextStep == .capture ? .chrome : nil
     }
 

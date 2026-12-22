@@ -30,7 +30,11 @@ struct WindowTarget: Sendable {
             else { return nil }
             let bundle = owner.bundleIdentifier ?? ""
             if ["com.apple.WindowManager", "com.apple.WindowServer"].contains(bundle) { return nil }
-            let name = Privacy.clean(owner.localizedName, limit: 80) ?? "Application"
+            // “Foxpin Développement” resembles a CLI invocation to the text filter.
+            // Use a constant only for our own process, never for a lookalike window.
+            let name =
+                pid == own && bundle == Product.bundleID
+                ? "Foxpin" : Privacy.clean(owner.localizedName, limit: 80) ?? "Application"
             let bounds = Box(rect)
             var scale: Double?
             if let display, let mode = CGDisplayCopyDisplayMode(display), mode.width > 0 {

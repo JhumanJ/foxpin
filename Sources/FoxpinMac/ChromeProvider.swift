@@ -8,7 +8,6 @@ protocol BrowserContextProvider: Sendable {
 protocol BrowserTransport {
     func match(_ box: Box) throws -> TabIdentity
     func current(_ windowID: String) throws -> TabIdentity
-    func execute(_ program: String, tab: TabIdentity) throws -> Data
 }
 extension ChromeEvents: BrowserTransport {}
 
@@ -38,10 +37,9 @@ struct BrowserOutcome: Sendable {
 }
 
 package struct ChromeReport: Sendable {
+    package var pid: pid_t?
     package var running = false
     package var automation = AutomationState.untested
-    package var javaScript: Bool?
-    package var javaScriptCheckedAt: Date?
     package var allowed: Bool?
     package var dom: Bool?
     package enum Detection: String, Decodable, Sendable {
@@ -85,9 +83,6 @@ package struct ChromeReport: Sendable {
                 [.targetChanged, .sensitive, .uncertainGeometry, .noElement, .crossOrigin, .invalidResponse]
                     .contains(reason)
             else { throw Reason.invalidResponse }
-            // A correctly identified refusal (e.g. a protected field) still
-            // proves the script ran. It says nothing about the page's DOM.
-            javaScript = true
             throw reason
         }
         guard let status = reply.diagnostic, status.dom,
@@ -117,7 +112,6 @@ package struct ChromeReport: Sendable {
         if let annotation = status.sourceAnnotation, ![Detection.template, .nearbyTemplate].contains(annotation) {
             throw Reason.invalidResponse
         }
-        javaScript = true
         dom = true
         vue = status.vue
         vueStyle = status.vueStyle
@@ -173,6 +167,7 @@ final class EventQueue: @unchecked Sendable {
 package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable {
     package static let shared = ChromeProvider()
     private let queue = EventQueue()
+    package let devTools = ChromeDevTools()
     private static let script = try? String(
         contentsOf: Resources.directory.appendingPathComponent("Inspect.js"), encoding: .utf8)
     private init() {}
@@ -185,7 +180,9 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                     throw Reason.permissionDenied
                 }
                 let events = try ChromeEvents(pid: target.pid, deadline: deadline)
-                return Self.resolve(target, policy: policy, events: events, source: Self.script)
+                return Self.resolve(target, policy: policy, events: events, source: Self.script) { program, tab in
+                    try self.devTools.read(program, tab: tab, pid: target.pid, deadline: deadline)
+                }
             } catch { return BrowserOutcome(reason: error as? Reason ?? .unavailable) }
         }
     }
@@ -201,7 +198,10 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
         }
     }
 
-    static func resolve(_ t: BrowserTarget, policy: Policy, events: any BrowserTransport, source: String?)
+    static func resolve(
+        _ t: BrowserTarget, policy: Policy, events: any BrowserTransport, source: String?,
+        read: (String, TabIdentity) throws -> Data
+    )
         -> BrowserOutcome
     {
         var outcome = BrowserOutcome()
@@ -223,7 +223,7 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                 url: before.url, policy: policy, surface: surface, point: t.point, region: t.region, since: t.date)
             let program = try request.program(source: source)
             try before.verify(against: events.current(before.window), axURL: t.axURL)
-            let data = try events.execute(program, tab: before)
+            let data = try read(program, before)
             try before.verify(against: events.current(before.window), axURL: t.axURL)
             var response = try WebResult.decode(
                 data, request: request, surface: surface, point: t.point, ax: t.ax, region: t.region,
@@ -253,6 +253,7 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                 report.automation = .notRunning
                 return report
             }
+            report.pid = pid
             report.running = true
             let name = NSRunningApplication(processIdentifier: pid)?.localizedName ?? "Google Chrome"
             guard policy.chrome, !ContextProvider.excluded(Application(name, ChromeEvents.bundleID), policy)
@@ -283,6 +284,9 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                 let events = try ChromeEvents(
                     pid: pid, deadline: min(deadline, DispatchTime.now().uptimeNanoseconds + 1_500_000_000))
                 let before = try events.frontmost(surfaces: surfaces)
+                if !self.devTools.connected(pid: pid), expectedOrigin == nil {
+                    throw Reason.devToolsDisconnected
+                }
                 guard let origin = Privacy.origin(before.url), let host = URL(string: origin)?.host,
                     !policy.excludes(host)
                 else { throw Reason.excluded }
@@ -296,18 +300,16 @@ package final class ChromeProvider: BrowserContextProvider, @unchecked Sendable 
                     point: Point(0.5, 0.5), region: nil, since: Date(), diagnostic: true)
                 let program = try request.program(source: source)
                 try events.verifyFrontmost(before)
-                let result = try events.execute(program, tab: before)
+                let result = try self.devTools.read(program, tab: before, pid: pid, deadline: deadline)
                 try events.verifyFrontmost(before)
                 try report.receiveDiagnostic(result, request: request)
             } catch {
                 report.reason = error as? Reason ?? .unavailable
-                if report.reason == .jsDisabled { report.javaScript = false }
                 if report.reason == .targetChanged || report.reason == .privateWindow {
                     report.origin = nil
                     report.allowed = nil
                 }
             }
-            if report.javaScript != nil { report.javaScriptCheckedAt = Date() }
             return report
         }
     }

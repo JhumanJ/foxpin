@@ -134,7 +134,7 @@ struct AccessList: View {
             return localizedText("Accès refusé. Ouvrez le diagnostic pour le rétablir.")
         }
         if studio.report.dom == true { return localizedText("Élément DOM identifié lors du dernier diagnostic.") }
-        return localizedText("Vérifiez les droits, JavaScript et le site dans le diagnostic.")
+        return localizedText("Vérifiez les droits, DevTools et le site dans le diagnostic.")
     }
 
     private func detail(_ item: SystemAccess) -> String {
@@ -191,7 +191,7 @@ struct AccessButton: View {
                 Button(title) { studio.ask(item) }
                     .buttonStyle(ActionStyle(primary: primary))
                     .accessibilityLabel(localizedText("%@ · %@", title, item.title))
-                    .disabled(studio.phase.busy || studio.requestingMic)
+                    .disabled(!studio.canAsk(item))
                     .help(step == .settings ? item.instruction : item.purpose)
             }
         }

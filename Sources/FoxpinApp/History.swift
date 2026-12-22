@@ -121,6 +121,10 @@ extension Studio {
         case .none: break
         case .voice: openScreen?(lastFailure == .permissionDenied ? .permissions : .voice)
         case .permissions: openScreen?(.permissions)
+        case .pointingAccess:
+            guard phase.live, !hud.pointing else { return }
+            if needsInstallation { openScreen?(.permissions) } else { ask(.accessibility) }
+        case .retryPointing: retryPointing()
         case .recover: openScreen?(.history)
         case .copy: if let failureID { recopy(failureID) }
         }

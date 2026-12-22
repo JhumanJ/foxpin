@@ -1,6 +1,5 @@
 // Called once, with a JSON-encoded argument, in the identified Chrome tab.
-// Coordinates are top-level CSS pixels. Only the optional framework reader touches the DOM,
-// briefly adding a script to the authorized document head, never to the hit element.
+// Read the page in its existing execution context without adding DOM nodes or listeners.
 (function inspect(request) {
   "use strict";
   const { origin, path, nonce, u, v, region } = request;
@@ -25,7 +24,7 @@
   const protectedSelector = 'input,textarea,select,option,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[data-foxpin-private]';
   const interactive = 'button,a[href],summary,label,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="switch"],[role="checkbox"],[role="radio"]';
   const {safe,caption,tag,stable,own,sensitiveName,source,mountOf,instanceOf,nuxtEvidence,vue,
-    reactMount,reactPath,react,reactLabel}=createRendererReader();
+    reactMount,reactPath,mountedReactPath,react}=createRendererReader();
   function visible(el, forText = true) {
     if (!el || el.hidden || (forText && el.closest('[aria-hidden="true"],[hidden]'))) return false;
     if (typeof el.checkVisibility === "function" &&
@@ -170,10 +169,19 @@
         }
       }
     }
+    // A heading or landmark can distinguish an otherwise generic leaf. Keep
+    // the shortest proven path, without relying on child indexes or classes.
+    let path=tag(el);
+    if (!/^[a-z][a-z0-9-]{0,30}$/.test(path) || sensitiveName(path)) return result(options[0],false);
+    parent=el.parentElement;
+    for (let depth=0; allowLabel && parent && depth<3; depth++,parent=parent.parentElement) {
+      const name=tag(parent);
+      if (!/^(?:h[1-6]|main|header|footer|article|section|nav|aside|figure|dialog|ul|ol|li|dl|div|span)$/.test(name)) break;
+      path=name+" > "+path;
+      if (name!=="div" && name!=="span" && unique(path)) return result(path,true);
+    }
     return result(options[0],false);
   }
-  // This factory is self-contained. Only its static source and the receiver
-  // below may run in the page. No request values or page strings become code.
   function createRendererReader() {
     "use strict";
     const safe = (x, max = 120) => {
@@ -478,22 +486,12 @@
         if (p===ctx) return ctx;
       }
     }
-    function vue(leaf, target, requireHost=false) {
+    function vue(leaf, target) {
       // A slotted icon may have a different render owner than its enclosing button.
       // Use the button's own vnode to locate the call site. Record the icon separately.
       const candidate=ownerOf(target), targetInstance=candidate.instance;
-      // A reply from the page must be backed by the exact rendered host, not
-      // just a component reference attached to an arbitrary element.
-      function exact({host,instance},el) {
-        const type=own(host,"type"), root=own(instance,"root"), app=own(own(instance,"appContext"),"app");
-        return own(host,"el")===el && own(host,"__v_isVNode")===true &&
-          typeof type==="string" && type.toLowerCase()===tag(el) && own(instance,"isMounted")===true &&
-          liveVue(root) && own(root,"root")===root && own(own(root,"appContext"),"app")===app &&
-          /^3\./.test(safe(own(app,"version"),36)||"");
-      }
-      if (requireHost && !exact(candidate,target)) return {};
       const glyph=leaf!==target ? ownerOf(leaf) : {};
-      const leafInstance=!requireHost || exact(glyph,leaf) ? glyph.instance : undefined;
+      const leafInstance=glyph.instance;
       // A component attached to a DOM ancestor may only own a wrapper or a
       // slot outlet. Only an exact node match can establish the rendered owner.
       // Separate enclosing annotations and scoped styles remain available.
@@ -524,7 +522,13 @@
           const from = liveVue(ctx) && componentOf(ctx)?.definition;
           if (!author && from && ctx!==inst && component.definition && component.definition.file!==from.file) {
             const matches = p => p?.file===from.file && Number.isInteger(p.line) && p.line>0 && p.line<=2000000;
-            const trace=tracedPosition(target,vnode);
+            // Clicking inside a component need not hit its root. Only follow
+            // the mounted component's own VNode, never a sibling or wrapper.
+            const rootEl=own(vnode,"el");
+            const nested=rootEl!==target && own(vnode,"component")===inst &&
+              own(own(inst,"subTree"),"el")===rootEl && own(host,"el")===target &&
+              rootEl instanceof target.ownerDocument.defaultView.Element && rootEl.contains(target);
+            const trace=tracedPosition(nested ? rootEl : target,vnode);
             if (matches(trace)) usage=trace;
             else {
               const annotation=source(own(own(vnode,"props"),"data-v-inspector"),"vnode-inspector");
@@ -777,9 +781,8 @@
         container instanceof NodeType && NodeType.prototype.contains.call(container,target);
     }
     return {safe,caption,tag,stable,own,sensitiveName,source,mountOf,instanceOf,nuxtEvidence,vue,
-      reactMount,reactPath,mountedReactPath,react,reactLabel};
+      reactMount,reactPath,mountedReactPath,react};
   }
-  // Apple Events may see DOM attributes but no JavaScript objects from Vue.
   // Match a scoped style only by the exact ID attached to the target, its
   // icon, or a nearby ancestor. Never read a stylesheet body or fetch a file.
   const styleMaps=new Map();
@@ -829,7 +832,7 @@
     const page=evidence.slice(3).find(entry=>/(^|\/)pages\//.test(entry.file));
     return [...evidence.slice(0,3),page||evidence[3]];
   }
-  // Attributes survive isolated-world execution. These are annotations of
+  // Attributes can remain available without a renderer. These are annotations of
   // the rendered DOM, not evidence of where a parent called its component.
   function reactAttributes(leaf,target) {
     function annotation(el) {
@@ -910,142 +913,10 @@
       }
     }
   }
-  // Apple Events and the page share native nodes, not JS objects. Install a
-  // synchronous receiver on a temporary script, then detach it *before* any
-  // exchange. relatedTarget carries the actual Element across worlds. These
-  // private event types never fire on the page, its controls or its window.
-  function receiveRenderer(createReader) {
-    "use strict";
-    const port=document.currentScript;
-    if (!port) return;
-    const {vue,instanceOf,reactMount,reactPath,mountedReactPath,react}=createReader();
-    let leaf;
-    function remember(event) {
-      if (!port.isConnected) leaf=event.relatedTarget;
-    }
-    function read(event) {
-      const target=event.relatedTarget, child=leaf;
-      leaf=undefined;
-      if (event.type==="foxpin-mount") {
-        if (!port.isConnected && target?.isConnected && target.ownerDocument===document && reactMount(target))
-          event.preventDefault();
-        return;
-      }
-      if (port.isConnected || !target?.isConnected || !child?.isConnected ||
-          target.ownerDocument!==document || !target.contains(child)) return;
-      try {
-        const path=reactPath(target);
-        if (path && (instanceOf(target) || !mountedReactPath(target,path))) return;
-        const info=path ? react(child,target,path) : vue(child,target,true);
-        if (!info.framework) return;
-        const detail=JSON.stringify(info);
-        if (detail.length<=8192) port.dispatchEvent(new CustomEvent("foxpin-result",{detail}));
-      } catch { /* Missing or incompatible renderer. */ }
-    }
-    port.addEventListener("foxpin-leaf",remember);
-    port.addEventListener("foxpin-read",read);
-    port.addEventListener("foxpin-mount",read);
-    port.addEventListener("foxpin-close",()=>{
-      port.removeEventListener("foxpin-leaf",remember);
-      port.removeEventListener("foxpin-read",read);
-      port.removeEventListener("foxpin-mount",read);
-      leaf=undefined;
-    },{once:true});
-  }
-  // At most one attempt per eligible document per inspection, including the
-  // nine-point diagnostic. A CSP or Trusted Types refusal is final for it.
-  const pagePorts=new Map();
-  function pageFramework(leaf,target) {
-    if (request.pageRuntime!==true || region || !target.isConnected || !target.contains(leaf)) return;
-    const doc=target.ownerDocument, view=doc.defaultView;
-    if (!doc.head || view?.location.origin!==origin || mountOf(target)) return;
-    if (!pagePorts.has(doc)) {
-      pagePorts.set(doc,null);
-      // React has no required DOM marker or mount ID. This is only a reason
-      // to try the reader, never evidence of a framework or component.
-      if (!doc.scripts.length && !doc.querySelector("[data-v-app],#root,#app,#__next,#storybook-root")) return;
-      const script=doc.createElement("script");
-      // No interpolated request, URL, selector, coordinates, nonce or page data.
-      script.textContent="("+receiveRenderer.toString()+")("+createRendererReader.toString()+");";
-      try { doc.head.appendChild(script); }
-      finally { script.remove(); }
-      pagePorts.set(doc,script);
-    }
-    const port=pagePorts.get(doc);
-    if (!port || port.isConnected || port.ownerDocument!==doc) return;
-    let text;
-    function receive(event) { text=event.detail; }
-    port.addEventListener("foxpin-result",receive);
-    try {
-      port.dispatchEvent(new view.FocusEvent("foxpin-leaf",{relatedTarget:leaf}));
-      port.dispatchEvent(new view.FocusEvent("foxpin-read",{relatedTarget:target}));
-    } finally { port.removeEventListener("foxpin-result",receive); }
-    if (typeof text!=="string" || text.length>8192) return;
-    return checkedFramework(JSON.parse(text),leaf,target);
-  }
-  // The page can forge a reply. Rebuild only renderer metadata; never spread it
-  // onto the DOM observation, trust a path or accept a replacement target.
-  function checkedFramework(raw,leaf,target) {
-    if (!["vue","react"].includes(raw?.framework) || !target.isConnected || !target.contains(leaf)) return;
-    const isReact=raw.framework==="react";
-    function component(c,selected) {
-      const name=safe(c?.name,80);
-      if (isReact) {
-        if (!name || !reactLabel(name) ||
-            !["react-fiber","react-devtools"].includes(c.via) || (selected && c.ownerCandidate)) return;
-        return {name,via:c.via,ownerCandidate:!selected && c.ownerCandidate===true};
-      }
-      const allowed=selected ? ["vueNode","vueDevTools","vueDevTools.file-name","vnode.el","vnode.ctx","file-name"] :
-        ["vnode.ctx","parent","file-name"];
-      if (!name || !/^[\w.-]+$/.test(name) || !allowed.includes(c.via) || (selected && c.ownerCandidate)) return;
-      const definition=c.definition?.via==="type.__file" ? source(c.definition.file,"type.__file") : undefined;
-      if ((c.via==="file-name" || c.via==="vueDevTools.file-name") &&
-          name!==definition?.file.split("/").pop()?.slice(0,-4)) return;
-      return {name,definition,via:c.via,ownerCandidate:typeof c.ownerCandidate==="boolean" ? c.ownerCandidate : undefined};
-    }
-    function position(p,allowed) {
-      if (!p || !allowed.includes(p.via)) return;
-      const result=source(p.file,p.via);
-      if (!result || result.file!==p.file || !Number.isInteger(p.line) || p.line<1 || p.line>2000000) return;
-      result.line=p.line;
-      if (Number.isInteger(p.column) && p.column>=1 && p.column<=2000000) result.column=p.column;
-      return result;
-    }
-    const leafComponent=leaf!==target && raw.leafComponent ? component(raw.leafComponent,true) : undefined;
-    const list=raw.components===undefined ? [] : raw.components;
-    if (!Array.isArray(list) || list.length>(leafComponent ? 7 : 8)) return;
-    const components=list.map((c,i)=>component(c,i===list.length-1));
-    if (components.some(c=>!c) || components.filter(c=>c.ownerCandidate).length>1) return;
-    if (isReact) {
-      if (components.some(c=>c.via!==components[0].via)) return;
-      const template=position(raw.template,["react-host-jsx"]);
-      const usage=components.at(-2)?.ownerCandidate ? position(raw.usage,["react-owner-jsx"]) : undefined;
-      const reactAncestor=!components.length && raw.reactAncestor?.ownerCandidate===true ?
-        component(raw.reactAncestor,false) : undefined;
-      return {framework:"react",components:components.length ? components : undefined,leafComponent,reactAncestor,template,usage};
-    }
-    // The isolated world can check the DOM annotation itself. A tracer
-    // position on a real host also stands on its own for anonymous components.
-    const template=position(raw.template,["vue-tracer"]) ||
-      source(target.getAttribute("data-v-inspector"),"data-v-inspector");
-    if (!components.length) return template?.via==="vue-tracer" ? {framework:"vue",template} : undefined;
-    const slot=leaf!==target && stable(raw.slot) ? raw.slot : undefined;
-    const call=position(raw.usage,["vue-tracer","vnode-inspector"]);
-    const definition=components.at(-1).definition;
-    const usage=call && definition && definition.file!==call.file &&
-      components.some(c=>c.ownerCandidate && c.definition?.file===call.file) ? call : undefined;
-    const nuxt=nuxtEvidence(target,raw.nuxt?.via==="nuxt-devtools",[...components].reverse(),template);
-    return {framework:"vue",components,leafComponent,slot,template,usage,nuxt};
-  }
   function componentsFor(leaf,target) {
     const path=reactPath(target);
-    // Never mix the component chain of a nested renderer with the parent app.
-    if (path && instanceOf(target)) return {};
-    let info=path ? react(leaf,target,path) : vue(leaf,target);
-    if (!path && !info.components && !info.usage) {
-      try { info=pageFramework(leaf,target) || info; }
-      catch { /* Preserve DOM, annotations and styles if the page refuses inspection. */ }
-    }
+    if (path && (instanceOf(target) || !mountedReactPath(target,path))) return {};
+    const info=path ? react(leaf,target,path) : vue(leaf,target);
     const attributes=info.framework==="vue" ? undefined : reactAttributes(leaf,target);
     if (info.framework==="react") {
       const details=info;
@@ -1203,7 +1074,7 @@
       const r=el.getBoundingClientRect();
       return {x:r.x+left,y:r.y+top,width:r.width,height:r.height};
     };
-    return {leaf,target,scope,isolated,box};
+    return {leaf,target,scope,isolated,box,x:x-left,y:y-top};
   }
   // A bounded, verified position among *element* children, never a DOM dump.
   // This is local to one observed document. A later render can replace a node.
@@ -1279,7 +1150,7 @@
     }
     return Object.keys(out).length ? out : undefined;
   }
-  // In Chrome's isolated world framework objects may be hidden. A few literal
+  // Framework objects may be hidden. A few literal
   // parent IDs allow the agent to check the code in its existing workspace.
   function testAncestors(target) {
     const ids=[],matches=[];
@@ -1293,7 +1164,46 @@
     if (ids.length) return {ancestorTestIDs:ids.reverse(),
       ancestorTestIDMatches:matches.every(Boolean) ? matches.reverse() : undefined};
   }
-  function contextFor(el,label,allowLabel) {
+  // Whitespace beside a small stacked label/value pair. Measure the actual
+  // text, not the full width of a block. Never return the value or move the hit.
+  function nearbyCaption(el,x,y) {
+    if (!el.matches("div,dl") || el.closest('form,fieldset,table,[role],output,'+protectedSelector) ||
+        el.getBoundingClientRect().height>112) return;
+    let group=el;
+    for (let depth=0;depth<2 && group.childElementCount===1;depth++) {
+      const child=group.firstElementChild;
+      if (!child.matches("div,dl") || !visible(child)) return;
+      group=child;
+    }
+    if (group.childElementCount!==2 || group.childNodes.length>8 ||
+        Array.from(group.childNodes).some(n=>n.nodeType===3 && n.data.trim())) return;
+    const [label,value]=group.children;
+    if (!label.matches("dt,p,span,div,small,h1,h2,h3,h4,h5,h6") ||
+        !value.matches("dd,p,span,div,strong,b") ||
+        group.closest('[role],'+protectedSelector) || !visible(group)) return;
+    function line(item) {
+      if (item.childNodes.length!==1 || item.firstChild.nodeType!==3 || item.firstChild.length>60 ||
+          item.matches('[role],[tabindex],[onclick],'+protectedSelector) || !visible(item)) return;
+      const range=item.ownerDocument.createRange();
+      range.selectNodeContents(item);
+      const rects=range.getClientRects();
+      if (rects.length!==1 || !rects[0].width || !rects[0].height) return;
+      const r=rects[0];
+      if (item.getRootNode().elementFromPoint(r.left+r.width/2,r.top+r.height/2)===item) return r;
+    }
+    const a=line(label), b=line(value);
+    if (!a || !b || a.top>=b.top || b.top-a.bottom>20 || a.bottom-b.top>6 ||
+        Math.abs(a.left-b.left)>16 && Math.abs(a.right-b.right)>16 ||
+        y<a.top-8 || y>b.bottom+8 || x<Math.min(a.left,b.left)-48 || x>Math.max(a.right,b.right)+48) return;
+    // Non-semantic pairs need a numeric second row to distinguish the label
+    // from arbitrary prose. Never collect either side of a form or table.
+    if (!(label.matches("dt") && value.matches("dd")) &&
+        !/^[+−–\-\s\p{Sc}]*\p{N}[\p{N}\s.,'’\p{Sc}%]*$/u.test(value.firstChild.data)) return;
+    const text=caption(label.firstChild.data,40);
+    if (text && /^[\p{L}\p{M}][\p{L}\p{M} '’\-]{1,39}$/u.test(text) &&
+        !dataColumn.test(text) && !sensitiveName(text)) return text;
+  }
+  function contextFor(el,label,allowLabel,x,y) {
     const result=[], used=new Set([label]), kinds=new Set();
     function add(kind,text) {
       text=caption(text);
@@ -1331,6 +1241,7 @@
         if (labels?.length===1 && !labels[0].contains(el)) add("label",titleText(labels[0]));
       }
       add("label",labelled(el));
+      if (!label) add("nearby",nearbyCaption(el,x,y));
     }
     let nearest, insideTable=false;
     for (let p=el.parentElement,i=0; p && i<14 && result.length<5; p=p.parentElement,i++) {
@@ -1491,12 +1402,10 @@
     if (score.vue!==rank.styles) delete found.vueStyle;
     // A small island can be outside every sample. An ID alone proves nothing.
     if (!found.react) {
-      const port=pagePorts.get(document);
       for (const id of ["root","__next","app","storybook-root"]) {
         const el=document.getElementById(id);
         if (!el || el.closest(protectedSelector)) continue;
-        if (reactMount(el) || (port && !port.isConnected &&
-            !port.dispatchEvent(new FocusEvent("foxpin-mount",{relatedTarget:el,cancelable:true})))) {
+        if (reactMount(el)) {
           found.react="runtime";
           break;
         }
@@ -1601,7 +1510,7 @@
       dom.identifiers=identifiers(target,allowLabel);
       Object.assign(dom,locate(target,allowLabel,dom.identifiers));
       if (allowLabel) Object.assign(dom,labelOf(target),testAncestors(target));
-      dom.context=contextFor(target,dom.label,allowLabel);
+      dom.context=contextFor(target,dom.label,allowLabel,sample.x,sample.y);
       dom.evidence=textEvidence(target);
       if (target.hasAttribute("disabled") || target.getAttribute("aria-disabled")==="true") dom.disabled=true;
       if (target.getAttribute("aria-selected")==="true") dom.selected=true;
@@ -1612,7 +1521,7 @@
         try { web.vueStyles=scopedStyles(leaf,target); } catch { /* Optional, independent of the DOM hit. */ }
       }
     } else Object.assign(dom,locate(target,false));
-    if (pagePorts.size) {
+    if (!isolated) {
       const current=hit(u*innerWidth,v*innerHeight);
       if (current.sensitive) return reply({reason:"sensitive"});
       if (current.isolated || current.target!==target || current.leaf!==leaf ||
@@ -1621,9 +1530,4 @@
     web.dom = dom;
     return reply({web,documentStarted:performance.timeOrigin,reason:isolated?"crossOrigin":undefined});
   } catch { return reply({reason:"invalidResponse"}); }
-  finally {
-    for (const port of pagePorts.values()) {
-      try { if (port && !port.isConnected) port.dispatchEvent(new Event("foxpin-close")); } catch {}
-    }
-  }
 })

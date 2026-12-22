@@ -1,4 +1,4 @@
-(async (inspect,dev,major,fromClient) => {
+(async (inspect,dev,major) => {
   const tests = [];
   function pass(value,title,details) {
     if (!value) throw Error(title+" · "+JSON.stringify(details)?.slice(0,1000));
@@ -8,16 +8,11 @@
   function point(sel,options={}) {
     const b=$(sel).getBoundingClientRect();
     const req={origin:location.origin,path:location.pathname,nonce:"77777777-7777-4777-8777-777777777777",
-      u:(b.left+b.width/2)/innerWidth,v:(b.top+b.height/2)/innerHeight,pageRuntime:fromClient,...options};
+      u:(b.left+b.width/2)/innerWidth,v:(b.top+b.height/2)/innerHeight,...options};
     return JSON.parse(inspect(req));
   }
   try {
-    if (fromClient) {
-      const noAccess=point("path",{pageRuntime:false}).web;
-      pass(!window.fixtureVersion && !Object.getOwnPropertyNames($("path")).some(k=>k.startsWith("__reactFiber")) &&
-        noAccess.dom?.tag==="button" && !noAccess.framework && !noAccess.components,
-        "Aucun accès direct à React depuis le monde isolé");
-    } else pass(Number(window.fixtureVersion?.split(".")[0])===major,"React "+major+" monté",window.fixtureVersion);
+    pass(Number(window.fixtureVersion?.split(".")[0])===major,"React "+major+" monté",window.fixtureVersion);
     const result=point("path"), w=result.web, nested=point('[data-testid="second"]');
     pass(w?.framework==="react" && w.dom.leaf==="path" && w.dom.tag==="button" &&
       w.dom.label==="Publier","React · SVG vers bouton",result);
@@ -45,18 +40,17 @@
     if (!dev) pass(w.components.length===1 && !w.leafComponent,"Noms minifiés écartés",w.components);
     pass(!JSON.stringify(result).includes("/Users/") && !JSON.stringify(result).includes("node_modules"),"Aucun chemin système");
     pass($("#count").textContent==="0","Aucune activation");
-    if (fromClient) {
+    {
       const button=$('[data-testid="publish"]');
       const diag=point("#plain",{diagnostic:true});
       pass(diag.diagnostic?.react==="runtime" && !diag.web && !JSON.stringify(diag).includes("Publish"),
-        "Racine React vérifiée dans le monde isolé",diag);
+        "Racine React vérifiée dans la page",diag);
       button.setAttribute("data-sentry-source-file","OtherPanel.tsx");
       button.setAttribute("data-sentry-component","OtherPanel");
       const live=point("path").web;
       pass(live.components?.at(-1)?.name==="PublishButton" && !live.template?.file.includes("OtherPanel"),
         "La preuve Fiber prime sur une annotation contradictoire",live);
       button.removeAttribute("data-sentry-source-file");button.removeAttribute("data-sentry-component");
-      return JSON.stringify({tests,result,nested});
     }
     $('[data-testid="publish"]').click();
     await new Promise(resolve=>setTimeout(resolve,0));
@@ -75,7 +69,7 @@
     pass(!point("#plain").web?.framework,"Cycle ignoré");
     plain.__reactFiber$fake=Object.getOwnPropertyNames($("path")).filter(k=>k.startsWith("__reactFiber$")).map(k=>$("path")[k])[0];
     pass(!point("#plain").web?.framework,"Autre cible ignorée");
-    function nestedFiber(depth,containerInfo) {
+    function nestedFiber(depth,containerInfo=document.body) {
       const root={tag:3,stateNode:{containerInfo}};
       root.stateNode.current=root;
       let branch=root;
@@ -241,9 +235,22 @@
     // The branch is internally consistent, but its alleged host is outside
     // the declared container. It must not pass the page reader's mount check.
     plain.__reactFiber$fake=nestedFiber(1,root);
-    // Leave the active registry visible to the page only. The same document
-    // will be inspected from a separate JavaScript world by the runner.
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__=hook;
+    const masked=point("#masked").web, styledControl=point("#styled").web;
+    pass(masked.framework==="react" && !masked.components && !masked.usage &&
+      masked.reactAncestor?.name==="RowActions" && masked.reactAncestor.via==="react-devtools" &&
+      masked.reactAncestor.ownerCandidate,"Parent confirmé par React DevTools, enfant anonyme");
+    pass(styledControl.components?.at(-1)?.name==="Styled(button)" && styledControl.components.at(-1).via==="react-devtools" &&
+      !styledControl.reactAncestor,"Nom de bibliothèque explicite via React DevTools");
+    pass(!point("#plain").web.framework,
+      "Le Fiber d’un bouton hors de sa racine ne suffit pas");
+    const tableRuntime=point("td p").web;
+    pass(tableRuntime.framework==="react" && tableRuntime.components?.at(-1)?.name==="AccountNumber" &&
+      ["react-devtools","react-sentry"].includes(tableRuntime.components.at(-1).via) && !tableRuntime.reactAncestor,
+      "Annotation conservée quand React ne fournit aucun nom");
+    const island=point("#vue-island").web;
+    pass(island.framework==="vue" && island.components?.at(-1)?.name==="VueIsland" && !island.reactAncestor,
+      "Îlot Vue indépendant au sein d’une page React");
     return JSON.stringify({tests,result,nested});
   } catch(e) { return JSON.stringify({error:e.message,stack:e.stack,tests}); }
 })

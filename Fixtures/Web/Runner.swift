@@ -38,11 +38,11 @@ struct Runner {
             if major == 0 {
                 try await checkVueWorlds(dir: dir, build: build, html: html, source: js)
             }
-            func run(_ world: WKContentWorld, isolated: Bool, title: String) async throws -> [String: Any] {
+            func run(title: String) async throws -> [String: Any] {
                 let test = major == 0 ? check : reactCheck
-                let argument = major == 0 ? String(isolated) : "\(major),\(isolated)"
+                let argument = String(major)
                 let program = "return await (\n\(test)\n)(\n\(js)\n,\(build.hasSuffix("dev")),\(argument));"
-                let result = try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: world)
+                let result = try await web.callAsyncJavaScript(program, arguments: [:], in: nil, contentWorld: .page)
                 guard let text = result as? String, let data = text.data(using: .utf8),
                     let report = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                     let names = report["tests"] as? [String], report["error"] == nil
@@ -53,10 +53,8 @@ struct Runner {
                 print("\(title) · \(names.count) · \(names.joined(separator:", "))")
                 return report
             }
-            // Exercise the same Vue and React controls from both worlds. Feed
-            // the isolated observations through Swift, the archive and the CLI.
-            let report = try await run(.defaultClient, isolated: true, title: "\(build) isolé")
-            _ = try await run(.page, isolated: false, title: build)
+            // The archive and CLI fixtures use the same page context as DevTools.
+            let report = try await run(title: build)
             if major != 0 {
                 let script = "return (\n\(isolated)\n)(\n\(js)\n);"
                 let value = try await web.callAsyncJavaScript(
@@ -118,7 +116,8 @@ struct Runner {
             let script = try String(
                 contentsOf: dir.appendingPathComponent("Fixtures/Web/Check\(suite).js"), encoding: .utf8)
             let checks = try await web.callAsyncJavaScript(
-                "return (\n\(script)\n)(\n\(source)\n);", arguments: [:], in: nil, contentWorld: .defaultClient)
+                "return (\n\(script)\n)(\n\(source)\n);", arguments: [:], in: nil,
+                contentWorld: suite == "Storybook" ? .page : .defaultClient)
             guard let text = checks as? String,
                 let report = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
                 let tests = report["tests"] as? [String], report["error"] == nil
@@ -130,7 +129,7 @@ struct Runner {
         }
     }
 
-    /// Compare the same live Vue apps and target in the page and in an isolated JS world.
+    /// Check the same live Vue apps before and after a restrictive script policy.
     private static func checkVueWorlds(dir: URL, build: String, html: String, source: String) async throws {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
@@ -163,19 +162,19 @@ struct Runner {
             exit(1)
         }
         print("\(build) Vue DevTools · \(names.count) · \(names.joined(separator: ", "))")
-        let bridge = try String(
-            contentsOf: dir.appendingPathComponent("Fixtures/Web/CheckVueBridge.js"), encoding: .utf8)
+        let reader = try String(
+            contentsOf: dir.appendingPathComponent("Fixtures/Web/CheckPageReader.js"), encoding: .utf8)
         let observed = try await web.callAsyncJavaScript(
-            "return (\n\(bridge)\n)(\n\(source)\n,\(build == "dev"));", arguments: [:], in: nil,
-            contentWorld: .defaultClient)
+            "return (\n\(reader)\n)(\n\(source)\n,\(build == "dev"));", arguments: [:], in: nil,
+            contentWorld: .page)
         guard let text = observed as? String,
             let report = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
             let names = report["tests"] as? [String], report["error"] == nil
         else {
-            print("Échec du test Vue en contexte isolé", observed ?? "")
+            print("Échec du test Vue sous CSP", observed ?? "")
             exit(1)
         }
-        print("\(build) Vue isolé · \(names.count) · \(names.joined(separator: ", "))")
+        print("\(build) Vue sous CSP · \(names.count) · \(names.joined(separator: ", "))")
     }
 
     /// The CLI example contains only synthetic crops. Never capture the desktop.

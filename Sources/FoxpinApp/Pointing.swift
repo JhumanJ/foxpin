@@ -98,10 +98,9 @@ extension Studio {
         case .suspended:
             navigation.invalidate()
             DispatchQueue.main.async { [weak self] in
-                guard let self, self.phase.live else { return }
+                guard let self, self.phase.live, self.timeline === timeline, !self.pointer.enabled else { return }
                 self.transient?.cancel()
-                self.hud.pointing = false
-                self.hud.caption = self.readyHint
+                self.pointingSuspended()
                 self.announce?(self.hud.caption)
                 self.statusChanged?()
             }
@@ -170,7 +169,7 @@ extension Studio {
             hint = "#\(ticket.number) · " + Reason.originDenied.message
         } else if m.ax != nil {
             hint +=
-                m.warnings.contains(.jsDisabled) || m.warnings.contains(.permissionDenied)
+                m.warnings.contains(.devToolsDisconnected) || m.warnings.contains(.permissionDenied)
                 ? " · " + localizedText("Chrome indisponible, AX utilisé") : " · AX"
         }
         hud.count = timeline.session.markers.count

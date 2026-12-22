@@ -138,8 +138,13 @@ extension Studio {
             asked: askedFor.contains(item), mic: micAccess, automation: report.automation)
     }
 
+    func canAsk(_ item: SystemAccess) -> Bool {
+        let resumePointing = item == .accessibility && phase.live && !hud.pointing && !needsInstallation
+        return !installing && !requestingMic && (!phase.busy || resumePointing)
+    }
+
     func ask(_ item: SystemAccess) {
-        guard !installing, !requestingMic, !phase.busy else { return }
+        guard canAsk(item) else { return }
         if needsInstallation {
             locationChoice = item
             return

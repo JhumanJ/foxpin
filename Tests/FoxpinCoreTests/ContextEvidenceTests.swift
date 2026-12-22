@@ -478,6 +478,41 @@ struct ContextEvidenceTests {
         #expect(traced.usage == nil && traced.components?.last?.definition == nil)
     }
 
+    @Test func proximityIsSeparateFromTheSelectedTarget() throws {
+        var web = sample()
+        web.dom = DOMTarget(
+            tag: "div", role: "div", selector: "div", unique: false, rectCssPx: Box(200, 300, 560, 51),
+            context: [
+                .init(kind: "nearby", text: "Solde dû"), .init(kind: "section", text: "Résumé"),
+            ])
+        var marker = Marker(number: 1, offsetMs: 0, point: point)
+        marker.web = try ingest(web)
+        let detail = Detail(marker, sections: [.dom])
+        #expect(detail.dom?.label == nil && detail.dom?.tag == "div")
+        #expect(detail.human(marker, sections: [.dom]).contains("près de · Solde dû"))
+        var cards = MarkerCards(compact: true)
+        let card = cards.render(marker)
+        #expect(card.contains("`div` (ambigu) · près de « Solde dû » · section « Résumé »"))
+        #expect(!card.contains("div · `div`"))
+        for value in ["IBAN", "Solde 123", "1 200,00 €", "token", "alice@example.test"] {
+            web.dom?.context = [.init(kind: "nearby", text: value)]
+            #expect(try ingest(web).dom?.context == nil)
+        }
+        web.dom?.context = [.init(kind: "nearby", text: "Solde dû")]
+        web.dom?.label = "Titre"
+        #expect(try ingest(web).dom?.context == nil)
+        web.dom = DOMTarget(
+            tag: "span", label: "Question", selector: "h1 > span", unique: true,
+            rectCssPx: Box(200, 300, 560, 51), ancestors: ["h1", "header", "main"])
+        marker.web = try ingest(web)
+        let title = cards.render(marker)
+        #expect(title.contains("`h1 > span` (unique) « Question »") && !title.contains("dans main"))
+        for selector in ["h2 > span", "h1 > div", "h1 > span > span", "h1 > span<script>"] {
+            web.dom?.selector = selector
+            #expect(try ingest(web).dom?.selector?.contains(">") != true)
+        }
+    }
+
     @Test func privacyAndUncertainEvidence() throws {
         var unsafe = sample()
         unsafe.dom?.label = "Valeur privée"

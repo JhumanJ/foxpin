@@ -185,6 +185,18 @@ package enum Composer {
         }
     }
 
+    private static func captureNumbers(_ markers: [Marker]) -> String {
+        if markers.count >= 3, let first = markers.first, let last = markers.last,
+            zip(markers, markers.dropFirst()).allSatisfy({ $0.number == $1.number - 1 })
+        {
+            return "[#\(first.number)–#\(last.number)]"
+        }
+        if markers.count > 3, let last = markers.last {
+            return markers.prefix(2).map(tag).joined(separator: ", ") + ", …, " + tag(last)
+        }
+        return markers.map(tag).joined(separator: ", ")
+    }
+
     private static func export(_ s: Session, localHelp: Bool) -> String {
         guard s.hasContent || s.status != .complete else { return "" }
         if s.markers.isEmpty && s.actions.isEmpty && s.status == .complete { return s.transcript }
@@ -217,36 +229,32 @@ package enum Composer {
         }
         if localHelp && s.hasContent && (!s.markers.isEmpty || !s.actions.isEmpty) {
             if !lines.isEmpty { lines.append("") }
-            lines.append("**Foxpin CLI · " + localizedText("Contexte supplémentaire facultatif") + "**")
-            if !s.markers.isEmpty {
-                lines.append("`foxpin inspect \(s.id) {numeroRepere}`")
-                lines.append(
-                    localizedText(
-                        "Filtres combinables · `--components` sources · `--dom` structure · `--css` styles · `--ax` accessibilité"
-                    ))
-                lines.append(
-                    localizedText("Remplace {numeroRepere} par le numéro souhaité (ex. 2 pour #2).") + " "
-                        + localizedText("inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."))
-            }
-            let captured = s.markers.filter(\.hasCrop)
-            if !captured.isEmpty {
-                func numbers(_ markers: [Marker]) -> String {
-                    if markers.count > 3, let last = markers.last {
-                        return markers.prefix(2).map(tag).joined(separator: ", ") + ", …, " + tag(last)
+            let title = "**Foxpin CLI · " + localizedText("Contexte supplémentaire facultatif") + "**"
+            let timeline = "`foxpin timeline \(s.id)`"
+            if s.markers.isEmpty {
+                lines.append(title + " · " + timeline)
+            } else {
+                var inspect =
+                    title
+                    + " · `foxpin inspect \(s.id) {numeroRepere}` · `--all` · `--components` `--dom` `--css` `--ax`"
+                if s.markers.contains(where: { $0.web?.usage == nil && $0.web?.components?.last?.definition != nil }) {
+                    inspect += " · `--locate`"
+                }
+                lines.append(inspect)
+                var extras = [String]()
+                let captured = s.markers.filter(\.hasCrop)
+                if !captured.isEmpty {
+                    let windows = captured.filter { $0.assets.window == Assets.path($0.number, full: true) }
+                    var hint = "`foxpin screenshot \(s.id) {numeroRepere}` · 📷 " + captureNumbers(captured)
+                    if windows.count == captured.count {
+                        hint += " · `--full`"
+                    } else if !windows.isEmpty {
+                        hint += " · " + localizedText("`--full` pour %@", captureNumbers(windows))
                     }
-                    return markers.map(tag).joined(separator: ", ")
+                    extras.append(hint)
                 }
-                let windows = captured.filter { $0.assets.window == Assets.path($0.number, full: true) }
-                var hint = "📷 " + numbers(captured)
-                if !windows.isEmpty {
-                    hint += " · " + localizedText("`--full` pour %@", numbers(windows))
-                }
-                lines.append("`foxpin screenshot \(s.id) {numeroRepere}` · " + hint)
-            }
-            if !s.actions.isEmpty {
-                lines.append(
-                    "`foxpin timeline \(s.id)` · "
-                        + localizedText("Parcours utilisateur, clics et navigation pendant la prise"))
+                if !s.actions.isEmpty { extras.append(timeline) }
+                if !extras.isEmpty { lines.append(extras.joined(separator: " · ")) }
             }
         }
         // Without CLI help the last card can end in a reference or a CSS hash.

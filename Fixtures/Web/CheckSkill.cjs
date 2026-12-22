@@ -119,6 +119,73 @@ function write(file, content) {
   writeFileSync(full, typeof content === "string" ? content : JSON.stringify(content));
 }
 try {
+  // No tracer annotations. Look up only the clicked component's host and
+  // the actual import in its possible owner, including a renamed import.
+  const view="client/atelier/Workshop.vue", card="client/atelier/Sheet.vue";
+  write(view, [
+    "<script setup>", "import RecordPanel from './Sheet.vue'", "</script>",
+    "<template>", "  <main><header><h1><span>Question</span></h1></header>",
+    "    <RecordPanel />", "    <span>Autre</span></main>", "</template>"
+  ].join("\n"));
+  write(card, "<template>\n  <article>\n    <h2>{{ title }}</h2>\n  </article>\n</template>");
+  const component = (name,file) => ({name,definition:{file,via:"type.__file"}});
+  const workshop=component("Workshop",view);
+  const selection={number:3,framework:"vue",storybook:{id:"demo-sheet--default",context:"preview"},
+    components:[{...workshop,ownerCandidate:true},component("Sheet",card)],dom:{tag:"h2",selector:"h2",unique:true}};
+  const candidates = item => lookup(project,item).tagCandidates.filter(c =>
+    c.via.includes("ownerImport") || c.via.includes("componentTag"));
+  assert.deepEqual(candidates(selection).map(c=>[c.file,c.line,c.column,c.tag,c.via]),[
+    [view,6,5,"RecordPanel",["ownerImport"]],[card,3,5,"h2",["componentTag"]]
+  ]);
+  const title={...selection,number:4,components:[workshop],dom:{tag:"span",selector:"h1 > span",unique:true}};
+  assert.deepEqual(candidates(title).map(c=>[c.file,c.line,c.column]),[[view,5,21]]);
+  assert.deepEqual(candidates({...title,dom:{...title.dom,unique:false}}),[]);
+  assert.deepEqual(candidates({...title,components:[{name:"Workshop"}]}),[]);
+  assert.deepEqual(candidates({...selection,framework:"react"}),[]);
+  assert.deepEqual(candidates({...selection,components:[workshop,component("Sheet",card)]}).map(c=>c.tag),["h2"]);
+  write(view,"<script setup>import Box from './Sheet.vue'</script>\n<template>\n<Box/>\n<Box/>\n</template>");
+  assert.deepEqual(candidates(selection).map(c=>c.line),[3,4,3]);
+  write(view,"<script setup>import Box from './Unknown.vue'</script>\n<template><Box/></template>");
+  assert.deepEqual(candidates(selection).map(c=>c.tag),["h2"]);
+  write(card,"<template><h2>Un</h2><h2>Deux</h2></template>");
+  assert.deepEqual(candidates(selection),[]);
+  console.log("Skill · appel importé sous alias, balise et sélecteur Vue, lignes multiples conservées");
+
+  // Repeated native tags within one verified SFC. A DOM index cannot identify
+  // a template line when slots, conditional rendering or loops are involved.
+  write(view, [
+    "<template>", "<main><header><h1>",
+    "  <span><Icon /></span>", "  <span>{{ heading }}</span>", "</h1>",
+    '  <p class="leading-5">Intro</p>', "</header>",
+    '<section><header><p class="leading-4">Details</p></header></section>',
+    "<span>{{ note }}</span>", "</main>", "</template>"
+  ].join("\n"));
+  const heading = {...title,dom:{tag:"span", unique:false, ancestors:["h1","header","main"],
+    labelSource:"text", label:"Overview", nodePath:[1, 1, 1]}};
+  assert.deepEqual(candidates(heading).map(c=>[c.line,c.column,c.via]),
+    [[4,3,["componentTag","domAncestors","textBinding"]]]);
+  const intro = {...title,dom:{tag:"p",selector:"header > p",unique:true,
+    ancestors:["header","main","div#app"],textClasses:["leading-5"]}};
+  assert.deepEqual(candidates(intro).map(c=>[c.line,c.via]),[[6,["componentTag","domAncestors","textClasses"]]]);
+  assert.deepEqual(candidates({...intro,dom:{...intro.dom,textClasses:["leading-4"]}}).map(c=>c.line),[6,8]);
+  write(card, [
+    "<template>", "<dl>", '  <dd class="font-bold text-red-700">{{ total }}</dd>',
+    '  <dd class="text-red-700">{{ last }}</dd>', "</dl>", "</template>"
+  ].join("\n"));
+  const amount = {...selection,dom:{tag:"dd",unique:true,selector:"section[aria-label='Summary'] dd",
+    ancestors:["dl","section"],textClasses:["font-bold","text-red-700"]}};
+  assert.deepEqual(candidates(amount).map(c=>[c.file,c.line,c.column]),[[card,3,3]]);
+  assert.deepEqual(lookup(resolve(project,"client"),amount).tagCandidates.map(c=>[c.file,c.line]),
+    [["atelier/Sheet.vue",3]]);
+  assert.deepEqual(candidates({...amount,dom:{...amount.dom,textClasses:["text-red-700"]}}).map(c=>c.line),[3,4]);
+  write(card, '<template>\n<span>Alpha</span>\n<span>Beta</span>\n</template>');
+  const literal={...selection,dom:{tag:"span",labelSource:"text",label:"Beta"}};
+  assert.deepEqual(candidates(literal).map(c=>[c.line,c.via]),[[3,["componentTag","literalText"]]]);
+  assert.deepEqual(candidates({...literal,dom:{...literal.dom,labelSource:"aria-label"}}),[]);
+  assert.deepEqual(candidates({...literal,template:{file:card,line:2,column:1}}),[]);
+  assert.ok(!JSON.stringify(lookup(project,literal)).includes("Beta"));
+  console.log("Skill · balises Vue répétées, indices contradictoires, texte et racine du client vérifiés");
+
   const nuxt = { number: 2, components: [{ name: "AppGrid" }], dom: {
     identifiers: { "data-testid": "grid-toggle" }, ancestorTestIDs: ["container"]
   }};

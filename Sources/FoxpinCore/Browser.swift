@@ -59,14 +59,11 @@ package struct WebRequest: Encodable, Sendable {
     package let region: Box?
     package let since: Double
     package let diagnostic: Bool
-    // A point or explicit diagnostic uses the same site policy as the DOM reader.
-    // Never send the list of authorized sites to Chrome.
-    package let pageRuntime: Bool
     // Both come from the verified tab. Neither is passed into the JavaScript probe.
     fileprivate let query: String?
     fileprivate let selectedStory: String?
     private enum CodingKeys: String, CodingKey {
-        case nonce, origin, path, u, v, region, since, diagnostic, pageRuntime
+        case nonce, origin, path, u, v, region, since, diagnostic
     }
     package init(
         url: String, policy: Policy, surface: Box, point: Point, region: Box?,
@@ -79,7 +76,6 @@ package struct WebRequest: Encodable, Sendable {
         self.nonce = nonce.key
         self.diagnostic = diagnostic
         self.origin = origin
-        pageRuntime = region == nil
         path = parsed.percentEncodedPath.isEmpty ? "/" : parsed.percentEncodedPath
         query = diagnostic ? nil : Privacy.query(in: url)
         selectedStory = diagnostic || region != nil ? nil : StorybookSelection.selectedID(in: parsed)

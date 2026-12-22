@@ -65,7 +65,7 @@
   "faqTitle": "Domande frequenti.",
   "questions": [
     ["Su quali Mac funziona Foxpin?", "Foxpin richiede un Mac con chip Apple e macOS 14 Sonoma o versioni successive."],
-    ["Serve un’estensione per il browser?", "No. Per includere più dettagli in Google Chrome, concedi il permesso di Automazione e consenti l’esecuzione di JavaScript da eventi Apple. Poi autorizza i siti che vuoi in Foxpin."],
+    ["Serve un’estensione per il browser?", "No. Scegli i siti autorizzati in Foxpin e fai clic su «Connetti DevTools». Consenti l’automazione di Chrome in macOS, attiva il debug remoto e accetta la connessione in Chrome."],
     ["Quali permessi richiede Foxpin?", "Il permesso di Accessibilità ti consente di indicare gli elementi. L’accesso al microfono serve solo per la dettatura. Il permesso di registrazione dello schermo è facoltativo e serve per gli screenshot. La guida alla configurazione ti spiega come concedere ogni permesso."],
     ["Devo collegare un account per un servizio di IA?", "Puoi aggiungere annotazioni senza microfono o scaricare Parakeet per dettare in locale sul Mac. La chiave API serve solo per la trascrizione con OpenAI. Poi incolli il risultato nello strumento che preferisci."],
     ["Il mio agente può esaminare un pin più da vicino?", "Sì. Con lo strumento facoltativo a riga di comando foxpin, un agente sullo stesso Mac può esaminare un singolo pin o aprire lo screenshot salvato. La skill foxpin-feedback aiuta Codex e Claude Code a usare questi comandi."]

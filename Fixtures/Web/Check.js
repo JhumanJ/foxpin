@@ -1,4 +1,4 @@
-(async (inspect,dev,fromClient=false) => {
+(async (inspect,dev) => {
   const tests=[];
   const pass=(ok,name,extra)=>{
     if (!ok) throw Error(name+" · "+JSON.stringify(extra)?.slice(0,800));
@@ -6,7 +6,7 @@
   };
   const id = "77777777-7777-4777-8777-777777777777";
   const request = (x,y,extra={}) => ({
-    origin:location.origin,path:location.pathname,nonce:id,u:x/innerWidth,v:y/innerHeight,pageRuntime:fromClient,...extra
+    origin:location.origin,path:location.pathname,nonce:id,u:x/innerWidth,v:y/innerHeight,...extra
   });
   const point = (el,opts) => {
     const b=el.getBoundingClientRect();
@@ -14,8 +14,7 @@
   };
   const $ = sel => document.querySelector(sel);
   try {
-    pass((fromClient ? !window.finished && !$("#app").__vue_app__ : window.finished) && !!$("#actions"),
-      fromClient ? "Vue montée, instances masquées" : "Vue montée",document.body.innerText.slice(0,150));
+    pass(window.finished && !!$("#actions"),"Vue montée",document.body.innerText.slice(0,150));
     const first = $('[data-testid="publish"]'), icon=first.querySelector("path");
     let r=point(icon), d=r.web?.dom;
     pass(d?.tag === "button" && d?.leaf === "path" && d?.label==="Publier","SVG → bouton",r);
@@ -51,7 +50,7 @@
         r.web.components.at(-1).via==="vnode.el","Production, propriétaire du nœud rendu",r.web.components);
       pass(!r.web.components.some(c=>c.definition) && !r.web.usage && r.web.css.fontWeight==="600",
         "Production sans fichier inventé",r.web.components);
-      if (!fromClient) {
+      {
         const root=$("#app"), tree=root._vnode;
         try {
           root._vnode=null;
@@ -74,7 +73,6 @@
         nested.web?.leafComponent?.name==="CheckGlyph" && !nested.web?.leafComponent?.definition,
         "Production, propriétaires distincts du bouton et du slot",nested.web?.leafComponent);
     }
-    if (fromClient) return JSON.stringify({tests,result:r,nested});
     const diagnostic=opts=>JSON.parse(inspect(request(innerWidth/2,innerHeight/2,{diagnostic:true,...opts})));
     const traceButton=document.createElement("button");
     traceButton.style.cssText="position:fixed;top:40%;left:44%;z-index:100";
@@ -175,8 +173,7 @@
     cover.removeAttribute("data-foxpin-private");
     cover.style.cssText="position:fixed;inset:0;z-index:101;background:white";
     pass(diagnostic().diagnostic?.vue==="unseen","Aucune déduction depuis un autre élément");
-    // Like Chrome's isolated Apple Event context, these real DOM nodes expose
-    // Vite attributes, but no Vue objects or app state.
+    // DOM nodes with Vite attributes but no Vue objects or app state.
     const panel=document.createElement("section"), styles=[];
     panel.style.cssText="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)";
     panel.innerHTML='<button data-v-aabbcc01 aria-label="Valider"><span data-v-aabbcc02></span></button>';

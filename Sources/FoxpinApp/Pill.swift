@@ -5,12 +5,14 @@ import SwiftUI
 @MainActor final class HUDState: ObservableObject {
     enum State { case preparing, live, working, done, failure }
     enum Action {
-        case none, voice, permissions, recover, copy
+        case none, voice, permissions, pointingAccess, retryPointing, recover, copy
         var title: String {
             switch self {
             case .none: ""
             case .voice: localizedText("Réglages")
             case .permissions: localizedText("Accès")
+            case .pointingAccess: localizedText("Ouvrir Accessibilité")
+            case .retryPointing: localizedText("Réessayer")
             case .recover: localizedText("Revoir")
             case .copy: localizedText("Recopier")
             }
@@ -19,6 +21,12 @@ import SwiftUI
     @Published var state = State.preparing
     @Published var action = Action.none
     @Published var siteOffer: SiteOffer?
+    @Published var chromePrompt: ChromePrompt? {
+        didSet {
+            if (oldValue == nil) != (chromePrompt == nil) { resize?() }
+        }
+    }
+    var resize: (() -> Void)?
     @Published var title = ""
     @Published var caption = ""
     @Published var voice = true
@@ -30,6 +38,7 @@ import SwiftUI
     @Published var levels: [Double] = .init(repeating: 0, count: 12)
     var time: String { String(format: "%02d:%02d", elapsed / 60, elapsed % 60) }
     func reset(voice: Bool) {
+        chromePrompt = nil
         self.voice = voice
         count = 0
         elapsed = 0
@@ -47,6 +56,8 @@ struct Pill: View {
     let undo: () -> Void
     let action: (HUDState.Action) -> Void
     var siteMenu: (SiteOffer) -> Void = { _ in }
+    var connectChrome: () -> Void = {}
+    var dismissChrome: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     private var warn: Bool { hud.state == .failure || (hud.state == .live && !hud.pointing) }
     private var icon: String {
@@ -58,6 +69,15 @@ struct Pill: View {
         }
     }
     var body: some View {
+        VStack(spacing: 6) {
+            if let prompt = hud.chromePrompt {
+                ChromePromptView(prompt: prompt, connect: connectChrome, dismiss: dismissChrome)
+            }
+            controls
+        }.padding(12)
+    }
+
+    private var controls: some View {
         HStack(spacing: 12) {
             if hud.state == .working || hud.state == .preparing {
                 ProgressView().controlSize(.small).colorScheme(.dark).frame(width: 28)
@@ -87,10 +107,27 @@ struct Pill: View {
                 Text(hud.caption).font(.system(size: 11.5)).foregroundStyle(
                     warn ? Color.apricot : Color.paper.opacity(0.86)
                 )
-                .lineLimit(1).truncationMode(.tail).help(hud.caption)
+                .lineLimit(hud.state == .live && !hud.pointing ? 2 : 1).truncationMode(.tail).help(hud.caption)
             }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
             if hud.state == .live {
-                if let offer = hud.siteOffer {
+                if !hud.pointing && hud.action != .none {
+                    Button {
+                        action(hud.action)
+                    } label: {
+                        HStack(spacing: 4) {
+                            if hud.action == .pointingAccess {
+                                Text(localizedText("Accessibilité"))
+                                Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .bold))
+                            } else {
+                                Text(hud.action.title)
+                            }
+                        }
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.apricot)
+                        .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.center)
+                        .padding(.horizontal, 10).frame(minHeight: 32)
+                        .background(Color.apricot.opacity(0.13), in: Capsule())
+                    }.accessibilityLabel(hud.action.title).help(hud.action.title)
+                } else if let offer = hud.siteOffer {
                     Button {
                         siteMenu(offer)
                     } label: {
@@ -135,12 +172,20 @@ struct Pill: View {
         )
         .compositingGroup()
         .shadow(color: .black.opacity(0.23), radius: 9, y: 4)
-        .padding(12)
     }
 }
 
 @MainActor final class PillController {
     private var panel: FloatingPanel?
+    private func layout(_ studio: Studio, at origin: NSPoint) {
+        let height: CGFloat = studio.hud.chromePrompt == nil ? 86 : 86 + ChromePromptView.height + 6
+        let frame = NSRect(origin: origin, size: NSSize(width: 452, height: height))
+        panel?.setFrame(frame, display: true)
+        let primary = NSScreen.screens.first?.frame.height ?? 0
+        studio.pointer.excludedFrame = NSRect(
+            x: frame.minX, y: primary - frame.maxY, width: frame.width, height: frame.height)
+    }
+
     func show(_ studio: Studio) {
         studio.hud.recordShortcut = studio.preferences.shortcut(.record).label
         studio.hud.undoShortcut = studio.preferences.shortcut(.undo).label
@@ -153,19 +198,22 @@ struct Pill: View {
                     siteMenu: { [weak self] offer in
                         guard let frame = self?.panel?.frame else { return }
                         offer.show(above: frame)
-                    }))
+                    },
+                    connectChrome: { [weak studio] in studio?.connectChromeForTake() },
+                    dismissChrome: { [weak studio] in studio?.dismissChromePrompt() }))
             let p = FloatingPanel(frame: frame, interactive: true)
             p.contentView = host
             panel = p
+            // Keep the stop button stationary when the invitation appears or disappears.
+            studio.hud.resize = { [weak self, weak studio] in
+                guard let self, let studio, let panel = self.panel, panel.isVisible else { return }
+                self.layout(studio, at: panel.frame.origin)
+            }
         }
         let visible =
             (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame
             ?? .zero
-        let frame = NSRect(x: visible.midX - 226, y: visible.minY + 16, width: 452, height: 86)
-        panel?.setFrame(frame, display: true)
-        let primary = NSScreen.screens.first?.frame.height ?? 0
-        studio.pointer.excludedFrame = NSRect(
-            x: frame.minX, y: primary - frame.maxY, width: frame.width, height: frame.height)
+        layout(studio, at: NSPoint(x: visible.midX - 226, y: visible.minY + 16))
         panel?.orderFrontRegardless()
     }
     func announce(_ value: String) {
