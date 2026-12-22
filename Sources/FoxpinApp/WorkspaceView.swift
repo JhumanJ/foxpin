@@ -2,12 +2,17 @@ import AppKit
 import FoxpinCore
 import SwiftUI
 
+extension EnvironmentValues {
+    var selectionSlide: Animation? { accessibilityReduceMotion ? nil : .smooth(duration: 0.2) }
+}
+
 struct WorkspaceView: View {
     @ObservedObject var studio: Studio
     @State private var lastSettings = Screen.permissions
     @State private var tips = false
     @Namespace private var tabPositions
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var settingsPositions
+    @Environment(\.selectionSlide) private var selectionSlide
 
     private enum MainTab { case home, history, settings }
     private var selectedTab: MainTab {
@@ -156,7 +161,7 @@ struct WorkspaceView: View {
                     .matchedGeometryEffect(id: selectedTab, in: tabPositions, isSource: false)
                     .allowsHitTesting(false)
             }
-            .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: selectedTab)
+            .animation(selectionSlide, value: selectedTab)
             .padding(4).background(Color.controlFill, in: Capsule())
         }
         .padding(.top, 27).padding(.bottom, 22).padding(.horizontal, 27)
@@ -168,8 +173,15 @@ struct WorkspaceView: View {
                 Tab(screen.title, screen.icon, active: studio.screen == screen, secondary: true) {
                     studio.screen = screen
                 }
+                .matchedGeometryEffect(id: screen, in: settingsPositions)
             }
         }
+        .background {
+            Capsule().fill(Color.mandarine.opacity(0.11))
+                .matchedGeometryEffect(id: studio.screen, in: settingsPositions, isSource: false)
+                .allowsHitTesting(false)
+        }
+        .animation(selectionSlide, value: studio.screen)
         .padding(.bottom, 19)
     }
 }
@@ -196,15 +208,13 @@ private struct Tab: View {
                 Image(systemName: icon).font(.system(size: 13, weight: .medium))
                     .foregroundStyle(active ? Color.rust : Color.muted)
                     .accessibilityHidden(true)
-                Text(name).font(.system(size: 13, weight: secondary && !active ? .medium : .semibold))
+                Text(name).font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(active ? (secondary ? Color.rust : Color.primary) : Color.muted)
             .padding(.horizontal, secondary ? 12 : 17)
             .frame(height: 32)
             .background {
-                if secondary && active {
-                    Capsule().fill(Color.mandarine.opacity(0.11))
-                } else if !active && hovering {
+                if !active && hovering {
                     Capsule().fill(.primary.opacity(0.045))
                 }
             }

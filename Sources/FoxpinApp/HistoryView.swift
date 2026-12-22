@@ -4,6 +4,7 @@ import SwiftUI
 
 struct HistoryView: View {
     @ObservedObject var studio: Studio
+    @Environment(\.selectionSlide) private var selectionSlide
     @State private var query = ""
     @State private var delete: String?
     @State private var showRaw = false
@@ -76,17 +77,7 @@ struct HistoryView: View {
                             .foregroundStyle(.secondary).padding(.horizontal, 15)
                         Spacer()
                     } else {
-                        ScrollView {
-                            LazyVStack(spacing: 4) {
-                                ForEach(sessions) { s in
-                                    Button {
-                                        studio.select(s.id)
-                                    } label: {
-                                        HistoryRow(s: s, active: studio.selected == s.id)
-                                    }.buttonStyle(.plain)
-                                }
-                            }.padding(.horizontal, 7)
-                        }
+                        sessionList
                     }
                     Button(localizedText("Ouvrir une archive…")) { studio.openLegacy() }.buttonStyle(.plain)
                         .foregroundStyle(
@@ -141,6 +132,51 @@ struct HistoryView: View {
                     "L’audio, le texte et les captures seront supprimés. Les commandes de cette prise ne fonctionneront plus."
                 )
             )
+        }
+    }
+
+    // Measure only the selected row. A filtered or recycled row has no highlight.
+    private struct SelectedRow: PreferenceKey {
+        static var defaultValue: Anchor<CGRect>? { nil }
+        static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+            value = value ?? nextValue()
+        }
+    }
+
+    private var sessionList: some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                LazyVStack(spacing: 4) {
+                    ForEach(sessions) { session in
+                        let active = studio.selected == session.id
+                        Button {
+                            studio.select(session.id)
+                        } label: {
+                            HistoryRow(s: session)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(active ? .isSelected : [])
+                        .anchorPreference(key: SelectedRow.self, value: .bounds) { active ? $0 : nil }
+                    }
+                }
+                .backgroundPreferenceValue(SelectedRow.self) { anchor in
+                    if let anchor {
+                        GeometryReader { proxy in
+                            let rect = proxy[anchor]
+                            RoundedRectangle(cornerRadius: 9)
+                                .fill(Color.mandarine.opacity(0.11))
+                                .frame(width: rect.width, height: rect.height)
+                                .position(x: rect.midX, y: rect.midY)
+                                .animation(selectionSlide, value: studio.selected)
+                        }
+                        .allowsHitTesting(false)
+                    }
+                }
+                .padding(.horizontal, 7)
+            }
+            .onChange(of: studio.selected, initial: true) { _, id in
+                if let id { reader.scrollTo(id) }
+            }
         }
     }
 
@@ -271,7 +307,6 @@ struct HistoryView: View {
 
 private struct HistoryRow: View {
     let s: Session
-    let active: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
@@ -296,7 +331,6 @@ private struct HistoryRow: View {
             )
             .font(.system(size: 13, weight: .medium)).lineLimit(2).multilineTextAlignment(.leading)
         }.padding(11).frame(maxWidth: .infinity, alignment: .leading)
-            .background(active ? Color.mandarine.opacity(0.11) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
             .contentShape(Rectangle())
     }
 }
