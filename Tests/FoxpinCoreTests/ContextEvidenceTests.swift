@@ -28,7 +28,7 @@ struct ContextEvidenceTests {
         var policy = Policy()
         policy.chrome = true
         let req = try WebRequest(
-            url: web.address + query, policy: policy, surface: surface, point: point,
+            url: web.origin + web.path + query, policy: policy, surface: surface, point: point,
             region: nil, since: Date())
         struct Reply: Encodable {
             let version = 1
@@ -42,8 +42,67 @@ struct ContextEvidenceTests {
         ).web
     }
 
-    @Test func storySelectionIsBoundToTheCurrentDocumentAndNeverCarriesArguments() throws {
-        let query = "?path=%2Fstory%2Ftableaux--actions&args=private:DO-NOT-EXPORT#secret"
+    @Test func queryChangesStayWithEachMarkerAcrossArchiveAndExport() throws {
+        var web = sample()
+        web.query = "page=99"  // An untrusted page cannot replace the verified tab's query.
+        #expect(try ingest(web).query == nil)
+        let common = "tab=active&q=deux+mots&token=fixture&tag=one&tag=two&flag&empty=&dossier="
+        let queries = [common + "42", common + "43"]
+        var session = Session(engine: .none)
+        session.durationMs = 1000
+        for (index, query) in queries.enumerated() {
+            var marker = Marker(number: index + 1, offsetMs: index * 250, point: point)
+            marker.web = try ingest(web, query: "?" + query + "#hidden")
+            marker.web?.pageGroup = String(repeating: "a", count: 32)
+            session.markers.append(marker)
+        }
+        session.finish([])
+        let root = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ArchiveStore(root: root)
+        let saved = try store.save(Snapshot(session))
+        let reader = try store.reader(session.id)
+        let prompt = try reader.prompt()
+        #expect(prompt == saved.prompt && !prompt.contains("même page") && !prompt.contains("même cible"))
+        for (index, query) in queries.enumerated() {
+            let marker = try reader.marker(index + 1)
+            let address = web.origin + web.path + "?" + query
+            #expect(marker.web?.address == address)
+            #expect(prompt.contains("[#\(index + 1)] · localhost:3000/funds/supports?" + query))
+            let detail = Detail(marker, sections: [.dom])
+            #expect(detail.path == web.path && detail.query == query)
+            #expect(detail.human(marker, sections: [.dom]).contains(address))
+            #expect(Detail(marker, sections: [.css]).query == nil)
+        }
+        let manifest = String(decoding: try Coding.encoder.encode(reader.session), as: UTF8.self)
+        for rejected in ["#hidden", "page=99"] {
+            #expect(!manifest.contains(rejected) && !prompt.contains(rejected))
+        }
+    }
+
+    @Test func fullQuerySurvivesLongValuesAndRepeatedParametersWithoutEnteringTheProbe() throws {
+        let repeated = (1...80).map { "custom[]=item\($0)" }.joined(separator: "&")
+        let long = String(repeating: "abc012", count: 3000)
+        let query = "filter[client]=a%26b&%74ab=hello%20world&api_key=xyz&data=\(long)&\(repeated)&=1&&x=a=b?c"
+        let url = sample().address + "?" + query + "#fragment"
+        let web = try ingest(sample(), query: "?" + query + "#fragment")
+        #expect(web.query == query)
+        #expect(Sanitizer.web(web) == web)
+        #expect(try ingest(sample(), query: "#fragment?ignored=1").query == nil)
+        #expect(try ingest(sample(), query: "?value=%0A%23%FF&empty=&flag").query == "value=%0A%23%FF&empty=&flag")
+        let action = Navigation(.page, 100, page: url)
+        #expect(Navigation.sanitized(action).page == web.address)
+        #expect(Navigation.sanitized(Navigation.sanitized(action)).page == web.address)
+        var policy = Policy()
+        policy.chrome = true
+        let request = try WebRequest(
+            url: url, policy: policy, surface: surface, point: point, region: nil, since: Date())
+        let script = try request.program(source: "fixture")
+        #expect(!script.contains("api_key") && !script.contains("custom") && !script.contains("query"))
+    }
+
+    @Test func storySelectionIsVerifiedIndependentlyOfTheFullQuery() throws {
+        let query = "?path=%2Fstory%2Ftableaux--actions&args=private:fixture-value#secret"
         var web = sample()
         web.path = "/"
         let selection = StorybookSelection(id: "tableaux--actions", context: .iframe)
@@ -65,13 +124,13 @@ struct ContextEvidenceTests {
             url: web.address + query, policy: policy, surface: surface, point: point,
             region: nil, since: Date())
         let payload = try request.program(source: "fixture")
-        #expect(!payload.contains(selection.id) && !payload.contains("DO-NOT-EXPORT"))
+        #expect(!payload.contains(selection.id) && !payload.contains("fixture-value"))
         web.dom?.scope = []
         web.storybook = .init(id: selection.id, context: .manager)
         #expect(try ingest(web, query: query).storybook?.context == .manager)
         web.path = "/demo/iframe.html"
         web.storybook = .init(id: selection.id, context: .preview)
-        let preview = "?id=tableaux--actions&viewMode=story&args=DO-NOT-EXPORT"
+        let preview = "?id=tableaux--actions&viewMode=story&args=fixture-value"
         #expect(try ingest(web, query: preview).storybook?.context == .preview)
         #expect(try ingest(web, query: preview + "&viewMode=docs").storybook == nil)
         #expect(try ingest(web, query: "?id=tableaux--actions").storybook == nil)
@@ -98,7 +157,7 @@ struct ContextEvidenceTests {
         web.sourceAnnotations = [tsd, insp]
         web.storybook = .init(id: "tableaux--actions", context: .manager)
         var marker = Marker(number: 7, offsetMs: 480, point: point)
-        marker.web = try ingest(web, query: "?path=/story/tableaux--actions&args=DO-NOT-EXPORT")
+        marker.web = try ingest(web, query: "?path=/story/tableaux--actions&args=fixture-value")
         let detail = Detail(marker, sections: [.components])
         #expect(detail.sourceAnnotations == [tsd, insp])
         #expect(detail.framework == nil && detail.usage == nil && detail.components == nil)
@@ -109,7 +168,7 @@ struct ContextEvidenceTests {
         let text = Composer.card(marker)
         #expect(text.contains("Interface Storybook · sélection tableaux--actions"))
         #expect(text.contains("Action.tsx:42:7") && text.contains("Annotation du parent DOM +2"))
-        #expect(!text.contains("React") && !text.contains("DO-NOT-EXPORT"))
+        #expect(!text.contains("React") && text.contains("?path=/story/tableaux--actions&args=fixture-value"))
         let root = try makeTemp()
         defer { try? FileManager.default.removeItem(at: root) }
         var session = Session(engine: .none)
@@ -120,7 +179,7 @@ struct ContextEvidenceTests {
         try store.save(Snapshot(session))
         let saved = try store.reader(session.id)
         #expect(try saved.marker(7).web == marker.web)
-        #expect(try !saved.prompt().contains("DO-NOT-EXPORT"))
+        #expect(try saved.prompt().contains("?path=/story/tableaux--actions&args=fixture-value"))
         let id = String(repeating: "0", count: 32)
         marker.web?.pageGroup = id
         var next = Marker(number: 9, offsetMs: 590, point: point)

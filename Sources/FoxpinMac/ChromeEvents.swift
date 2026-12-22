@@ -104,7 +104,9 @@ struct ChromeEvents {
         try Self.object("cwin", "ID  ", Descriptor(string: id))
     }
     private func text(_ key: String, _ of: Descriptor) throws -> String {
-        guard let s = try send(property(key, of)).stringValue, !s.isEmpty, s.utf8.count < 8192 else {
+        guard let s = try send(property(key, of)).stringValue, !s.isEmpty,
+            key == "URL " || s.utf8.count < 8192
+        else {
             throw Reason.targetChanged
         }
         return s

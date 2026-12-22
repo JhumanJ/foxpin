@@ -110,7 +110,7 @@ struct GestureTests {
         let first = try #require(timeline.action(.init(.click, 100)))
         let second = try #require(timeline.action(.init(.click, 100)))
         timeline.action(.init(.switchApp, 140, app: "Finder"))
-        timeline.action(.init(.page, 80, page: "https://example.org/items/9271?filter=hidden#dialog"))
+        timeline.action(.init(.page, 80, page: "https://example.org/items/9271?filter=open&code=hidden#dialog"))
         let valid = Navigation(
             .click, 100, app: "Chrome", role: "AXButton", label: "Éditer", page: "https://example.org/items/:id")
         #expect(!timeline.labelClick(valid, at: -1))
@@ -125,7 +125,7 @@ struct GestureTests {
         #expect(session.actions.map(\.kind) == [.scroll, .page, .click, .click, .switchApp])
         #expect(session.actions.map(\.offsetMs) == [20, 80, 100, 100, 140])
         #expect(session.actions[0].endMs == 60)
-        #expect(session.actions[1].page == "https://example.org/items/:id")
+        #expect(session.actions[1].page == "https://example.org/items/:id?filter=open&code=hidden")
         #expect(session.actions[2] == Navigation(.click, 100))
         #expect(session.actions[3] == valid)
         #expect(!timeline.labelClick(valid, at: first))

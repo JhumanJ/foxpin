@@ -164,10 +164,10 @@ struct FundsTests {
             .click, 55, app: "Chrome", role: "AXButton", label: "1234567",
             page: "https://example.org/items/90210?code=sensitive#section")
         let safe = Navigation.sanitized(click)
-        #expect(safe.label == nil && safe.page == "https://example.org/items/:id")
+        #expect(safe.label == nil && safe.page == "https://example.org/items/:id?code=sensitive")
         var bank = click
         bank.page = "https://example.org/funds/BNPAFRPP?x=hidden"
-        #expect(Navigation.sanitized(bank).page == "https://example.org/funds/:id")
+        #expect(Navigation.sanitized(bank).page == "https://example.org/funds/:id?x=hidden")
         #expect(Sanitizer.observedPath("/funds/supports") == "/funds/supports")
         var field = click
         field.role = "AXTextField"

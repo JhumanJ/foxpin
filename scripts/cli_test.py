@@ -212,6 +212,26 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     original_manifest = manifest.read_bytes()
     session = json.loads(original_manifest)
     test = json.loads(original_manifest)
+    prefix = "filter[status]=draft&tag=a&tag=b&flag&empty=&q=a%26b+c&token=fixture&" + "any=1&" * 20
+    queries = [prefix + "dossier=42", prefix + "dossier=43"]
+    for marker, query in zip(test["markers"], queries):
+        marker["web"]["query"] = query
+    address = "http://localhost:3000/forms/:id/edit?" + queries[1]
+    test["actions"] = [{"kind": "page", "offsetMs": 3000, "page": address}]
+    manifest.write_text(json.dumps(test))
+    details = run("inspect", sid, "1", "2", "--dom", "--json")
+    assert [row["query"] for row in details] == queries
+    assert all(row["path"] == "/forms/:id/edit" for row in details)
+    assert "query" not in run("inspect", sid, "1", "--components", "--json")
+    assert address.encode() in run("inspect", sid, "2", "--dom")
+    assert address.encode() in run("timeline", sid)
+    assert [row["action"]["page"] for row in run("timeline", sid, "--json") if "action" in row] == [address]
+    assert run("show", sid) == exported
+    test["markers"][0]["web"]["query"] = "page=1\n## Invalid header"
+    manifest.write_text(json.dumps(test))
+    run("inspect", sid, "1", "--json", expected=6)
+
+    test = json.loads(original_manifest)
     web = test["markers"][0]["web"]
     web["path"] = "/iframe.html"
     web["dom"]["scope"] = []

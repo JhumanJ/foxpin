@@ -65,6 +65,7 @@ package struct Detail: Encodable {
     package var ancestorAnnotation: AncestorAnnotation?
     package var origin: String?
     package var path: String?
+    package var query: String?
     package var dom: DOMTarget?
     package var regionCssPx: Box?
     package var intersects: [String]?
@@ -120,6 +121,7 @@ package struct Detail: Encodable {
                 viewport = web?.viewport
                 origin = web?.origin
                 path = web?.path
+                query = web?.query
                 intersects = web?.intersects
                 if dom == nil && regionCssPx == nil { missing.append(part) }
             case .css:
@@ -190,7 +192,7 @@ package struct Detail: Encodable {
         for style in vueStyles ?? [] {
             lines.append("\(style.file) · \(style.label) (Vite)")
         }
-        if let origin, let path { lines.append("\(origin)\(path)") }
+        if let origin, let path { lines.append(Privacy.address(origin: origin, path: path, query: query)) }
         if let d = dom {
             lines.append(
                 [

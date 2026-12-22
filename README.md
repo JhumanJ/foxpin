@@ -63,6 +63,8 @@ open build/Foxpin.app
 
 Foxpin puts only text on the clipboard. Screenshots and the activity timeline stay in local history. Navigation logging is on by default during recordings. You can turn it off in **Settings → Pointing**.
 
+Chrome markers include every URL query parameter in the copied text. Check the address for search terms, personal data and access tokens before sharing it.
+
 On first setup, Foxpin preselects **Parakeet Ultra** for offline dictation. Click **Download** to install the model (about 630 MB). Foxpin loads it in the background when the microphone starts and transcribes on your Mac when you stop. With word timings, it places each marker at the word boundary closest to your click or the start of your drag.
 
 Foxpin follows your Mac’s default input. Choose a specific microphone in **Settings → Voice** to use it only in Foxpin. If it disconnects, reconnect it or pick another input before dictating.

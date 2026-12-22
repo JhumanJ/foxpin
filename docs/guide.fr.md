@@ -173,9 +173,13 @@ La mention **Vue DevTools** indique que Foxpin a retrouvé le composant d’un �
 
 Pour retrouver la bonne instance, combinez `foxpin inspect UUID {numeroRepere} --components --dom --json`. Le repère indique la route filtrée, les identifiants de la cible et jusqu’à quatre `data-testid` de parents. La mention **unique** et les nombres comme **×3** décrivent les occurrences au moment du geste, dans le document ou le DOM fantôme concerné. Dans un tableau, la position observée peut changer après un tri.
 
+Si vous passez de `/fonds?dossier=42` à `/fonds?dossier=43`, chaque repère garde l’adresse observée au moment du geste. Le texte copié et l’historique affichent tous les paramètres de l’URL, dans leur ordre d’origine, y compris les paramètres répétés ou vides. Dans le JSON de `inspect --dom`, le champ facultatif `query` les contient sans le `?`, séparément de `path`. La chronologie locale distingue aussi ce changement si Foxpin a pu vérifier les deux adresses.
+
+**Avant de partager un repère**, vérifiez son adresse. Les recherches, données personnelles et jetons d’accès présents entre `?` et `#` figurent aussi dans le texte copié. Le fragment après `#` reste exclu.
+
 L’app et `foxpin inspect` ne parcourent aucun projet. Avec le [skill foxpin-feedback](../Skills/foxpin-feedback/SKILL.md), l’agent peut ensuite chercher la balise d’appel dans le dépôt ouvert. Il vérifie les attributs transmis, les propriétés et les boucles. Deux boutons peuvent venir du même appel et un seul bouton visible peut correspondre à deux branches du code. Dans ce cas, l’agent signale l’ambiguïté.
 
-Sur une page **Storybook** reconnue, Foxpin distingue l’interface de Storybook, la story dans son cadre et l’aperçu autonome. Il conserve l’identifiant vérifié de la story, par exemple `tableaux--actions`, sans ses arguments. Un bouton de l’interface de Storybook n’est jamais attribué à la story sélectionnée.
+Sur une page **Storybook** reconnue, Foxpin distingue l’interface de Storybook, la story dans son cadre et l’aperçu autonome. Il indique l’identifiant vérifié de la story, par exemple `tableaux--actions`. Les arguments présents dans l’URL restent visibles dans l’adresse du repère. Un bouton de l’interface de Storybook n’est jamais attribué à la story sélectionnée.
 
 Quand la page contient déjà `data-tsd-source` ou `data-insp-path`, Foxpin peut indiquer un fichier et une position pour la cible ou pour un parent identifié séparément. Ces annotations seules ne confirment ni un composant React ni une ligne d’appel. Aucune extension, aucun serveur MCP et aucune modification du projet ne sont nécessaires.
 

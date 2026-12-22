@@ -300,6 +300,8 @@ package struct VueStyle: Codable, Equatable, Sendable {
 package struct WebObservation: Codable, Equatable, Sendable {
     package var origin: String
     package var path: String
+    /// Full query of the verified tab, without the leading question mark.
+    package var query: String?
     package var viewport: Viewport
     package var dom: DOMTarget?
     package var regionCssPx: Box?
@@ -321,7 +323,7 @@ package struct WebObservation: Codable, Equatable, Sendable {
     package var nuxtInspector: NuxtInspection?
     package var sourceAnnotations: [SourceAnnotation]?
     package var storybook: StorybookSelection?
-    package var address: String { origin + path }
+    package var address: String { Privacy.address(origin: origin, path: path, query: query) }
     package var componentTitle: String? {
         components?.last?.devToolsName ?? componentFramework?.title
     }

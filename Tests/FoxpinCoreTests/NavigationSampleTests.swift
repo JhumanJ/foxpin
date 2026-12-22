@@ -144,10 +144,31 @@ struct NavigationSampleTests {
             action
                 == Navigation(
                     .click, 812, app: "Fixture", role: "AXButton", label: "Publier",
-                    page: "https://demo.invalid/funds/:id"))
+                    page: "https://demo.invalid/funds/:id?value=private"))
         let text = String(decoding: try JSONEncoder().encode(action), as: UTF8.self)
-        #expect(!text.contains("8377") && !text.contains("private") && !text.contains("secret"))
+        #expect(!text.contains("8377") && text.contains("value=private") && !text.contains("secret"))
         #expect(after.transitions(from: before, offset: 901).isEmpty)
+    }
+
+    @Test func queryOnlyNavigationSeparatesClicksWithoutAttributingTheTransition() throws {
+        let address = "https://demo.invalid/funds/8377?tag=a&tag=b&flag&dossier="
+        let masked = "https://demo.invalid/funds/:id?tag=a&tag=b&flag&dossier="
+        func sample(_ dossier: String, _ start: UInt64) throws -> NavigationSample {
+            let events = Events(Self.tab(address + dossier + "#private"))
+            return try #require(Self.sample(start: start, events: events))
+        }
+        let down = Self.clickTime
+        let before = try sample("overview", down - 100_000_000)
+        let first = try sample("overview", down)
+        let after = try sample("details", down + 100_000_000)
+        let second = try sample("details", down + 200_000_000)
+        #expect(Self.verify(before, first)?.page == masked + "overview")
+        #expect(Self.verify(before, after) == nil)
+        let change = Navigation(.page, 900, app: "Fixture", page: masked + "details")
+        #expect(after.transitions(from: first, offset: 900) == [change])
+        let click = after.click(verifiedBy: second, at: Self.point, stamp: down + 200_000_000, offset: 1012)
+        #expect(click?.page == masked + "details")
+        #expect(second.transitions(from: after, offset: 1012).isEmpty)
     }
 
     @Test func changesAroundTheAXReadAreRejected() {
@@ -171,7 +192,6 @@ struct NavigationSampleTests {
         for other in [
             Self.sample(start: stamp, point: Point(168, 165)),
             Self.sample(start: stamp, events: Events(Self.tab(id: "other"))),
-            Self.sample(start: stamp, events: Events(Self.tab("https://demo.invalid/funds/8377?value=other#secret"))),
             Self.sample(start: stamp, events: Events(Self.tab("https://demo.invalid/funds/8377?value=private#other"))),
             Self.sample(start: stamp, events: Events(Self.tab("https://demo.invalid/funds/9999?value=private#secret"))),
             Self.sample(start: stamp, pid: 33),
@@ -200,7 +220,7 @@ struct NavigationSampleTests {
         #expect(Self.verify(before, after) == nil)
         #expect(
             after.transitions(from: before, offset: 950) == [
-                Navigation(.page, 950, app: "Fixture", page: "https://demo.invalid/summary")
+                Navigation(.page, 950, app: "Fixture", page: "https://demo.invalid/summary?private=1")
             ])
         let stale = try #require(Self.sample(start: stamp - 1_500_000_000))
         #expect(after.transitions(from: stale, offset: 950).isEmpty)
@@ -211,7 +231,7 @@ struct NavigationSampleTests {
             dialog.transitions(from: before, offset: 911) == [
                 Navigation(
                     .modal, 911, app: "Fixture", role: "AXDialog", label: "Confirmation",
-                    page: "https://demo.invalid/funds/:id")
+                    page: "https://demo.invalid/funds/:id?value=private")
             ])
         let hovered = try #require(Self.sample(start: stamp, point: Point(180, 167), hit: modal))
         #expect(hovered.transitions(from: before, offset: 911).isEmpty)

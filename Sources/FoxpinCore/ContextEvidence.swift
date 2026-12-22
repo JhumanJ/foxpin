@@ -211,6 +211,12 @@ extension Sanitizer {
             }.joined(separator: "/")
     }
 
+    package static func observedAddress(origin: String, url: String) -> String? {
+        guard let parsed = URLComponents(string: url), parsed.user == nil, parsed.password == nil else { return nil }
+        return Privacy.address(
+            origin: origin, path: observedPath(parsed.percentEncodedPath), query: Privacy.query(in: url))
+    }
+
     static func capturedLabels(_ web: inout WebObservation) {
         web.path = observedPath(web.path)
         guard var d = web.dom else { return }

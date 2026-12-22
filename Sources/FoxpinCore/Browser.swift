@@ -62,8 +62,8 @@ package struct WebRequest: Encodable, Sendable {
     // A point or explicit diagnostic uses the same site policy as the DOM reader.
     // Never send the list of authorized sites to Chrome.
     package let pageRuntime: Bool
-    // Used only to corroborate a DOM observation. Neither the query nor the selection
-    // is passed into the JavaScript probe, even on an allowed origin.
+    // Both come from the verified tab. Neither is passed into the JavaScript probe.
+    fileprivate let query: String?
     fileprivate let selectedStory: String?
     private enum CodingKeys: String, CodingKey {
         case nonce, origin, path, u, v, region, since, diagnostic, pageRuntime
@@ -81,6 +81,7 @@ package struct WebRequest: Encodable, Sendable {
         self.origin = origin
         pageRuntime = region == nil
         path = parsed.percentEncodedPath.isEmpty ? "/" : parsed.percentEncodedPath
+        query = diagnostic ? nil : Privacy.query(in: url)
         selectedStory = diagnostic || region != nil ? nil : StorybookSelection.selectedID(in: parsed)
         u = pair.x
         v = pair.y
@@ -161,6 +162,7 @@ package struct WebResult: Sendable {
             var web = Sanitizer.web(raw)
         else { throw Reason.invalidResponse }
         web.pageGroup = nil  // Never accept a grouping tag supplied by the page.
+        web.query = request.query  // Ignore any query supplied by the page, even when the tab has none.
         Sanitizer.capturedLabels(&web)
         if web.storybook?.id != request.selectedStory { web.storybook = nil }
         let rect = try Geometry.validate(

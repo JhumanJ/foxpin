@@ -10,6 +10,8 @@
         private var errors = 0
         private static let code = ChromeEvents.code
         private nonisolated static let bounds = Box(-1040, -80, 980, 710)
+        private nonisolated static let address =
+            "http://localhost:3000/editeur?state=" + String(repeating: "a", count: 9000) + "&dossier=42"
         private nonisolated static let program = #"JSON.stringify({nom:"Éditeur · Foxpin"})"#
         private nonisolated static let answer = #"{"nom":"Éditeur · Foxpin"}"#
 
@@ -33,7 +35,7 @@
                     let events = ChromeEvents(loopbackDeadline: deadline)
                     let selected = try events.match(bounds)
                     guard selected.window == "104", selected.tab == "227",
-                        selected.url == "http://localhost:3000/editeur",
+                        selected.url == address,
                         try events.execute(program, tab: selected) == Data(answer.utf8)
                     else { return Reason.invalidResponse }
                     try selected.verify(against: events.current(selected.window))
@@ -102,7 +104,7 @@
                 let window = field(from, "from"), correctWindow(window)
             {
                 if property == code("ID  ") { return Descriptor(string: "227") }
-                if property == code("URL ") { return Descriptor(string: "http://localhost:3000/editeur") }
+                if property == code("URL ") { return Descriptor(string: Self.address) }
             }
             return nil
         }

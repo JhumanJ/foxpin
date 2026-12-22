@@ -163,8 +163,22 @@ package enum Privacy {
         }
         return "/" + parts.joined(separator: "/")
     }
+    // Keep the query as one string. URLComponents can double-escape existing
+    // percent escapes when the same URL also contains literal brackets.
+    private static let queryCharacters = CharacterSet.urlQueryAllowed.union(CharacterSet(charactersIn: "%[]|{}^"))
+    static func encodedQuery(_ query: String?) -> String? {
+        query?.addingPercentEncoding(withAllowedCharacters: queryCharacters)
+    }
+    static func query(in address: String) -> String? {
+        let page = address.prefix { $0 != "#" }
+        guard let separator = page.firstIndex(of: "?") else { return nil }
+        return encodedQuery(String(page[page.index(after: separator)...]))
+    }
+    static func address(origin: String, path: String, query: String?) -> String {
+        origin + path + (query.map { "?" + $0 } ?? "")
+    }
     package static func origin(_ raw: String) -> String? {
-        guard raw.utf8.count < 8192, let url = URL(string: raw),
+        guard raw.prefix(while: { $0 != "?" && $0 != "#" }).utf8.count < 8192, let url = URL(string: raw),
             let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme),
             url.user == nil, url.password == nil, let host = url.host?.lowercased(), !host.isEmpty,
             host.utf8.count < 256,

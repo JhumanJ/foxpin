@@ -26,6 +26,7 @@ package enum Sanitizer {
             (0.05...32).contains(w.viewport.devicePixelRatio ?? 1), (0.05...32).contains(w.viewport.scale ?? 1)
         else { return nil }
         w.path = Privacy.path(w.path)
+        w.query = Privacy.encodedQuery(w.query)
         if let group = w.pageGroup,
             group.utf8.count != 32 || group.range(of: #"^[a-f0-9]{32}$"#, options: .regularExpression) == nil
         {
@@ -287,11 +288,11 @@ extension Navigation {
         let modal = ["AXDialog", "AXSheet"]
         if let page = n.page {
             guard [.page, .modal, .click].contains(n.kind), let origin = Privacy.origin(page),
-                let url = URLComponents(string: page), url.user == nil, url.password == nil
+                let address = Sanitizer.observedAddress(origin: origin, url: page)
             else {
                 return Navigation(n.kind, n.offsetMs)
             }
-            n.page = origin + Sanitizer.observedPath(url.percentEncodedPath)
+            n.page = address
             if n.kind == .page {
                 n.role = nil
                 n.label = nil

@@ -13,8 +13,8 @@ package struct NavigationSample: Sendable {
     private let page: Page?
     private let hit: Hit
 
-    /// A page URL can include a private query. Compare its digest in memory
-    /// and keep only the normalized origin and masked path for the timeline.
+    /// Verify clicks against the entire URL in memory. The timeline keeps
+    /// the masked path and full query, without the fragment.
     private struct Page: Equatable, Sendable {
         let window: String
         let tab: String
@@ -25,12 +25,12 @@ package struct NavigationSample: Sendable {
             guard policy.navigation, policy.chrome, identity.mode == "normal",
                 !identity.tab.isEmpty, !identity.window.isEmpty,
                 let origin = Privacy.origin(identity.url), policy.origins.contains(origin), policy.permits(origin),
-                let url = URLComponents(string: identity.url)
+                let address = Sanitizer.observedAddress(origin: origin, url: identity.url)
             else { return nil }
             window = identity.window
             tab = identity.tab
             fingerprint = SHA256.hash(data: Data(identity.url.utf8))
-            address = origin + Sanitizer.observedPath(url.percentEncodedPath)
+            self.address = address
         }
     }
 
@@ -76,7 +76,7 @@ package struct NavigationSample: Sendable {
     }
 
     /// No browser script or screenshot is involved. Both URL comparisons
-    /// include query and fragment, even when the displayed path masks them.
+    /// include query and fragment, even though the fragment is never displayed.
     static func sample(
         _ point: Point, from window: WindowTarget, policy: Policy, started: UInt64,
         events: (any BrowserTransport)?, read: (String?) -> Hit?, matches: () -> Bool, now: () -> UInt64,
