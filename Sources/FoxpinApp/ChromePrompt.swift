@@ -41,20 +41,23 @@ enum ChromePrompt: Equatable {
 
 struct ChromePromptView: View {
     static let height: CGFloat = 56
+    static let compactSize = CGSize(width: 212, height: 38)
     let prompt: ChromePrompt
     let connect: () -> Void
     let dismiss: () -> Void
+    var compact = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: compact ? 6 : 10) {
             if prompt.pending {
                 ProgressView().controlSize(.small).frame(width: 22)
-            } else {
+            } else if !compact {
                 Image(systemName: "chevron.left.forwardslash.chevron.right")
                     .font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.rust).frame(width: 22)
             }
-            Text(prompt.message).font(.system(size: 12.5, weight: .medium))
+            Text(compact ? localizedText("Chrome") : prompt.message).font(.system(size: 12.5, weight: .medium))
                 .lineLimit(2).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
+                .help(prompt.message).accessibilityLabel(prompt.message)
             if !prompt.pending {
                 Button(action: connect) {
                     Text(prompt == .offer ? localizedText("Connecter") : localizedText("Réessayer"))
@@ -75,9 +78,8 @@ struct ChromePromptView: View {
         }
         .buttonStyle(.plain).foregroundStyle(Color.ink)
         .padding(.leading, 17).padding(.trailing, 10)
-        .frame(width: 428, height: Self.height)
-        .background(Color.paper, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color.ink.opacity(0.16)))
-        .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+        .frame(width: compact ? Self.compactSize.width : 428, height: compact ? Self.compactSize.height : Self.height)
+        .background(Color.paper, in: RoundedRectangle(cornerRadius: 18, style: .circular))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .circular).strokeBorder(Color.ink.opacity(0.16)))
     }
 }

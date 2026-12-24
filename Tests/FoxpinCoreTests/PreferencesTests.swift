@@ -4,6 +4,28 @@ import Testing
 @testable import FoxpinCore
 
 struct PreferencesTests {
+    @Test func recordingDisplayDefaultsAndPositionsSurviveReopening() throws {
+        let home = try makeTemp()
+        defer { try? FileManager.default.removeItem(at: home) }
+        var old = Preferences()
+        old.retention = 30
+        old.pointingModifiers = [.shift, .option]
+        try old.save(root: home)
+        let original = try Data(contentsOf: home.appendingPathComponent("preferences.json"))
+        #expect(!String(decoding: original, as: UTF8.self).contains("PillMode"))
+        var settings = try Preferences.load(root: home)
+        #expect(settings.pillMode == .compact && settings.pillPositions == nil)
+        settings.pillPositions = ["display-A.compact": CGPoint(x: 0.4, y: 1), "display-B.mini": CGPoint(x: 1, y: 0)]
+        for mode in PillMode.allCases {
+            settings.pillMode = mode
+            try settings.save(root: home)
+            #expect(try Preferences.load(root: home) == settings)
+        }
+        settings.pillMode = .compact
+        settings.pillPositions = nil
+        #expect(settings == old)
+    }
+
     @Test(arguments: [true, false])
     func unifiedRetentionPreservesExistingHistoryAndAudioChoice(keepAudio: Bool) throws {
         let home = try makeTemp()

@@ -73,7 +73,7 @@ Laissez **Par défaut du Mac** pour suivre le choix de macOS ou choisissez un mi
 
 <img src="screens/microphone-setup.png" width="820" alt="Étape du micro après validation du pointage">
 
-Lorsque l’accessibilité est autorisée, **Annoter sans micro** fonctionne même si le micro a été refusé. Attendez l’indication de pointage sur la pastille avant de viser un bouton. L’app vérifie l’interception au début de chaque prise.
+Lorsque l’accessibilité est autorisée, **Annoter sans micro** fonctionne même si le micro a été refusé. Vérifiez que le menu Foxpin indique **Pointage actif** avant de viser un bouton. L’app vérifie l’interception au début de chaque prise.
 
 <img src="screens/silent.png" width="820" alt="L’accessibilité est autorisée et le bouton Annoter sans micro est accessible malgré le refus du micro">
 
@@ -107,19 +107,19 @@ Les deux blocs sont réunis ci-dessous pour une configuration de démonstration.
 
 ## Annoter Foxpin
 
-Lancez une prise et utilisez le même geste dans la fenêtre courante, le guide des autorisations ou un menu ouvert. La pastille reste utilisable. Les contours colorés appartiennent à l’outil de pointage et ne deviennent jamais la cible d’un repère. Pour viser une autre application, passez dans sa fenêtre normalement.
+Lancez une prise et utilisez le même geste dans la fenêtre courante, le guide des autorisations ou un menu ouvert. Le bandeau reste utilisable. Les contours colorés appartiennent à l’outil de pointage et ne deviennent jamais la cible d’un repère. Pour viser une autre application, passez dans sa fenêtre normalement.
 
 ## Pointage et navigation
 
 Dans **Réglages › Pointage**, la navigation locale peut être activée ou désactivée entre deux prises. Les clics ordinaires, défilements et changements d’app restent consultables avec **Copier la commande timeline** dans l’historique. La dictée et les repères volontaires restent les seuls éléments décrits dans le texte copié.
 
-<img src="screens/shortcuts.png" width="820" alt="Choix du geste de pointage, de la navigation locale et des raccourcis">
+<img src="screens/shortcuts.png" width="820" alt="Choix du geste de pointage, de l’affichage du bandeau, de la navigation locale et des raccourcis">
 
 ## Vérifier une page Chrome
 
 Dans le guide ou **Réglages › Chrome**, connectez DevTools et autorisez l’automatisation de Chrome si macOS le demande. Activez le débogage à distance dans Chrome, puis confirmez la connexion. Chrome accorde un accès à tout le navigateur. Foxpin vérifie les exclusions et les autorisations de sites avant chaque inspection.
 
-Si Chrome est ouvert et déconnecté au début d’une prise, vous pouvez cliquer sur **Connecter** au-dessus de la pastille. La croix ferme la demande et la prise continue.
+Si Chrome est ouvert et déconnecté au début d’une prise, cliquez sur **Connecter** près du bandeau compact ou dans le menu Foxpin en mode **Mini** ou **Masqué**. La croix ferme la demande et la prise continue.
 
 Le bouton **Déconnecter** ferme la connexion. Une reconnexion nécessite un nouvel accord dans Chrome. **Vérifier à nouveau** teste l’onglet actif en réutilisant la connexion ouverte.
 
@@ -168,13 +168,19 @@ L’icône du menu s’adapte à l’apparence de macOS. Ouvrez ce menu pour com
 
 <img src="screens/menu.png" width="312" alt="Icône orange de Foxpin et symbole monochrome de la barre des menus sur fonds clair et sombre">
 
-Pendant la prise, la pastille affiche le temps, le nombre de repères et la cible du dernier geste. La flèche retire le dernier repère. Le carré termine la prise. Dans cet exemple d’affichage, le quatrième geste désigne le bouton Publier.
+Par défaut, le bandeau **Compact** apparaît au centre, juste au-dessus du Dock. Il affiche le temps et le nombre de repères. Cliquez sur le compteur pour voir la dernière cible. La flèche annule le dernier repère et le carré termine la prise.
 
-<img src="screens/pill.png" width="452" alt="Pastille en cours de dictée avec quatre repères et une cible Vue">
+<img src="screens/pill.png" width="248" alt="Bandeau compact après quatorze secondes de dictée et quatre repères">
+
+Glissez le bandeau par la poignée ou le chrono pour le déplacer. Relâchez-le sur le bord gauche ou droit pour passer en **Mini**. Cliquez sur le compteur pour le déplier.
+
+<img src="screens/pill-mini.png" width="40" alt="Bandeau miniature avec le niveau du micro, quatre repères et le bouton d’arrêt">
+
+Le menu Foxpin permet de masquer ou de recentrer le bandeau pendant la prise. Pour démarrer les prochaines prises en **Compact**, **Mini** ou **Masqué**, ouvrez **Réglages › Pointage › Affichage pendant la prise**. En mode **Masqué**, le chrono et les commandes restent dans la barre des menus.
 
 Lorsque le pointage est suspendu, **vos clics atteignent l’application**. La voix peut continuer. Revenez dans **Réglages › Accès** pour vérifier l’accessibilité.
 
-<img src="screens/warning.png" width="452" alt="Pastille signalant que le pointage est suspendu">
+<img src="screens/warning.png" width="428" alt="Alerte de pointage suspendu et bouton Accessibilité">
 
 ## Revoir les repères
 
@@ -186,4 +192,4 @@ Chaque repère conserve son heure et sa précision dans l’historique. La recop
 
 ## Reproduire les captures
 
-La commande `scripts/test-ui.sh` régénère les rendus courants dans `build/checks`. Le test vérifie la fenêtre standard et la largeur minimale de 900 points, les apparences claire et sombre, le refus du micro, le pointage sans micro, l’accès restreint, la reprise d’une transcription interrompue, la pastille et le symbole du menu. Les boutons sont actionnés dans la fenêtre de test uniquement lorsque le processus peut utiliser l’accessibilité.
+La commande `scripts/test-ui.sh` régénère les rendus courants dans `build/checks`. Le test vérifie la fenêtre standard et la largeur minimale de 900 points, les apparences claire et sombre, le refus du micro, le pointage sans micro, l’accès restreint, la reprise d’une transcription interrompue, les formats du bandeau et le symbole du menu. Les boutons sont actionnés dans la fenêtre de test uniquement lorsque le processus peut utiliser l’accessibilité.

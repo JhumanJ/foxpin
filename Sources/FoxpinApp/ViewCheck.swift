@@ -21,6 +21,7 @@
                 let export = studio.preview
                 try await checkEscape()
                 try await prepareAccessibility()
+                try await checkPill(folder: folder)
                 try await checkChromePrompt(folder: folder)
                 try await checkUpdates(studio)
                 try await checkHistoryRetention(folder: folder)
@@ -309,25 +310,6 @@
                 win.contentView = brand
                 win.setContentSize(NSSize(width: 312, height: 144))
                 try await render(brand, to: folder.appendingPathComponent("menu.png"))
-                let hud = studio.hud
-                hud.reset(voice: true)
-                hud.count = 4
-                hud.state = .live
-                hud.elapsed = 14
-                hud.pointing = true
-                hud.caption = "#4 · Publier · Vue"
-                hud.levels = [0.1, 0.2, 0.65, 0.8, 0.3, 0.4, 0.2, 0.6, 0.8, 0.5, 0.1, 0.2]
-                let pill = NSHostingView(rootView: Pill(hud: hud, stop: {}, undo: {}, action: { _ in }))
-                win.contentView = pill
-                win.setContentSize(NSSize(width: 452, height: 86))
-                try await render(pill, to: folder.appendingPathComponent("pill.png"))
-                hud.pointing = false
-                hud.caption = studio.readyHint
-                try await render(pill, to: folder.appendingPathComponent("warning.png"))
-                hud.state = .working
-                hud.title = "Transcription en cours"
-                hud.caption = "4 repères · vous pouvez continuer à travailler"
-                try await render(pill, to: folder.appendingPathComponent("processing.png"))
                 try await checkPermissionGuide(folder: folder)
                 let name = "net.nahum.foxpin.tests." + UUID().key
                 let board = NSPasteboard(name: NSPasteboard.Name(name))
@@ -668,7 +650,10 @@
             guard let offer = hud.siteOffer else { throw ArchiveError.invalid }
             hud.count = timeline.session.markers.count
             hud.caption = studio.readyHint
-            let pill = Pill(hud: hud, stop: {}, undo: {}, action: { _ in })
+            let pill = VStack(spacing: 6) {
+                PillAccessory(hud: hud, action: { _ in })
+                Pill(hud: hud, stop: {}, undo: {}, action: { _ in })
+            }
             _ = try await renderSettings(pill, to: folder.appendingPathComponent("pill-site.png"))
             let menu = NSMenu()
             offer.addChoices(to: menu)
@@ -807,6 +792,17 @@
                 _ = try await renderSettings(page, to: file)
                 let image = try Data(contentsOf: file)
                 guard image.count > 5000, renders.insert(image.digest).inserted else { throw ArchiveError.invalid }
+                let hud = HUDState()
+                hud.pointing = true
+                hud.state = .live
+                hud.count = 124
+                hud.elapsed = 444
+                let controls = VStack(spacing: 16) {
+                    Card { PillSettings(studio: reopened) }
+                    Pill(hud: hud, stop: {}, undo: {}, action: { _ in })
+                }
+                _ = try await renderSettings(
+                    controls, to: folder.appendingPathComponent("pill-settings-\(language.rawValue).png"))
                 guard reopened.preferences.engine == .local, reopened.modelActivity == .idle else {
                     throw ArchiveError.invalid
                 }

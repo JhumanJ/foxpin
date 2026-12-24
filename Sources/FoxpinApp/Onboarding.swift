@@ -569,7 +569,7 @@ private struct QuickStart: View {
             Text(
                 studio.access
                     ? localizedText(
-                        "Attendez que la pastille indique le geste de pointage. Terminez avec %@.",
+                        "Vérifiez que le pointage est actif dans le menu Foxpin. Terminez avec %@.",
                         studio.preferences.shortcut(.record).label)
                     : localizedText(
                         "Parlez, puis appuyez sur %@ pour copier votre texte.",

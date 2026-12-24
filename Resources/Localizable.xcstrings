@@ -1334,67 +1334,67 @@
         }
       }
     },
-    "Accès autorisé. La pastille confirme le pointage à chaque prise.": {
+    "Accès autorisé. Le menu Foxpin indique si le pointage est actif.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accès autorisé. La pastille confirme le pointage à chaque prise."
+            "value": "Accès autorisé. Le menu Foxpin indique si le pointage est actif."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access granted. The indicator confirms pointing for each session."
+            "value": "Access granted. The Foxpin menu shows whether pointing is active."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acceso concedido. El indicador confirma el marcado en cada sesión."
+            "value": "Acceso concedido. El menú de Foxpin indica si el señalado está activo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zugriff erlaubt. Die Anzeige bestätigt das Markieren bei jeder Sitzung."
+            "value": "Zugriff erlaubt. Im Foxpin-Menü siehst du, ob das Markieren aktiv ist."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已授权。每次会话的浮动指示器都会确认标记是否可用。"
+            "value": "已授权。Foxpin 菜单会显示指向功能是否已开启。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "許可済みです。セッションごとにインジケータでマーク機能を確認できます。"
+            "value": "許可済みです。Foxpin メニューでマーク機能が有効かどうかを確認できます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acesso permitido. O indicador confirma a marcação em cada sessão."
+            "value": "Acesso permitido. O menu do Foxpin mostra se a marcação está ativa."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accesso consentito. L’indicatore conferma la modalità di puntamento a ogni sessione."
+            "value": "Accesso consentito. Il menu di Foxpin indica se la selezione è attiva."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "접근이 허용되었습니다. 세션마다 표시기에서 마커 활성화를 확인할 수 있습니다."
+            "value": "접근이 허용되었습니다. Foxpin 메뉴에서 가리키기 활성화 여부를 확인할 수 있습니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Доступ разрешён. Индикатор подтверждает режим разметки в каждом сеансе."
+            "value": "Доступ разрешён. В меню Foxpin видно, включено ли указание."
           }
         }
       }
@@ -2374,6 +2374,71 @@
         }
       }
     },
+    "Affichage pendant la prise": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage pendant la prise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display during a session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualización durante la sesión"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeige während der Aufnahme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制时显示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録中の表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exibição durante a sessão"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizzazione durante la sessione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 중 표시"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отображение во время записи"
+          }
+        }
+      }
+    },
     "Afficher Foxpin": {
       "extractionState": "manual",
       "localizations": {
@@ -2565,6 +2630,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать в Finder"
+          }
+        }
+      }
+    },
+    "Afficher le bandeau": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le bandeau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show recording bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar la barra de grabación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahmeleiste einblenden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示录制栏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録バーを表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar barra de gravação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra barra di registrazione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 막대 표시"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать панель записи"
           }
         }
       }
@@ -4580,71 +4710,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дождитесь загрузки страницы и повторите проверку."
-          }
-        }
-      }
-    },
-    "Attendez que la pastille indique le geste de pointage. Terminez avec %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attendez que la pastille indique le geste de pointage. Terminez avec %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wait for the floating indicator to show how to point. Finish with %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espera a que el indicador muestre cómo señalar. Termina con %@."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warte, bis die Anzeige die Geste zum Markieren zeigt. Beende mit %@."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "等浮动指示器显示指向手势。按 %@ 结束。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フローティング表示にマーク操作が出るまで待ちます。%@ で終了します。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aguarde o indicador mostrar como marcar. Termine com %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attendi che l’indicatore mostri come selezionare. Termina con %@."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "플로팅 표시기에 가리키는 방법이 나타날 때까지 기다리세요. %@로 마칩니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дождитесь, пока индикатор покажет жест указания. Завершите с помощью %@."
           }
         }
       }
@@ -10889,6 +10954,71 @@
         }
       }
     },
+    "Compact": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompakt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紧凑"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパクト"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compatto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "간결하게"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компактно"
+          }
+        }
+      }
+    },
     "Composant %@": {
       "extractionState": "manual",
       "localizations": {
@@ -15699,6 +15829,71 @@
         }
       }
     },
+    "Déplier le bandeau": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplier le bandeau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand recording bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ampliar la barra de grabación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahmeleiste erweitern"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开录制栏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録バーを展開"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandir barra de gravação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espandi barra di registrazione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 막대 펼치기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Развернуть панель записи"
+          }
+        }
+      }
+    },
     "Déplié": {
       "extractionState": "manual",
       "localizations": {
@@ -19079,6 +19274,71 @@
         }
       }
     },
+    "Glissez le bandeau sur un côté pour le réduire. Cliquez sur le compteur pour le déplier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez le bandeau sur un côté pour le réduire. Cliquez sur le compteur pour le déplier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the bar to either side to minimize it. Click the counter to expand it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra la barra a un lado para reducirla. Haz clic en el contador para ampliarla."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehe die Leiste zum Verkleinern an den linken oder rechten Rand. Klicke zum Aufklappen auf den Zähler."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将录制栏拖到屏幕左侧或右侧即可缩小。点击计数器即可展开。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーを左右の端にドラッグすると縮小します。カウンターをクリックすると展開します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste a barra para uma das laterais para reduzi-la. Clique no contador para expandi-la."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina la barra su un lato per ridurla. Fai clic sul contatore per espanderla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "막대를 화면 왼쪽이나 오른쪽 가장자리로 드래그하면 작아집니다. 카운터를 클릭하면 펼쳐집니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите панель к левому или правому краю, чтобы свернуть её. Нажмите на счётчик, чтобы развернуть."
+          }
+        }
+      }
+    },
     "Glissez pour délimiter une zone": {
       "extractionState": "manual",
       "localizations": {
@@ -22264,6 +22524,71 @@
         }
       }
     },
+    "Le chrono et les commandes restent dans la barre des menus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chrono et les commandes restent dans la barre des menus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The timer and controls stay in the menu bar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El temporizador y los controles siguen en la barra de menús."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit und Bedienelemente bleiben in der Menüleiste verfügbar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计时器和控制按钮仍在菜单栏中。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイマーと操作ボタンはメニューバーに残ります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O cronômetro e os controles ficam na barra de menus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il timer e i comandi restano nella barra dei menu."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 막대에서 시간과 제어 버튼을 계속 사용할 수 있습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таймер и элементы управления остаются в строке меню."
+          }
+        }
+      }
+    },
     "Le diagnostic vérifie l’onglet actif de la première fenêtre Chrome.": {
       "extractionState": "manual",
       "localizations": {
@@ -24409,6 +24734,136 @@
         }
       }
     },
+    "Masquer le bandeau": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer le bandeau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide recording bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar la barra de grabación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahmeleiste ausblenden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏录制栏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録バーを非表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar barra de gravação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi barra di registrazione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 막대 숨기기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть панель записи"
+          }
+        }
+      }
+    },
+    "Masqué": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeblendet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascosto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숨김"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыто"
+          }
+        }
+      }
+    },
     "Mes prises": {
       "extractionState": "manual",
       "localizations": {
@@ -24795,6 +25250,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Микрофон недоступен"
+          }
+        }
+      }
+    },
+    "Mini": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迷你"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミニ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mini"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미니"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мини"
           }
         }
       }
@@ -31299,6 +31819,71 @@
         }
       }
     },
+    "Recentrer le bandeau": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recentrer le bandeau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center recording bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a centrar la barra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahmeleiste zentrieren"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将录制栏移回中央"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録バーを中央に戻す"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centralizar barra de gravação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricentra barra di registrazione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 막대를 중앙으로 이동"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть панель записи в центр"
+          }
+        }
+      }
+    },
     "Rechargez l’agent si nécessaire.": {
       "extractionState": "manual",
       "localizations": {
@@ -33960,6 +34545,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройки…"
+          }
+        }
+      }
+    },
+    "Réinitialiser les positions du bandeau": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser les positions du bandeau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset recording bar positions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer las posiciones de la barra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positionen der Aufnahmeleiste zurücksetzen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置录制栏位置"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録バーの位置をリセット"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redefinir as posições da barra"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina le posizioni della barra"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음 막대 위치 초기화"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить положение панели записи на всех экранах"
           }
         }
       }
@@ -41565,6 +42215,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Убедитесь, что страница доступна, и повторите попытку."
+          }
+        }
+      }
+    },
+    "Vérifiez que le pointage est actif dans le menu Foxpin. Terminez avec %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que le pointage est actif dans le menu Foxpin. Terminez avec %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the Foxpin menu to make sure pointing is active. Finish with %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba en el menú de Foxpin que el señalado está activo. Termina con %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe im Foxpin-Menü, ob das Markieren aktiv ist. Beende mit %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 Foxpin 菜单中确认指向功能已开启。按 %@ 结束。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin メニューでマークが有効なことを確認し、%@ で終了します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira no menu do Foxpin se a marcação está ativa. Termine com %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica nel menu di Foxpin che la selezione sia attiva. Termina con %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foxpin 메뉴에서 가리키기가 활성화되어 있는지 확인하세요. %@로 마칩니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убедитесь в меню Foxpin, что указание включено. Завершите запись с помощью %@."
           }
         }
       }

@@ -73,8 +73,8 @@ extension Studio {
         addChoices(to: menu)
         popup = menu
         studio.navigation.invalidate()
-        studio.pointer.trackingSiteMenu = true
-        defer { studio.pointer.trackingSiteMenu = false }
+        studio.pointer.trackingRecordingMenu = true
+        defer { studio.pointer.trackingRecordingMenu = false }
         // The panel remains non-activating. The input tap, microphone and backup
         // continue while AppKit tracks the menu in the common run-loop modes.
         let origin = NSPoint(x: frame.midX - menu.size.width / 2, y: frame.maxY + menu.size.height)

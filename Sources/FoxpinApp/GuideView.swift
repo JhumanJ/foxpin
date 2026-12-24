@@ -270,7 +270,7 @@ struct GesturesView: View {
             Row(
                 "hand.point.up.left", localizedText("Accessibilité"),
                 studio.access
-                    ? localizedText("Accès autorisé. La pastille confirme le pointage à chaque prise.")
+                    ? localizedText("Accès autorisé. Le menu Foxpin indique si le pointage est actif.")
                     : localizedText("Tant que le pointage est suspendu, vos clics restent actifs.")
             ) {
                 AccessButton(studio: studio, item: .accessibility)
@@ -284,6 +284,8 @@ struct GesturesView: View {
                 PointingModifiers(studio: studio)
             }
             Rule()
+            PillSettings(studio: studio)
+            Rule()
             Row(
                 "arrow.triangle.branch", localizedText("Enregistrer la navigation sur ce Mac"),
                 localizedText(
@@ -295,5 +297,38 @@ struct GesturesView: View {
             }
         }.disabled(studio.phase.busy)
         ShortcutSettings(studio: studio)
+    }
+}
+
+struct PillSettings: View {
+    @ObservedObject var studio: Studio
+
+    var body: some View {
+        let title = localizedText("Affichage pendant la prise")
+        Row(
+            "rectangle.bottomthird.inset.filled", title,
+            studio.preferences.pillMode == .hidden
+                ? localizedText("Le chrono et les commandes restent dans la barre des menus.")
+                : localizedText(
+                    "Glissez le bandeau sur un côté pour le réduire. Cliquez sur le compteur pour le déplier.")
+        ) {
+            HStack(spacing: 10) {
+                if studio.preferences.pillPositions != nil {
+                    Button {
+                        studio.preferences.pillPositions = nil
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise").frame(width: 24, height: 28)
+                            .contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(Color.muted)
+                        .help(localizedText("Réinitialiser les positions du bandeau"))
+                        .accessibilityLabel(localizedText("Réinitialiser les positions du bandeau"))
+                }
+                Picker(title, selection: $studio.preferences.pillMode) {
+                    Text(localizedText("Compact")).tag(PillMode.compact)
+                    Text(localizedText("Mini")).tag(PillMode.mini)
+                    Text(localizedText("Masqué")).tag(PillMode.hidden)
+                }.pickerStyle(.segmented).labelsHidden()
+            }
+        }.disabled(!studio.settingsAvailable)
     }
 }

@@ -53,9 +53,12 @@
             guard hud.chromePrompt == .offer, requests == 0, hud.action == .pointingAccess,
                 studio.canAsk(.accessibility), !studio.canAsk(.capture), !studio.canAsk(.microphone)
             else { throw ArchiveError.invalid }
-            let pill = Pill(
-                hud: hud, stop: {}, undo: {}, action: { _ in },
-                connectChrome: studio.connectChromeForTake, dismissChrome: studio.dismissChromePrompt)
+            let pill = VStack(spacing: 6) {
+                PillAccessory(
+                    hud: hud, action: { _ in },
+                    connectChrome: studio.connectChromeForTake, dismissChrome: studio.dismissChromePrompt)
+                Pill(hud: hud, stop: {}, undo: {}, action: { _ in })
+            }
             _ = try await renderSettings(pill, to: folder.appendingPathComponent("pill-chrome-suspended.png")) { view in
                 if Permissions.accessibility {
                     let controls = buttons(view)

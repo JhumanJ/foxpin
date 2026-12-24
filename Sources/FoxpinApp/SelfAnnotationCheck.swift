@@ -223,7 +223,12 @@
             hud.state = .live
             hud.voice = false
             hud.pointing = true
-            let pill = FloatingPanel(frame: cover, interactive: true)
+            let size = PillPlacement.compact
+            let center = target.center
+            let pillFrame = CGRect(
+                x: center.x - size.width / 2, y: display.frame.height - center.y - size.height / 2,
+                width: size.width, height: size.height)
+            let pill = FloatingPanel(frame: pillFrame, interactive: true)
             defer { pill.close() }
             pill.contentView = NSHostingView(rootView: Pill(hud: hud, stop: {}, undo: {}, action: { _ in }))
             try await show(pill)
@@ -231,6 +236,7 @@
             guard blocked.marker.warnings.contains(.noWindow), blocked.marker.app == nil,
                 blocked.marker.ax == nil, blocked.images == nil
             else { throw Reason.targetChanged }
+            try await verify(panel, bounds(preview), button: "Aperçu")
             pill.orderOut(nil)
             try await Task.sleep(for: .milliseconds(100))
             try await verify(panel, target, button: "Publier")

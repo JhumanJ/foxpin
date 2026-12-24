@@ -1,5 +1,9 @@
 import Foundation
 
+package enum PillMode: String, Codable, CaseIterable, Sendable {
+    case compact, mini, hidden
+}
+
 package struct Preferences: Codable, Equatable, Sendable {
     package init() {}
     package var engine: Engine = .local
@@ -14,6 +18,14 @@ package struct Preferences: Codable, Equatable, Sendable {
     // Retain undoKey for pre-customization configurations, including the U and B options.
     package var undoKey = "Z"
     package private(set) var shortcutOverrides: [String: ShortcutBinding]?
+    // Both fields are absent on older installations. Positions are local to each
+    // display and format, so docking a take doesn't change the next take's default.
+    private var preferredPillMode: PillMode?
+    package var pillMode: PillMode {
+        get { preferredPillMode ?? .compact }
+        set { preferredPillMode = newValue == .compact ? nil : newValue }
+    }
+    package var pillPositions: [String: CGPoint]?
     package var navigation = true
     package var imageMode: ImageMode = .crop
     package var keepAudio = true

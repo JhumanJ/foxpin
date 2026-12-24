@@ -1,11 +1,9 @@
-Connect Chrome DevTools from the recording bar or Settings → Chrome. Enable remote debugging in Chrome and approve the connection. You can turn off JavaScript from Apple Events. No extension is needed.
+The smaller recording bar starts centered just above the Dock. Drag it out of the way, or drop it on either side of the screen to switch to Mini. Foxpin remembers its position for each display.
 
-One connection works across recordings until you disconnect or quit either app. Chrome grants browser-wide access. Foxpin checks your site permissions before each inspection.
+Click the marker count to expand the Mini bar. In Compact, click the count to see the last marker.
 
-Markers include Vue, Nuxt and React components and source paths when the page exposes them. For likely source lines, run foxpin inspect with --locate from your project folder.
+Choose Compact, Mini or Hidden in Settings → Pointing. When the bar is hidden, the timer and recording controls stay in the menu bar.
 
-If pointing pauses, the recording bar helps you restore Accessibility access while dictation continues.
-
-Chrome markers now include the full URL query string. Check copied feedback for tokens and personal data before sharing it.
+Use the Foxpin menu to hide, show or recenter the bar during a recording.
 
 Requires macOS 14 or later on Apple silicon.

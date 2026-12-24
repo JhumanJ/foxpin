@@ -51,6 +51,7 @@ extension Studio {
                 else { return }
                 self.transient?.cancel()
                 self.hud.caption = "#\(t.number) · " + localizedText("Identification…")
+                self.hud.lastMarker = self.hud.caption
                 if !self.pointer.isDragging { self.overlay.pulse(point) }
             }
         case .drag(let rect):
@@ -92,6 +93,7 @@ extension Studio {
                 self.overlay.clear()
                 if self.phase.live {
                     self.hud.count = timeline.session.markers.count
+                    self.hud.lastMarker = timeline.session.markers.last.map { self.markerHint($0) }
                     self.hud.caption = self.readyHint
                 }
             }
@@ -155,23 +157,8 @@ extension Studio {
         let m = result.marker
         if final { updateSiteOffer(result.offeredOrigin, marker: m) }
         guard hud.pointing, !pointer.isDragging else { return }
-        var hint = "#\(ticket.number) · \(m.shortLabel)"
-        if let page = m.web, let title = page.componentTitle {
-            let file =
-                (page.components ?? []).isEmpty
-                && (page.vueStyles != nil || page.template != nil || page.ancestorAnnotation != nil)
-            hint += " · " + (file ? localizedText("Fichier") + " " : "") + title
-        } else if let annotation = m.web?.sourceAnnotations?.first {
-            hint += " · " + annotation.label
-        } else if m.web != nil {
-            hint += " · DOM"
-        } else if let origin = result.offeredOrigin, pendingOrigin == origin {
-            hint = "#\(ticket.number) · " + Reason.originDenied.message
-        } else if m.ax != nil {
-            hint +=
-                m.warnings.contains(.devToolsDisconnected) || m.warnings.contains(.permissionDenied)
-                ? " · " + localizedText("Chrome indisponible, AX utilisé") : " · AX"
-        }
+        let hint = markerHint(m, offeredOrigin: result.offeredOrigin)
+        hud.lastMarker = hint
         hud.count = timeline.session.markers.count
         transient?.cancel()
         hud.caption = hint
@@ -185,6 +172,26 @@ extension Studio {
             overlay.highlight(box, marker: m)
         }
     }
+    private func markerHint(_ m: Marker, offeredOrigin: String? = nil) -> String {
+        var hint = "#\(m.number) · \(m.shortLabel)"
+        if let page = m.web, let title = page.componentTitle {
+            let file =
+                (page.components ?? []).isEmpty
+                && (page.vueStyles != nil || page.template != nil || page.ancestorAnnotation != nil)
+            hint += " · " + (file ? localizedText("Fichier") + " " : "") + title
+        } else if let annotation = m.web?.sourceAnnotations?.first {
+            hint += " · " + annotation.label
+        } else if m.web != nil {
+            hint += " · DOM"
+        } else if let origin = offeredOrigin, pendingOrigin == origin {
+            hint = "#\(m.number) · " + Reason.originDenied.message
+        } else if m.ax != nil {
+            hint +=
+                m.warnings.contains(.devToolsDisconnected) || m.warnings.contains(.permissionDenied)
+                ? " · " + localizedText("Chrome indisponible, AX utilisé") : " · AX"
+        }
+        return hint
+    }
     func undo() {
         guard phase.live, let timeline else { return }
         if pointer.cancelGesture() { return }
@@ -195,6 +202,7 @@ extension Studio {
         overlay.clear()
         transient?.cancel()
         hud.count = timeline.session.markers.count
+        hud.lastMarker = timeline.session.markers.last.map { markerHint($0) }
         hud.caption = localizedText("Repère #%lld annulé", number)
         announce?(hud.caption)
     }
@@ -234,11 +242,11 @@ extension Studio {
     /// stationary pointer, at most five times per second plus click verification.
     func sampleNavigation() {
         guard let timeline, phase.live, activePolicy.navigation, pointer.enabled, navigation.task == nil,
-            current == nil, !pointer.selectingRegion, !pointer.isArmed, !pointer.trackingSiteMenu
+            current == nil, !pointer.selectingRegion, !pointer.isArmed, !pointer.trackingRecordingMenu
         else { return }
         let stamp = now
         let click = navigation.click
-        guard let location = CGEvent(source: nil)?.location, pointer.excludedFrame?.contains(location) != true
+        guard let location = CGEvent(source: nil)?.location, !pointer.excludes(location)
         else {
             navigation.invalidate()
             return

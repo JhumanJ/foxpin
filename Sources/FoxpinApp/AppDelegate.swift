@@ -229,6 +229,12 @@ import SwiftUI
         menu.delegate = self
         menu.autoenablesItems = false
         item.menu = menu
+        if let window = item.button?.window {
+            for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+                NotificationCenter.default.addObserver(
+                    self, selector: #selector(updateStatusFrame), name: name, object: window)
+            }
+        }
         updateStatus()
     }
     private func updateStatus() {
@@ -241,10 +247,35 @@ import SwiftUI
         case .copied: label = localizedText("Prise copiée")
         case .idle: label = studio.preferences.shortcut(.record).label
         }
-        item.button?.image = Brand.menu
-        item.button?.contentTintColor = studio.phase.live ? Brand.accent : nil
-        item.button?.toolTip = "Foxpin · \(label)"
-        item.button?.setAccessibilityLabel("Foxpin · \(label)")
+        guard let button = item.button else { return }
+        let hud = studio.hud
+        let hidden = hud.mode == .hidden
+        var title = ""
+        if hidden && studio.phase.live {
+            title = (hud.pointing ? "" : "! ") + hud.time
+        } else if hidden && (studio.phase.busy || studio.phase == .copied) {
+            title = label
+        }
+        button.image = Brand.menu
+        button.title = title
+        button.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+        button.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+        button.contentTintColor = studio.phase.live ? Brand.accent : nil
+        let status = "Foxpin · " + label + (studio.phase.live && hidden ? " · " + hud.time : "")
+        button.toolTip = status
+        button.setAccessibilityLabel(status)
+        updateStatusFrame()
+    }
+
+    // AppKit may reflow the menu bar after the timer appears or disappears.
+    @objc private func updateStatusFrame() {
+        studio.pointer.statusFrame = nil
+        if studio.phase.live, let button = item.button, let window = button.window, let primary = NSScreen.screens.first
+        {
+            let frame = window.convertToScreen(button.convert(button.bounds, to: nil))
+            studio.pointer.statusFrame = CGRect(
+                x: frame.minX, y: primary.frame.height - frame.maxY, width: frame.width, height: frame.height)
+        }
     }
 
     /// Check the real AppKit menu without launching a take, loading the archive or installing shortcuts.
@@ -321,11 +352,24 @@ import SwiftUI
             button.image === Brand.menu, button.contentTintColor != nil,
             hasSingleStop(.record), applicationShouldTerminate(NSApp) == .terminateCancel,
             matches(localizedText("Annuler le dernier repère"), .undo),
+            button.title.isEmpty, menu.item(withTitle: localizedText("Masquer le bandeau"))?.isEnabled == true,
             menu.item(withTitle: localizedText("Démarrer une prise")) == nil
         else { return false }
-        studio.phase = .finalizing
+        studio.hud.mode = .hidden
+        studio.hud.pointing = true
+        studio.hud.elapsed = 74
+        updateStatus()
         menuNeedsUpdate(menu)
-        guard applicationShouldTerminate(NSApp) == .terminateCancel,
+        guard button.title == "01:14", button.imagePosition == .imageLeading, hasSingleStop(.record),
+            menu.item(withTitle: localizedText("Afficher le bandeau"))?.action == #selector(togglePill),
+            menu.item(withTitle: localizedText("Recentrer le bandeau"))?.action == #selector(centerPill)
+        else { return false }
+        studio.hud.reset(voice: true)
+        studio.phase = .finalizing
+        updateStatus()
+        menuNeedsUpdate(menu)
+        guard button.title.isEmpty, studio.pointer.statusFrame == nil,
+            applicationShouldTerminate(NSApp) == .terminateCancel,
             menu.item(withTitle: localizedText("Quitter Foxpin"))?.isEnabled == false
         else { return false }
         studio.phase = .recoverableFailure
@@ -345,6 +389,14 @@ import SwiftUI
         print("Foxpin · icône, symbole et menu 18 pt · repos et prise vérifiés")
         return true
     }
+    func menuWillOpen(_ menu: NSMenu) {
+        guard studio.phase.live else { return }
+        studio.navigation.invalidate()
+        studio.pointer.trackingRecordingMenu = true
+    }
+
+    func menuDidClose(_ menu: NSMenu) { studio.pointer.trackingRecordingMenu = false }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         func add(
@@ -372,6 +424,31 @@ import SwiftUI
             _ = add(
                 localizedText("Annuler le dernier repère"), "arrow.uturn.backward", #selector(undo),
                 .undo, enabled: studio.hud.count > 0)
+            let hud = studio.hud
+            menu.addItem(.separator())
+            let hidden = hud.mode == .hidden
+            _ = add(
+                hidden ? localizedText("Afficher le bandeau") : localizedText("Masquer le bandeau"),
+                hidden ? "eye" : "eye.slash", #selector(togglePill))
+            _ = add(localizedText("Recentrer le bandeau"), "rectangle.bottomthird.inset.filled", #selector(centerPill))
+            if hud.mode != .compact {
+                if let warning = hud.backupWarning { _ = add(warning, "exclamationmark.triangle", nil) }
+                if !hud.pointing && hud.action != .none {
+                    _ = add(hud.action.title, "cursorarrow.rays", #selector(restorePointing))
+                }
+                if let prompt = hud.chromePrompt {
+                    menu.addItem(.separator())
+                    _ = add(prompt.message, "", nil)
+                    if !prompt.pending {
+                        _ = add(
+                            prompt == .offer ? localizedText("Connecter") : localizedText("Réessayer"),
+                            "globe", #selector(connectChrome))
+                    }
+                    _ = add(
+                        prompt.pending ? localizedText("Annuler") : localizedText("Plus tard"),
+                        "xmark", #selector(dismissChrome))
+                }
+            }
         } else if studio.phase.busy {
             _ = add(studio.hud.title, "clock", nil)
             if studio.phase == .preparing {
@@ -431,6 +508,13 @@ import SwiftUI
     }
     @objc func startTake() { studio.start(.voice) }
     @objc func stopTake() { studio.stop() }
+    @objc private func togglePill() { pill.toggleVisibility() }
+    @objc private func centerPill() { pill.recenter() }
+    @objc private func restorePointing() {
+        if studio.phase.live && !studio.hud.pointing { studio.hudAction(studio.hud.action) }
+    }
+    @objc private func connectChrome() { studio.connectChromeForTake() }
+    @objc private func dismissChrome() { studio.dismissChromePrompt() }
     @objc func note() { studio.start(.target) }
     @objc func silent() { studio.start(.silent) }
     @objc func region() { studio.key(.region, true) }

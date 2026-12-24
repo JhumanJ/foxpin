@@ -27,6 +27,8 @@ In this [example prompt](docs/example.md), **#1** points to the Publish button i
 2. Hold <kbd>Option</kbd> and click an element or drag over an area. Release it to interact normally.
 3. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> again or press <kbd>Esc</kbd> to stop and save, then paste with <kbd>⌘</kbd> <kbd>V</kbd> in Codex, Claude Code or any chat.
 
+The recording bar starts centered just above the Dock. Drag it to either side to shrink it, or use the Foxpin menu to hide it. Choose **Compact**, **Mini** or **Hidden** in **Settings → Pointing** for future sessions.
+
 You can also mark elements without a microphone. On sites you allow in Chrome, Foxpin can include selectors, computed styles and React or Vue source locations when the page exposes them.
 
 <details>

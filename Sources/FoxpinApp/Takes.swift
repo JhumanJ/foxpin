@@ -76,7 +76,7 @@ extension Studio {
         dismissTask?.cancel()
         transient?.cancel()
         phase = .preparing
-        hud.reset(voice: voice)
+        hud.reset(voice: voice, mode: preferences.pillMode)
         hud.title = voice ? localizedText("Préparation du micro") : localizedText("Activation du pointage")
         hud.caption = localizedText("%@ pour arrêter", preferences.shortcut(.escape).label)
         configureKeys()
@@ -183,7 +183,6 @@ extension Studio {
         lastAudioOffset = 0
         lastAudioProgress = started
         phase = .recording
-        hud.state = .live
         pointer.recordModifiers = preferences.shortcut(.record).modifiers
         startPointing()
         hud.title = voice ? localizedText("Enregistrement") : localizedText("Sans micro")
@@ -202,6 +201,7 @@ extension Studio {
             dismissLater(7)
             return
         }
+        hud.state = .live
         if let timeline { protectRecording(timeline) }
         offerChromeForTake()
         let instructions = hud.pointing ? hud.title + ". " + hud.caption : hud.caption
@@ -261,6 +261,7 @@ extension Studio {
         let message = localizedText("Sauvegarde temporaire impossible. Gardez Foxpin ouvert.")
         notice = message
         hud.caption = message
+        hud.backupWarning = message
         announce?(message)
     }
 
@@ -268,7 +269,11 @@ extension Studio {
         guard phase.live else { return }
         pointer.check()
         if activePolicy.navigation && pointer.enabled { sampleNavigation() }
-        hud.elapsed = Int((now - started) / 1_000_000_000)
+        let elapsed = Int((now - started) / 1_000_000_000)
+        if hud.elapsed != elapsed {
+            hud.elapsed = elapsed
+            if hud.mode == .hidden { statusChanged?() }
+        }
         if voice { hud.addLevel(Double(mic.level)) }
         if voice { checkMicrophone(at: now) }
     }

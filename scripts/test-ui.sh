@@ -21,11 +21,12 @@ done
 for name in chrome-inspector chrome-annotation chrome-debugging chrome-approval chrome-disconnected setup-revisit setup-chrome-existing setup-chrome-styles setup-screen-existing setup-screen-voice; do
   test -s "build/checks/$name.png"
 done
-for name in pill-chrome pill-chrome-suspended setup-configured setup-chrome-only setup-capture-only pill-site chrome-all-sites; do
+for name in pill-mini pill-detail pill-silent pill-chrome pill-chrome-suspended setup-configured setup-chrome-only setup-capture-only pill-site chrome-all-sites; do
   test -s "build/checks/$name.png"
 done
 for language in fr en es de zh-Hans ja pt-BR it ko ru; do
   test -s "build/checks/settings-$language.png"
+  test -s "build/checks/pill-settings-$language.png"
   test -s "build/checks/openai-$language.png"
   test -s "build/checks/parakeet-$language.png"
   test -s "build/checks/chrome-guide-$language.png"
