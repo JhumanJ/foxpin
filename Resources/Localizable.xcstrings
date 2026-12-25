@@ -19274,71 +19274,6 @@
         }
       }
     },
-    "Glissez le bandeau sur un côté pour le réduire. Cliquez sur le compteur pour le déplier.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glissez le bandeau sur un côté pour le réduire. Cliquez sur le compteur pour le déplier."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag the bar to either side to minimize it. Click the counter to expand it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrastra la barra a un lado para reducirla. Haz clic en el contador para ampliarla."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziehe die Leiste zum Verkleinern an den linken oder rechten Rand. Klicke zum Aufklappen auf den Zähler."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将录制栏拖到屏幕左侧或右侧即可缩小。点击计数器即可展开。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バーを左右の端にドラッグすると縮小します。カウンターをクリックすると展開します。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arraste a barra para uma das laterais para reduzi-la. Clique no contador para expandi-la."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trascina la barra su un lato per ridurla. Fai clic sul contatore per espanderla."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "막대를 화면 왼쪽이나 오른쪽 가장자리로 드래그하면 작아집니다. 카운터를 클릭하면 펼쳐집니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетащите панель к левому или правому краю, чтобы свернуть её. Нажмите на счётчик, чтобы развернуть."
-          }
-        }
-      }
-    },
     "Glissez pour délimiter une zone": {
       "extractionState": "manual",
       "localizations": {
@@ -28890,6 +28825,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выведите страницу на передний план в Chrome. Вернитесь в Foxpin и повторите проверку."
+          }
+        }
+      }
+    },
+    "Placez le bandeau où vous voulez. Pour le réduire, glissez le pointeur jusqu’au bord gauche ou droit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placez le bandeau où vous voulez. Pour le réduire, glissez le pointeur jusqu’au bord gauche ou droit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the bar anywhere. To shrink it, drag the pointer to the left or right edge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca la barra donde quieras. Para reducirla, arrastra el puntero al borde izquierdo o derecho."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Leiste lässt sich frei bewegen. Zum Verkleinern den Zeiger zum linken oder rechten Rand ziehen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可将控制条拖到任意位置。要缩小它，请将指针拖到屏幕左侧或右侧边缘。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーは自由に移動できます。小さくするには、ポインタを画面の左端か右端までドラッグします。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste a barra para onde quiser. Para reduzi-la, arraste o ponteiro até a borda esquerda ou direita."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta la barra dove vuoi. Per ridurla, trascina il puntatore fino al bordo sinistro o destro."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "막대를 원하는 곳으로 옮기세요. 축소하려면 포인터를 화면의 왼쪽이나 오른쪽 가장자리까지 드래그하세요."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите панель куда угодно. Чтобы свернуть её, доведите указатель до левого или правого края экрана."
           }
         }
       }
@@ -48719,67 +48719,67 @@
         }
       }
     },
-    "📷 signale un recadrage enregistré. Ajoutez --full uniquement si la fenêtre a été conservée pour ce repère.": {
+    "📷 indique un recadrage sans annotation. Si la fenêtre a été conservée, --full encadre la cible ou entoure le clic quand sa position est connue. --full --original renvoie la fenêtre sans annotation.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 signale un recadrage enregistré. Ajoutez --full uniquement si la fenêtre a été conservée pour ce repère."
+            "value": "📷 indique un recadrage sans annotation. Si la fenêtre a été conservée, --full encadre la cible ou entoure le clic quand sa position est connue. --full --original renvoie la fenêtre sans annotation."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 marks a saved crop. Add --full only if the full window was saved for this marker."
+            "value": "📷 indicates an unmarked crop. If the window was saved, --full outlines the target or circles the click when its position is known. --full --original returns the unmarked window."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 indica un recorte guardado. Usa --full solo si se guardó la ventana de este marcador."
+            "value": "📷 indica un recorte sin anotaciones. Si se guardó la ventana, --full enmarca el objetivo o rodea el clic cuando se conoce su posición. --full --original devuelve la ventana sin anotaciones."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 steht für einen gespeicherten Ausschnitt. --full nur verwenden, wenn das ganze Fenster für diese Markierung gespeichert wurde."
+            "value": "📷 kennzeichnet einen Ausschnitt ohne Markierung. Bei gespeichertem Fenster umrahmt --full das Ziel oder umkreist die Klickposition, sofern sie bekannt ist. --full --original liefert das Fenster ohne Markierung."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 表示已保存裁剪图。仅在该标记保存了整个窗口时添加 --full。"
+            "value": "📷 表示未标注的裁剪图。如果已保存窗口且位置已知，--full 会框出目标或圈出点击位置。--full --original 返回未标注的窗口截图。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 は保存済みの切り抜きです。ウインドウ全体が保存されたマーカーにのみ --full を追加してください。"
+            "value": "📷 は注釈のない切り抜き画像を示します。ウインドウが保存され、位置が分かる場合、--full は対象を枠で、またはクリック位置を円で囲みます。--full --original は注釈のないウインドウ画像を返します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 indica um recorte salvo. Use --full só se a janela inteira foi salva para esse marcador."
+            "value": "📷 indica um recorte sem marcações. Se a janela foi salva, --full destaca o alvo com uma moldura ou circula o clique quando a posição é conhecida. --full --original retorna a janela sem marcações."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 indica un ritaglio salvato. Aggiungi --full solo se è stata salvata l’intera finestra per questo marcatore."
+            "value": "📷 indica un ritaglio senza annotazioni. Se la finestra è stata salvata, --full inquadra il bersaglio o cerchia il clic quando la posizione è nota. --full --original restituisce la finestra senza annotazioni."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷는 저장된 잘라낸 이미지입니다. 이 마커에 전체 창이 저장된 경우에만 --full을 추가하세요."
+            "value": "📷는 표시가 없는 잘라낸 이미지입니다. 창을 저장했고 위치를 알 수 있으면 --full은 대상에 테두리를 그리거나 클릭 지점에 원을 그립니다. --full --original은 표시가 없는 창 이미지를 반환합니다."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "📷 означает сохранённый фрагмент. Добавьте --full, только если для метки сохранено всё окно."
+            "value": "📷 означает фрагмент без пометок. Если окно сохранено и позиция известна, --full выделяет цель рамкой или обводит место щелчка кружком. --full --original возвращает снимок окна без пометок."
           }
         }
       }

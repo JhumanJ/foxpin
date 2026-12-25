@@ -27,7 +27,7 @@ In this [example prompt](docs/example.md), **#1** points to the Publish button i
 2. Hold <kbd>Option</kbd> and click an element or drag over an area. Release it to interact normally.
 3. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>R</kbd> again or press <kbd>Esc</kbd> to stop and save, then paste with <kbd>⌘</kbd> <kbd>V</kbd> in Codex, Claude Code or any chat.
 
-The recording bar starts centered just above the Dock. Drag it to either side to shrink it, or use the Foxpin menu to hide it. Choose **Compact**, **Mini** or **Hidden** in **Settings → Pointing** for future sessions.
+The recording bar starts centered just above the Dock. Drag the bar anywhere on the screen, even over the Dock. Move the pointer all the way to the left or right edge while dragging to switch to **Mini**. Use the Foxpin menu to hide or recenter the bar. Choose **Compact**, **Mini** or **Hidden** in **Settings → Pointing** for future sessions.
 
 You can also mark elements without a microphone. On sites you allow in Chrome, Foxpin can include selectors, computed styles and React or Vue source locations when the page exposes them.
 
@@ -76,6 +76,8 @@ Foxpin saves a temporary backup of your audio, markers, permitted screenshots an
 Existing installations keep their selected engine. You can choose **OpenAI** in **Settings → Voice** to send audio and transcription settings using your own API key. By default, Foxpin keeps each take for one day. In **Settings → Privacy → History**, choose 1, 3, 7, 14, 30 or 90 days for the transcript, markers, screenshots and saved audio together. You can turn off audio storage after successful transcription. Upgrades keep your existing history setting and honor earlier deadlines on previously saved audio.
 
 Under **Settings → Agents**, you can install the optional `foxpin` CLI and [foxpin-feedback skill](Skills/foxpin-feedback/SKILL.md). An agent on the same Mac can inspect one marker or a selection, open one saved crop at a time or check the timeline. Use `foxpin inspect UUID 7 9 11 --components --dom --json` to compare markers, or `foxpin inspect UUID --all --css --ax` for the whole recording. One number returns a JSON object. A selection or `--all` returns an array with one result per distinct number. To find candidate lines for one marker, run `foxpin inspect UUID 2 --locate` from the project root. This optional lookup uses Python 3 and the bundled helper. It works without installing the skill. The [example export](Fixtures/funds.expected.md) lists saved crops next to 📷. Foxpin suggests `screenshot` only when a crop is available and `timeline` only when it recorded navigation.
+
+`foxpin screenshot UUID 2` returns the unmarked crop. If the window was saved, `--full` shows it with an outline around the selected area or element, or a circle when only the click is known. Use `--full --original` for the unmarked window. If Foxpin cannot locate the target, it returns the original.
 
 On authorized sites, Foxpin can read existing source annotations and identify a selected Storybook story. The agent can then check the open project for matching Vue or JSX calls, Nuxt auto-imports and Storybook exports. The skill includes an optional offline Python 3 helper for this search. It reports candidates for review without running the project. No browser extension, MCP server or project plugin is required.
 

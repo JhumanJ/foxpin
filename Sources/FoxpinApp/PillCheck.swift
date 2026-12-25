@@ -21,8 +21,9 @@
                 try? FileManager.default.removeItem(at: root)
             }
             guard let primary = NSScreen.screens.first else { throw ArchiveError.unavailable }
-            let visible = (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? primary).visibleFrame
-            let layout = PillPlacement(visibleFrame: visible)
+            let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? primary
+            let bounds = screen.frame
+            let layout = PillPlacement(screenFrame: bounds, visibleFrame: screen.visibleFrame)
             let initial = layout.frame(size: PillPlacement.compact, position: nil)
             func excludes(_ frame: CGRect) -> Bool {
                 studio.pointer.excludes(CGPoint(x: frame.midX, y: primary.frame.height - frame.midY))
@@ -97,18 +98,42 @@
             guard studio.pointer.excludedFrames.isEmpty else { throw ArchiveError.invalid }
             controller.show(studio)
             guard window.frame == moved else { throw ArchiveError.invalid }
-            try gesture(from: grip, by: CGPoint(x: visible.minX - moved.minX, y: 50))
-            guard hud.mode == .mini, window.frame.size == PillPlacement.mini, window.frame.minX == visible.minX + 8,
+            // Pull past the physical bottom in the middle of the Dock. Check after AppKit has
+            // processed the drop too, in case the panel gets pushed back into the visible frame.
+            let overDock = CGPoint(x: initial.minX, y: bounds.minY)
+            try gesture(from: grip, by: CGPoint(x: overDock.x - moved.minX, y: overDock.y - moved.minY - grip.y))
+            try await Task.sleep(for: .milliseconds(80))
+            guard hud.mode == .compact, window.frame.origin == overDock, excludes(window.frame),
+                window.level.rawValue > Int(CGWindowLevelForKey(.dockWindow))
+            else {
+                print("Bandeau · position sur le Dock incorrecte", overDock, window.frame)
+                throw ArchiveError.invalid
+            }
+            let bottom = CGPoint(x: bounds.minX, y: bounds.minY)
+            try gesture(from: grip, by: CGPoint(x: bottom.x - overDock.x, y: 0))
+            guard hud.mode == .compact, window.frame.origin == bottom, excludes(window.frame) else {
+                throw ArchiveError.invalid
+            }
+            controller.hide(studio)
+            controller.show(studio)
+            guard window.frame.origin == bottom else { throw ArchiveError.invalid }
+            try gesture(from: grip, by: CGPoint(x: -grip.x, y: 50))
+            guard hud.mode == .mini, window.frame.size == PillPlacement.mini, window.frame.minX == bounds.minX,
                 excludes(window.frame), !excludes(moved), studio.preferences.pillMode == .compact
             else { throw ArchiveError.invalid }
             try await renderBar("pill-mini")
             let mini = window.frame
-            try gesture(from: CGPoint(x: 20, y: 46), by: CGPoint(x: visible.width * 0.7, y: 0))
-            guard hud.mode == .mini, window.frame.maxX == visible.maxX - 8, !excludes(mini) else {
+            let handle = CGPoint(x: 20, y: 46)
+            try gesture(from: handle, by: CGPoint(x: 128, y: bottom.y - mini.minY))
+            guard hud.mode == .mini, window.frame.minX == bounds.minX + 128, window.frame.minY == bounds.minY,
+                !excludes(mini), excludes(window.frame)
+            else { throw ArchiveError.invalid }
+            try gesture(from: handle, by: CGPoint(x: bounds.maxX - window.frame.maxX, y: 0))
+            guard hud.mode == .mini, window.frame.maxX == bounds.maxX else {
                 throw ArchiveError.invalid
             }
-            try gesture(from: CGPoint(x: 20, y: 46))
-            guard hud.mode == .compact, window.frame.maxX == visible.maxX - 8 else { throw ArchiveError.invalid }
+            try gesture(from: handle)
+            guard hud.mode == .compact, window.frame.maxX == bounds.maxX else { throw ArchiveError.invalid }
             controller.toggleVisibility()
             guard hud.mode == .hidden, studio.pointer.excludedFrames.isEmpty else { throw ArchiveError.invalid }
             controller.toggleVisibility()
@@ -135,7 +160,7 @@
                 hud.pointing = true
                 hud.state = .live
                 if mode == .mini {
-                    guard window.frame.maxX == visible.maxX - 8, window.frame.size == PillPlacement.mini else {
+                    guard window.frame.maxX == bounds.maxX, window.frame.size == PillPlacement.mini else {
                         throw ArchiveError.invalid
                     }
                 } else {
@@ -171,7 +196,7 @@
                 guard hud.count == 0, hud.lastMarker == nil, timeline.session.markers.isEmpty else {
                     throw ArchiveError.invalid
                 }
-                try gesture(from: grip, by: CGPoint(x: visible.minX - window.frame.minX, y: 0))
+                try gesture(from: grip, by: CGPoint(x: bounds.minX - window.frame.minX - grip.x, y: 0))
                 guard hud.mode == .mini else { throw ArchiveError.invalid }
                 let initialChange = board.changeCount
                 try await press("Terminer et copier")

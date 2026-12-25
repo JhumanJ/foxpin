@@ -58,6 +58,19 @@ final class SafeDirectory {
         else { throw ArchiveError.invalid }
         return data
     }
+
+    func publish(_ bytes: Data, as name: String) throws {
+        guard !name.contains("/"), name != ".", name != "..", !name.isEmpty else { throw ArchiveError.invalid }
+        let temp = ".writing-" + UUID().key
+        let fd = openat(descriptor, temp, O_WRONLY | O_CLOEXEC | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
+        guard fd >= 0 else { throw ArchiveError.invalid }
+        defer { _ = unlinkat(descriptor, temp, 0) }
+        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        try file.write(contentsOf: bytes)
+        try file.synchronize()
+        try file.close()
+        guard renameat(descriptor, temp, descriptor, name) == 0 else { throw ArchiveError.invalid }
+    }
 }
 
 package struct ArchivedImage: Codable, Sendable {
@@ -181,7 +194,7 @@ package final class ArchiveReader {
         return nil
     }
 
-    private func image(_ number: Int, full: Bool) throws -> (ArchivedImage, Data) {
+    private func image(_ number: Int, full: Bool, annotate: Bool = false) throws -> (ArchivedImage, Data) {
         let marker = try marker(number)
         guard marker.canHaveImage, let relative = full ? marker.assets.window : marker.assets.crop,
             relative == Assets.path(number, full: full)
@@ -198,7 +211,16 @@ package final class ArchiveReader {
         let actual = try canonicalPath(directory.url.appendingPathComponent(name).path)
         let root = try canonicalPath(folder.url.path)
         guard actual == root + "/" + relative else { throw ArchiveError.invalid }
-        return (ArchivedImage(path: actual, width: w, height: h, number: number, full: full), data)
+        let original = ArchivedImage(path: actual, width: w, height: h, number: number, full: full)
+        // The derivative follows the same retention and deletion rules as this take. Never read it
+        // as a source, even on repeat requests or when restoring a recording.
+        guard full, annotate, let marked = WindowAnnotation.render(data, for: marker) else { return (original, data) }
+        let preview = "\(number)-window-marked.png"
+        // Read-only archives can still serve the original.
+        do { try directory.publish(marked, as: preview) } catch { return (original, data) }
+        let path = try canonicalPath(directory.url.appendingPathComponent(preview).path)
+        guard path == root + "/captures/" + preview else { throw ArchiveError.invalid }
+        return (ArchivedImage(path: path, width: w, height: h, number: number, full: true), marked)
     }
     static func pngSize(_ data: Data) -> (Int, Int)? {
         guard !data.isEmpty, data.count <= 128 * 1024 * 1024,
@@ -214,8 +236,8 @@ package final class ArchiveReader {
         return (w, h)
     }
     package func cropData(_ number: Int) throws -> Data { try image(number, full: false).1 }
-    package func screenshot(_ number: Int, full: Bool = false) throws -> ArchivedImage {
-        try image(number, full: full).0
+    package func screenshot(_ number: Int, full: Bool = false, original: Bool = false) throws -> ArchivedImage {
+        try image(number, full: full, annotate: full && !original).0
     }
     package func snapshot() throws -> Snapshot {
         var images = [Int: ImagePair]()

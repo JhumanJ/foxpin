@@ -8,6 +8,10 @@ private final class PillHost<Content: View>: NSHostingView<Content> {
 }
 
 extension NSScreen {
+    fileprivate var pillPlacement: PillPlacement {
+        PillPlacement(screenFrame: frame, visibleFrame: visibleFrame)
+    }
+
     fileprivate var pillDisplayID: String? {
         guard let id = deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
             let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue()
@@ -34,13 +38,25 @@ extension NSScreen {
             self, selector: #selector(screensChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
     }
 
-    private func key(_ mode: PillMode) -> String? {
-        screen?.pillDisplayID.map { $0 + "." + mode.rawValue }
+    private func keys(_ mode: PillMode) -> (screen: String, legacy: String)? {
+        guard let id = screen?.pillDisplayID else { return nil }
+        let key = id + "." + mode.rawValue
+        return (key + ".screen", key)
     }
 
     private func savedPosition(_ mode: PillMode) -> CGPoint? {
-        guard let key = key(mode) else { return nil }
-        return studio?.preferences.pillPositions?[key]
+        guard let keys = keys(mode), let positions = studio?.preferences.pillPositions else { return nil }
+        if let position = positions[keys.screen] { return position }
+        guard let old = positions[keys.legacy] else { return nil }
+        return screen?.pillPlacement.positionFromVisibleFrame(old, mode: mode)
+    }
+
+    private func savePosition(_ position: CGPoint?, for mode: PillMode) {
+        guard let keys = keys(mode), let studio, studio.settingsAvailable else { return }
+        var positions = studio.preferences.pillPositions ?? [:]
+        positions[keys.legacy] = nil
+        positions[keys.screen] = position
+        studio.preferences.pillPositions = positions.isEmpty ? nil : positions
     }
 
     private func selectScreen() {
@@ -118,7 +134,7 @@ extension NSScreen {
             removePanels(studio)
             return
         }
-        let placement = PillPlacement(visibleFrame: screen.visibleFrame)
+        let placement = screen.pillPlacement
         let frame: CGRect
         if let dragFrame, hud.state == .live {
             frame = placement.constrained(dragFrame)
@@ -169,12 +185,8 @@ extension NSScreen {
             layout()
             return
         }
-        let drop = PillPlacement(visibleFrame: screen.visibleFrame).drop(proposed)
-        if let key = key(drop.mode), studio.settingsAvailable {
-            var positions = studio.preferences.pillPositions ?? [:]
-            positions[key] = drop.position
-            studio.preferences.pillPositions = positions
-        }
+        let drop = screen.pillPlacement.drop(proposed, cursor: cursor)
+        savePosition(drop.position, for: drop.mode)
         display(drop.mode, at: drop.position)
     }
 
@@ -208,10 +220,7 @@ extension NSScreen {
 
     func recenter() {
         guard let studio, studio.phase.live else { return }
-        if var positions = studio.preferences.pillPositions, let key = key(.compact) {
-            positions[key] = nil
-            studio.preferences.pillPositions = positions.isEmpty ? nil : positions
-        }
+        savePosition(nil, for: .compact)
         display(.compact, at: nil)
     }
 

@@ -172,7 +172,7 @@ Par défaut, le bandeau **Compact** apparaît au centre, juste au-dessus du Dock
 
 <img src="screens/pill.png" width="248" alt="Bandeau compact après quatorze secondes de dictée et quatre repères">
 
-Glissez le bandeau par la poignée ou le chrono pour le déplacer. Relâchez-le sur le bord gauche ou droit pour passer en **Mini**. Cliquez sur le compteur pour le déplier.
+Faites glisser le bandeau par la poignée ou le chrono jusqu’à l’emplacement voulu, même sur le Dock. Relâchez le pointeur sur le bord gauche ou droit de l’écran pour passer en **Mini**. La miniature se déplace librement. Cliquez sur le compteur pour le déplier.
 
 <img src="screens/pill-mini.png" width="40" alt="Bandeau miniature avec le niveau du micro, quatre repères et le bouton d’arrêt">
 

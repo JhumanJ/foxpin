@@ -310,7 +310,8 @@ struct PillSettings: View {
             studio.preferences.pillMode == .hidden
                 ? localizedText("Le chrono et les commandes restent dans la barre des menus.")
                 : localizedText(
-                    "Glissez le bandeau sur un côté pour le réduire. Cliquez sur le compteur pour le déplier.")
+                    "Placez le bandeau où vous voulez. Pour le réduire, glissez le pointeur jusqu’au bord gauche ou droit."
+                )
         ) {
             HStack(spacing: 10) {
                 if studio.preferences.pillPositions != nil {

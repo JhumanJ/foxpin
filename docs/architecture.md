@@ -138,6 +138,8 @@ L’historique et `show` restituent le fichier enregistré après vérification 
 
 Les unités `Ms`, `Pt`, `CssPx` et `Px` correspondent aux millisecondes, points logiques d’écran, pixels CSS et pixels de l’image. ScreenCaptureKit vise une seule fenêtre. Le recadrage utilise le rapport image/fenêtre mesuré et conserve la position de la cible dans le PNG. Les images voisines peuvent contenir des informations sensibles. Le mode sans image désactive la capture dès le début du geste.
 
+Lors d’une demande `screenshot --full`, [WindowAnnotation](../Sources/FoxpinCore/WindowAnnotation.swift) projette la zone dans la fenêtre ou replace le rectangle de l’élément à partir de l’origine du recadrage. Un cercle marque le point du clic quand les limites de l’élément sont inconnues. Le CLI écrit cette vue à la demande dans le dossier privé `captures` de la prise, avec la même durée de conservation. Une nouvelle demande la régénère depuis le PNG original. Le recadrage, `--full --original` et la restauration d’une prise utilisent toujours les fichiers d’origine.
+
 ## Installation et droits macOS
 
 Sur le DMG, le Finder copie Foxpin via un lien vers `/Applications`. À la réouverture de l’image, Foxpin recherche une copie conforme dans ce dossier puis dans `~/Applications`. L’app ne remplace jamais elle-même une copie partagée.

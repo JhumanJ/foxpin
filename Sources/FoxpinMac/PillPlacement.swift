@@ -1,26 +1,33 @@
 import CoreGraphics
 import FoxpinCore
 
-/// AppKit points, relative to the usable part of one display (excluding the Dock and menu bar).
+/// Only the initial position avoids the Dock. Dragging uses the entire display in AppKit points.
 package struct PillPlacement {
     package static let compact = CGSize(width: 248, height: 38)
     package static let mini = CGSize(width: 40, height: 80)
-    package static let gap: CGFloat = 8
     private let bounds: CGRect
+    private let initialBounds: CGRect
 
-    package init(visibleFrame: CGRect) {
-        bounds = visibleFrame.insetBy(dx: Self.gap, dy: Self.gap)
+    package init(screenFrame: CGRect, visibleFrame: CGRect) {
+        bounds = screenFrame
+        initialBounds = visibleFrame.insetBy(dx: 8, dy: 8)
     }
 
-    /// Store the fraction of travel, not the screen origin or a pixel offset.
-    /// This keeps an edge attached when the resolution or Dock changes.
     package func frame(size: CGSize, position: CGPoint?) -> CGRect {
-        let mini = size == Self.mini
-        let p = position ?? (mini ? CGPoint(x: 1, y: 0.5) : CGPoint(x: 0.5, y: 0))
-        let x = mini ? (p.x < 0.5 ? 0.0 : 1.0) : min(1, max(0, p.x))
+        if let position { return frame(size: size, at: position, in: bounds) }
+        let start = size == Self.mini ? CGPoint(x: 1, y: 0.5) : CGPoint(x: 0.5, y: 0)
+        return frame(size: size, at: start, in: initialBounds)
+    }
+
+    /// Foxpin 1.2.0 saved positions relative to the inset visible frame.
+    package func positionFromVisibleFrame(_ old: CGPoint, mode: PillMode) -> CGPoint {
+        position(of: frame(size: mode == .mini ? Self.mini : Self.compact, at: old, in: initialBounds))
+    }
+
+    private func frame(size: CGSize, at p: CGPoint, in area: CGRect) -> CGRect {
         return CGRect(
-            x: bounds.minX + (x * max(0, bounds.width - size.width)).rounded(),
-            y: bounds.minY + (min(1, max(0, p.y)) * max(0, bounds.height - size.height)).rounded(),
+            x: area.minX + (min(1, max(0, p.x)) * max(0, area.width - size.width)).rounded(),
+            y: area.minY + (min(1, max(0, p.y)) * max(0, area.height - size.height)).rounded(),
             width: size.width, height: size.height)
     }
 
@@ -31,20 +38,24 @@ package struct PillPlacement {
             width: frame.width, height: frame.height)
     }
 
-    /// Change shape only on release. The pointer can cross displays during a drag.
-    package func drop(_ proposed: CGRect) -> (mode: PillMode, position: CGPoint) {
-        let mini = proposed.size == Self.mini || proposed.minX <= bounds.minX || proposed.maxX >= bounds.maxX
-        var frame = proposed
-        if mini {
-            frame = CGRect(
-                x: proposed.midX < bounds.midX ? bounds.minX : bounds.maxX - Self.mini.width,
-                y: proposed.midY - Self.mini.height / 2, width: Self.mini.width, height: Self.mini.height)
-        }
+    /// Fractions of the available travel keep manually placed controls stable across Dock changes.
+    private func position(of frame: CGRect) -> CGPoint {
         let placed = constrained(frame)
-        let position = CGPoint(
+        return CGPoint(
             x: (placed.minX - bounds.minX) / max(1, bounds.width - placed.width),
             y: (placed.minY - bounds.minY) / max(1, bounds.height - placed.height))
-        return (mini ? .mini : .compact, position)
+    }
+
+    /// Let the bar touch a side without changing shape. Only the cursor at the edge requests Mini.
+    package func drop(_ proposed: CGRect, cursor: CGPoint) -> (mode: PillMode, position: CGPoint) {
+        if proposed.size == Self.mini { return (.mini, position(of: proposed)) }
+        guard cursor.x <= bounds.minX + 1 || cursor.x >= bounds.maxX - 1 else {
+            return (.compact, position(of: proposed))
+        }
+        let mini = CGRect(
+            x: cursor.x < bounds.midX ? bounds.minX : bounds.maxX - Self.mini.width,
+            y: proposed.midY - Self.mini.height / 2, width: Self.mini.width, height: Self.mini.height)
+        return (.mini, position(of: mini))
     }
 
     /// Secondary content never moves the stop button or expands the bar's hit area.

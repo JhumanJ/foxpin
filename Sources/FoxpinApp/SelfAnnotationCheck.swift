@@ -169,19 +169,19 @@
             func bounds(_ view: NSView) -> Box {
                 box(panel.convertToScreen(view.convert(view.bounds, to: nil)))
             }
-            func inspect(_ point: Point, region: Box? = nil) async -> Observation {
+            func inspect(_ point: Point, region: Box? = nil, full: Bool = false) async -> Observation {
                 var marker = Marker(number: 1, offsetMs: 0, point: point)
                 if let region {
                     marker.kind = .region
                     marker.regionPt = region
                 }
                 var policy = Policy()
-                policy.images = capture ? .crop : .off
+                policy.images = capture ? (full ? .window : .crop) : .off
                 return await ContextProvider(expectedPID: getpid()).inspect(marker, policy: policy, at: Date()) { _ in }
             }
-            func verify(_ window: NSWindow, _ area: Box, button label: String? = nil) async throws {
+            func verify(_ window: NSWindow, _ area: Box, button label: String? = nil, full: Bool = false) async throws {
                 let region = label == nil ? area : nil
-                let result = await inspect(area.center, region: region)
+                let result = await inspect(area.center, region: region, full: full)
                 let marker = result.marker
                 let name = label ?? "Zone"
                 print(name, "·", marker.ax?.role ?? "—", "·", marker.warnings.map(\.rawValue))
@@ -197,21 +197,29 @@
                     guard marker.kind == .region, result.highlight == area else { throw Reason.uncertainGeometry }
                 }
                 if capture {
-                    guard let images = result.images, images.window == nil,
+                    guard let images = result.images, (images.window != nil) == full,
                         images.crop.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]),
                         let bitmap = NSBitmapImageRep(data: images.crop), bitmap.pixelsWide > 0, bitmap.pixelsHigh > 0,
                         let crop = marker.assets.cropRectPt, crop.contains(area.center),
                         region == nil || crop.matches(area, tolerance: 1)
                     else { throw Reason.assetMissing }
                     print("PNG en mémoire ·", bitmap.pixelsWide, "×", bitmap.pixelsHigh)
+                    if let original = images.window {
+                        guard let raw = NSBitmapImageRep(data: original),
+                            let marked = WindowAnnotation.render(original, for: marker), marked != original,
+                            let annotated = NSBitmapImageRep(data: marked),
+                            annotated.pixelsWide == raw.pixelsWide, annotated.pixelsHigh == raw.pixelsHigh
+                        else { throw Reason.assetMissing }
+                        print("Fenêtre annotée en mémoire ·", raw.pixelsWide, "×", raw.pixelsHigh)
+                    }
                 }
             }
 
             try await show(panel)
             let target = bounds(publish)
-            try await verify(panel, target, button: "Publier")
+            try await verify(panel, target, button: "Publier", full: true)
             try await verify(panel, bounds(preview), button: "Aperçu")
-            try await verify(panel, box(panel.frame.insetBy(dx: 16, dy: 16)))
+            try await verify(panel, box(panel.frame.insetBy(dx: 16, dy: 16)), full: true)
             if checkMenu { try await MenuProbe(below: panel, primaryHeight: display.frame.height).run() }
 
             let cover = panel.frame.insetBy(dx: 0, dy: 7)

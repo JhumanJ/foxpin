@@ -1,9 +1,5 @@
-The smaller recording bar starts centered just above the Dock. Drag it out of the way, or drop it on either side of the screen to switch to Mini. Foxpin remembers its position for each display.
+Drag the recording bar anywhere on the screen, even over the Dock. Both Compact and Mini remember where you put them. To switch to Mini, drag the pointer all the way to the left or right edge.
 
-Click the marker count to expand the Mini bar. In Compact, click the count to see the last marker.
-
-Choose Compact, Mini or Hidden in Settings → Pointing. When the bar is hidden, the timer and recording controls stay in the menu bar.
-
-Use the Foxpin menu to hide, show or recenter the bar during a recording.
+When you save a full window, foxpin screenshot --full now outlines the selected area or element. If only the click location is known, Foxpin marks it with a circle. Crops stay unmarked. Use --full --original for the original window image.
 
 Requires macOS 14 or later on Apple silicon.

@@ -124,7 +124,7 @@ Le tableau indique les valeurs par défaut.
 | ⌃⌥Z | Annule le dernier repère. ⌘Z reste disponible dans l’app active. |
 | ⌃⌥V | Ouvre l’historique. Recherchez une prise, comparez les repères au texte à coller, ouvrez une fiche ou recopiez l’export exact. |
 
-Le bandeau apparaît par défaut au centre, juste au-dessus du Dock. Glissez-le par la poignée ou le chrono. Sur un bord latéral, il passe en **Mini**. Cliquez sur le compteur pour le déplier, puis cliquez à nouveau pour voir le dernier repère. Le menu Foxpin permet de masquer, réafficher ou recentrer le bandeau pendant la prise.
+Le bandeau apparaît par défaut au centre, juste au-dessus du Dock. Glissez-le par la poignée ou le chrono où vous voulez, même sur le Dock. Pour passer en **Mini**, faites glisser le pointeur jusqu’au bord gauche ou droit de l’écran. La miniature se déplace aussi librement. Cliquez sur le compteur pour le déplier, puis cliquez à nouveau pour voir le dernier repère. Le menu Foxpin permet de masquer, réafficher ou recentrer le bandeau pendant la prise.
 
 Dans **Réglages › Pointage › Affichage pendant la prise**, choisissez **Compact**, **Mini** ou **Masqué** pour les prochaines prises. En mode **Masqué**, le chrono et les commandes restent dans la barre des menus. Foxpin mémorise les positions par écran et par format. La flèche de réinitialisation efface les positions enregistrées.
 
@@ -288,7 +288,7 @@ Dans les commandes de fin d’export, l’identifiant de la prise remplace déj�
 | `timeline UUID` | Temps et précision des repères, commentaires, parcours local, clics, défilements, changements d’app, pages et dialogues observés. |
 | `inspect UUID {numeroRepere}` | Une ou plusieurs cibles, ou toutes avec `--all`. Temps et placement par repère. Filtres combinables `--components`, `--dom`, `--css` et `--ax`. |
 | `inspect UUID {numeroRepere} --locate` | Lignes candidates dans le projet courant pour un seul repère. |
-| `screenshot UUID {numeroRepere}` | 📷 signale un recadrage enregistré. La commande renvoie le chemin absolu d’un seul PNG et un saut de ligne. `--full` exige une fenêtre conservée pour ce repère. `--json` inclut les dimensions. |
+| `screenshot UUID {numeroRepere}` | 📷 signale un recadrage sans annotation. La commande renvoie le chemin absolu d’un seul PNG et un saut de ligne. Si la fenêtre a été conservée, `--full` encadre la zone ou l’élément, ou entoure le clic si seul son emplacement est connu. En l’absence de position fiable ou avec `--full --original`, la fenêtre reste sans annotation. `--json` inclut les dimensions. |
 | `doctor` | Version, schéma, racine, binaire et skill. Les permissions Mac se vérifient dans l’app. |
 | `models` | État local des moteurs. |
 | `transcribe /chemin/audio.m4a` | Ajoutez `--local` pour utiliser Parakeet. Sans cette option, la commande utilise OpenAI quel que soit le choix du moteur dans l’app. `--auto` choisit la détection de langue. |

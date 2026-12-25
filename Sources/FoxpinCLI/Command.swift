@@ -9,7 +9,7 @@ enum Command {
                 + localizedText("Temps exacts, placement, clics et navigation locale"),
             "inspect": "inspect UUID {numeroRepere}… [--components] [--dom] [--css] [--ax] [--json]    "
                 + localizedText("inspect accepte plusieurs numéros (ex. 2 5) ou --all pour tous."),
-            "screenshot": "screenshot UUID {numeroRepere} [--full] [--json]    📷 "
+            "screenshot": "screenshot UUID {numeroRepere} [--full [--original]] [--json]    📷 "
                 + localizedText("Chemin d’un seul PNG local"),
             "doctor": "doctor [--json]    " + localizedText("État de cette installation, sans requête réseau"),
             "skill": "skill install|status|uninstall --agent codex|claude [--json]",
@@ -30,7 +30,7 @@ enum Command {
             + "\n"
             + localizedText("Pour #2, saisissez 2. Sans numéro, Foxpin indique les repères disponibles sur stderr.")
         let photoHelp = localizedText(
-            "📷 signale un recadrage enregistré. Ajoutez --full uniquement si la fenêtre a été conservée pour ce repère."
+            "📷 indique un recadrage sans annotation. Si la fenêtre a été conservée, --full encadre la cible ou entoure le clic quand sa position est connue. --full --original renvoie la fenêtre sans annotation."
         )
         if let cmd, let line = help[cmd] {
             var text = "foxpin \(line)"
@@ -88,8 +88,8 @@ enum Command {
     static func json<T: Encodable>(_ object: T) throws -> String {
         String(decoding: try Coding.encoder.encode(object), as: UTF8.self) + "\n"
     }
-    // The app may be closed at expiry. Standalone archives without a settings file
-    // have no configured policy and remain readable without changing anything on disk.
+    // Check expiry before serving any asset, even when the app is closed.
+    // Standalone archives without a settings file have no configured retention policy.
     private static func consult(_ id: String) throws -> ArchiveReader {
         let reader = try ArchiveReader(id: id)
         if let days = preferences?.retention, reader.session.expiresAt(after: days) <= Date() {
@@ -193,10 +193,11 @@ enum Command {
             guard let reader = try? consult(id) else { throw ArchiveError.usage }
             throw MarkerSelectionError(.usage, reader, screenshot: true, full: full)
         }
-        guard a.count == 2 || (a.count == 3 && a[2] == "--full") else { throw ArchiveError.usage }
+        let original = a.contains("--original")
+        guard !original || full, a.count == 2 + (full ? 1 : 0) + (original ? 1 : 0) else { throw ArchiveError.usage }
         let reader = try consult(id)
         do {
-            let result = try reader.screenshot(n, full: full)
+            let result = try reader.screenshot(n, full: full, original: original)
             return structured ? try json(result) : result.path + "\n"
         } catch ArchiveError.marker {
             throw MarkerSelectionError(.marker, reader, screenshot: true, full: full)

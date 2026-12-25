@@ -34,19 +34,6 @@ final class RecordingContext {
         return directory
     }
 
-    private static func publish(_ bytes: Data, as name: String, in directory: SafeDirectory) throws {
-        let dir = directory.descriptor
-        let temp = ".writing-" + UUID().key
-        let fd = openat(dir, temp, O_WRONLY | O_CLOEXEC | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
-        guard fd >= 0 else { throw ArchiveError.invalid }
-        defer { _ = unlinkat(dir, temp, 0) }
-        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-        try file.write(contentsOf: bytes)
-        try file.synchronize()
-        try file.close()
-        guard renameat(dir, temp, dir, name) == 0 else { throw ArchiveError.invalid }
-    }
-
     private static func key(_ marker: Marker) throws -> String {
         // Placement changes as speech arrives. The actual target, including
         // a speculative point becoming a region, must still match exactly.
@@ -89,7 +76,7 @@ final class RecordingContext {
         for (key, data) in next where pictures[key] == nil {
             do {
                 guard ArchiveReader.pngSize(data) != nil else { throw ArchiveError.invalid }
-                try Self.publish(data, as: key, in: directory)
+                try directory.publish(data, as: key)
                 pictures[key] = data
             } catch { imageError = error }
         }
@@ -109,7 +96,7 @@ final class RecordingContext {
         guard session != saved else { return }
         let data = try Coding.encoder.encode(session)
         guard data.count <= 48 * 1024 * 1024 else { throw ArchiveError.invalid }
-        try Self.publish(data, as: "session.json", in: destination())
+        try destination().publish(data, as: "session.json")
         saved = session
     }
 

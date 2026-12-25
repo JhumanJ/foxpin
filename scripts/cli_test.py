@@ -183,7 +183,7 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert f"foxpin inspect {sid} 2 4 --components --dom --json" in inspect_help
     assert "--all" not in run("screenshot", "--help").decode()
     assert "📷" in help_text and f"foxpin timeline {sid}" in help_text
-    assert "--full" in run("screenshot", "--help").decode()
+    assert "--full --original" in run("screenshot", "--help").decode()
     for cmd in ("inspect", "screenshot"):
         for usage in (help_text, run(cmd, "--help").decode()):
             assert f"foxpin {cmd} UUID {placeholder}" in usage
@@ -352,13 +352,26 @@ with tempfile.TemporaryDirectory(prefix="Foxpin CLI ") as tmp:
     assert b"Partager" in run("inspect", sid, "--components", expected=2)
     hint = run("screenshot", sid, "--full", expected=2).decode()
     assert "recadrage" in hint and hint.strip().endswith(f"foxpin screenshot {sid} 4")
-    with_window = dict(four, assets=dict(four["assets"], window="captures/4-window.png"))
-    shutil.copyfile(folder / "captures" / "4.png", folder / "captures" / "4-window.png")
+    window = dict(x=0, y=0, width=180, height=90)
+    with_window = dict(four, app=dict(four["app"], windowPt=window),
+                       assets=dict(four["assets"], window="captures/4-window.png"))
+    raw_window = folder / "captures" / "4-window.png"
+    original = (folder / "captures" / "4.png").read_bytes()
+    raw_window.write_bytes(original)
     use_markers(two, with_window)
     hint = run("screenshot", sid, "N", "--full", expected=2).decode()
     assert hint.strip().endswith(f"foxpin screenshot {sid} 4 --full")
-    assert run("screenshot", sid, "4", "--full", "--json")["full"] is True
-    (folder / "captures" / "4-window.png").unlink()
+    marked = folder / "captures" / "4-window-marked.png"
+    assert run("screenshot", sid, "4", "--full", "--json") == dict(
+        number=4, full=True, width=180, height=90, path=str(marked))
+    assert marked.read_bytes() != original
+    assert run("screenshot", sid, "4", "--full") == (str(marked) + "\n").encode()
+    assert run("screenshot", sid, "4", "--full", "--original") == (str(raw_window) + "\n").encode()
+    assert raw_window.read_bytes() == (folder / "captures" / "4.png").read_bytes() == original
+    for flags in [("--original",), ("--full", "--full"), ("--full", "--original", "--original")]:
+        run("screenshot", sid, "4", *flags, expected=2)
+    raw_window.unlink()
+    run("screenshot", sid, "4", "--full", expected=5)
     hint = run("screenshot", sid, "N", "--full", expected=2).decode()
     assert "recadrage" in hint and hint.strip().endswith(f"foxpin screenshot {sid} 2")
     use_markers(three)
